@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "contracts"
+version = "0.1.0"
+description = "Shared Pydantic schemas for the Idea Generator services"
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2.10,<3"]
+
+[tool.setuptools.packages.find]
+include = ["contracts*"]
+
+[tool.setuptools.package-data]
+contracts = ["py.typed"]
