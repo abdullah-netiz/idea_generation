@@ -1,0 +1,53 @@
+# M4 Scouts: what each source asks for. All requests go through M5 (/fetch kind=json).
+# Changing this file changes what is scraped; ingestion is idempotent, so re-runs are safe.
+default_since: "2025-01-01"      # used when --since is not given
+hn:
+  launches_url: https://hn.algolia.com/api/v1/search_by_date
+  hits_per_page: 100
+  max_launch_pages: 20           # 20 x 100 Show HN posts at most per run
+  max_comment_pages: 3           # per complaint phrase
+  complaint_phrases:
+    - "I wish there was"
+    - "is there a tool"
+    - "is there an app"
+    - "frustrating"
+    - "I would pay for"
+    - "why is there no"
+github:
+  search_repos_url: https://api.github.com/search/repositories
+  search_issues_url: https://api.github.com/search/issues
+  min_stars: 50
+  per_page: 100
+  max_pages_per_topic: 3
+  max_issue_pages: 5
+  min_interval_s: 2.0            # search API: 30 requests/minute with a token
+  topics:
+    - saas
+    - productivity
+    - developer-tools
+    - edtech
+    - fintech
+    - healthtech
+    - no-code
+    - automation
+    - llm
+    - self-hosted
+    - education
+    - personal-finance
+  issue_query: 'label:"feature request" state:open comments:>3'
+yc:
+  companies_url: https://yc-oss.github.io/api/companies/all.json
+  company_page_prefix: https://www.ycombinator.com/companies/
+  max_items: 6000
+producthunt:
+  graphql_url: https://api.producthunt.com/v2/api/graphql
+  page_size: 20
+  max_pages: 25
+reddit:
+  base_url: https://www.reddit.com
+  subreddits:
+    - SideProject
+    - startups
+    - SaaS
+  page_size: 100
+  max_pages: 5
