@@ -1,0 +1,123 @@
+# Rubric: differentiation. Rubric id = "differentiation@v1".
+# How clearly the idea differs from what exists, in a way users asked for.
+#   final = alpha * model_score + (1 - alpha) * feature_score   (both 0..5)
+# Note: M11's duplicate gate passes a near-duplicate only if differentiation >= 3.0.
+dimension: differentiation
+version: 1
+title: Differentiation
+question: >-
+  Does the idea offer something existing products do not, that the evidence shows users want
+  (an unmet need, a gap, an under-served user group)?
+scale:
+  min: 0
+  max: 5
+  step: 0.5
+  direction: higher_is_better  # higher = better for the student (more distinctive)
+
+anchors:
+  0: >-
+    A copy. The idea is the same as an existing product with no stated difference.
+  1: >-
+    Cosmetic difference only (colour, name, platform port) that no evidence says users want.
+  2: >-
+    A minor feature difference that existing products could add easily; weak evidence users
+    care about it.
+  3: >-
+    A real difference: targets a gap or under-served user group named in the evidence, or a
+    feature users explicitly request that the closest products lack.
+  4: >-
+    Strong difference: addresses one or more documented gaps (repeated unmet-feature requests)
+    with an approach the closest products cannot easily copy.
+  5: >-
+    Unique: a new approach or user group with clear, repeated evidence of unmet need and no
+    close existing product.
+
+examples:
+  - level: 0
+    idea: A Trello clone with boards and cards
+    evidence: "[card_0a1b2c3d#c0] Trello: boards, lists, cards; similarity 0.95, no stated difference."
+    score: 0
+    reason: Same as an existing product.
+  - level: 1
+    idea: A dark-themed to-do list app
+    evidence: >-
+      [card_1b2c3d4e#c0] Todoist already offers dark mode; no complaints about theme in evidence.
+    score: 1
+    reason: Cosmetic difference users did not ask for.
+  - level: 2
+    idea: A flashcard app with an extra 'export to PDF' button
+    evidence: >-
+      [card_2c3d4e5f#c4] one GitHub issue asking Anki for PDF export; Anki plug-ins already do it.
+    score: 2
+    reason: Minor, easily copied feature with weak demand.
+  - level: 3
+    idea: A study planner built around university timetables (auto-imports lecture slots)
+    evidence: >-
+      [card_3d4e5f60#c2] 'There's no way to sync tasks with my uni timetable' (Reddit);
+      [card_4e5f6071#c1] closest planners only support Google Calendar.
+    score: 3
+    reason: Targets a requested feature the closest products lack.
+  - level: 4
+    idea: Group-project tracker that measures each member's contribution from git and docs
+    evidence: >-
+      [card_5f607182#c3] repeated requests from students for fair grading of group work;
+      [card_60718293#c0] existing trackers have no per-member contribution evidence; gap found by
+      the analyst with strength 6.
+    score: 4
+    reason: Addresses a documented gap with a hard-to-copy data approach.
+  - level: 5
+    idea: Live sign-language avatar for recorded lectures in low-resource languages
+    evidence: >-
+      [card_718293a4#c1] deaf students in several countries report no tools for their language;
+      [card_8293a4b5#c2] no product found with similarity above 0.5.
+    score: 5
+    reason: New approach for an under-served group with repeated unmet need.
+
+features:
+  - gap_count
+  - unmet_feature_mentions
+  - max_similarity_to_existing
+  - n_direct_competitors
+
+# Deterministic feature -> 0..5 rule (see rubrics/README.md).
+feature_mapping:
+  combine: weighted_mean
+  round: 2
+  rules:
+    gap_count:
+      weight: 0.3
+      op: ">="
+      thresholds: [[4, 5], [3, 4], [2, 3], [1, 2]]
+      else: 1
+    unmet_feature_mentions:
+      weight: 0.25
+      op: ">="
+      thresholds: [[8, 5], [5, 4], [3, 3], [1, 2]]
+      else: 1
+    max_similarity_to_existing:
+      weight: 0.3
+      op: "<="
+      thresholds: [[0.5, 5], [0.65, 4], [0.75, 3], [0.85, 2], [0.92, 1]]
+      else: 0
+    n_direct_competitors:
+      weight: 0.15
+      op: "<="
+      thresholds: [[0, 5], [2, 4], [5, 3], [10, 2]]
+      else: 1
+
+alpha: 0.6
+
+abstain_when: >-
+  The evidence does not describe the closest existing products or the users' needs well enough
+  to compare: return abstained=true, score=null.
+
+output_schema:
+  type: object
+  additionalProperties: false
+  required: [score, confidence, evidence_ids, reason, abstained]
+  properties:
+    score: {type: [number, "null"], minimum: 0, maximum: 5}
+    confidence: {type: number, minimum: 0, maximum: 1}
+    evidence_ids: {type: array, items: {type: string}}
+    reason: {type: string, maxLength: 600}
+    abstained: {type: boolean}

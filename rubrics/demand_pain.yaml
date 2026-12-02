@@ -1,0 +1,138 @@
+# Rubric: demand / pain. Rubric id = "demand_pain@v1" (dimension@v<version>).
+# Used by the scorer (M10) and the validation agents (M9):
+#   final = alpha * model_score + (1 - alpha) * feature_score   (both 0..5)
+# feature_score comes from `feature_mapping` below, computed from M7 POST /features.
+dimension: demand_pain
+version: 1
+title: Demand and pain
+question: >-
+  How strong, frequent and current is the pain this idea addresses, as shown by real people
+  complaining or asking for a solution in the evidence?
+scale:
+  min: 0
+  max: 5
+  step: 0.5
+  direction: higher_is_better  # higher = better for the student (more real demand)
+
+anchors:
+  0: >-
+    No evidence that anyone has this problem. No complaints, requests or discussions in the
+    evidence; the problem is invented or purely hypothetical.
+  1: >-
+    Isolated mention. One or two people mention the problem in passing, on a single platform,
+    or only long ago; no sign they would change behaviour to solve it.
+  2: >-
+    Weak pain. A handful of complaints on one or two platforms; people describe it as a mild
+    annoyance and existing workarounds are "good enough".
+  3: >-
+    Clear pain. Repeated complaints from several independent sources and at least two
+    platforms; people describe concrete costs (time lost, failed tasks) and ask for tools.
+  4: >-
+    Strong pain. Many recent complaints across platforms, explicit feature requests or "I would
+    pay for this" statements, interest growing over recent months.
+  5: >-
+    Acute, growing pain. Frequent, recent and emotional complaints on several platforms, people
+    actively hacking together workarounds or paying for poor substitutes, and a rising trend.
+
+examples:
+  - level: 0
+    idea: A social network for people who collect left-handed scissors
+    evidence: "Search returned no complaints or requests; only one unrelated product page."
+    score: 0
+    reason: No evidence anyone experiences this problem.
+  - level: 1
+    idea: An app that reminds you to water cacti
+    evidence: "[card_7a1c09e2#c3] one 2019 Reddit comment: 'I always forget to water my cactus lol'"
+    score: 1
+    reason: A single old, casual mention on one platform.
+  - level: 2
+    idea: A tool to rename downloaded lecture slides automatically
+    evidence: >-
+      [card_51b0d3aa#c1] HN comment calls messy file names 'mildly annoying';
+      [card_51b0d3aa#c4] reply says a shell alias is enough.
+    score: 2
+    reason: Some complaints but mild, and a cheap workaround satisfies people.
+  - level: 3
+    idea: A shared deadline tracker for student group projects
+    evidence: >-
+      [card_c3e8f210#c2] Reddit thread: 'we missed a deadline because nobody tracked it';
+      [card_0d9e44b1#c1] GitHub issue asking for group deadlines in a planner;
+      [card_9f2a6c7d#c0] HN comment about coordinating student teams.
+    score: 3
+    reason: Repeated concrete complaints from three sources on two platforms.
+  - level: 4
+    idea: Automatic flashcards from lecture recordings
+    evidence: >-
+      [card_e41b7c55#c2] 'I would pay for something that turns my lectures into Anki cards';
+      [card_2b7f0a19#c5] Product Hunt comments asking for an Anki export;
+      [card_aa03d6e4#c1] Reddit posts this month describing hours spent making cards.
+    score: 4
+    reason: Many recent requests including willingness to pay, across three platforms.
+  - level: 5
+    idea: Accessible captions for live university lectures
+    evidence: >-
+      [card_5c1d2e3f#c0] multiple recent Reddit threads from deaf students describing failing
+      courses; [card_6d2e3f40#c3] GitHub issues hacking Whisper scripts together;
+      [card_7e3f4051#c2] HN discussion that paid services are too expensive; mentions rising.
+    score: 5
+    reason: Acute, recent, emotional pain with workarounds and a rising trend.
+
+# Feature names exactly as returned by M7 (services/analyst POST /features).
+features:
+  - complaint_count
+  - unmet_feature_mentions
+  - n_sources
+  - n_platforms
+  - trend_growth
+
+# Deterministic feature -> 0..5 rule.
+#   Each rule: compare the feature with `op` against `thresholds` ([value, score] pairs) in
+#   order; the first match gives the sub-score, otherwise `else`.
+#   feature_score = sum(weight * sub_score) / sum(weight), rounded to 2 decimals.
+#   A missing feature uses its `else` value.
+feature_mapping:
+  combine: weighted_mean
+  round: 2
+  rules:
+    complaint_count:
+      weight: 0.35
+      op: ">="
+      thresholds: [[20, 5], [12, 4], [6, 3], [3, 2], [1, 1]]
+      else: 0
+    unmet_feature_mentions:
+      weight: 0.2
+      op: ">="
+      thresholds: [[8, 5], [5, 4], [3, 3], [2, 2], [1, 1]]
+      else: 0
+    n_sources:
+      weight: 0.15
+      op: ">="
+      thresholds: [[10, 5], [7, 4], [5, 3], [3, 2], [1, 1]]
+      else: 0
+    n_platforms:
+      weight: 0.15
+      op: ">="
+      thresholds: [[4, 5], [3, 4], [2, 3], [1, 1]]
+      else: 0
+    trend_growth:
+      weight: 0.15
+      op: ">="
+      thresholds: [[0.3, 5], [0.1, 4], [0.0, 3], [-0.1, 2], [-0.3, 1]]
+      else: 0
+
+alpha: 0.6
+
+abstain_when: >-
+  None of the retrieved evidence mentions the problem, or every cited evidence id is not among
+  the retrieved ids: return abstained=true, score=null.
+
+output_schema:
+  type: object
+  additionalProperties: false
+  required: [score, confidence, evidence_ids, reason, abstained]
+  properties:
+    score: {type: [number, "null"], minimum: 0, maximum: 5}
+    confidence: {type: number, minimum: 0, maximum: 1}
+    evidence_ids: {type: array, items: {type: string}}
+    reason: {type: string, maxLength: 600}
+    abstained: {type: boolean}
