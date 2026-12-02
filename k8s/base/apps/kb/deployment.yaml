@@ -1,0 +1,154 @@
+# M6 Knowledge Base: embeddings + reranker in memory (CPU torch), pgvector kb-db.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kb
+  labels:
+    app: kb
+    tier: app
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: kb
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: kb
+        tier: app
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: ghcr-pull # optional; only needed when the ghcr.io packages are private
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # The image bakes the HF models into /app/models-cache (HF_HOME, offline mode).
+        # Copy them to a writable emptyDir so the root filesystem can stay read-only
+        # while sentence-transformers / tokenizers may still write lock or cache files.
+        - name: copy-models
+          image: ghcr.io/abdullah-netiz/idea-gen-kb:dev
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "cp -a /app/models-cache/. /models-rw/"]
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 128Mi}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - name: models-cache
+              mountPath: /models-rw
+      containers:
+        - name: kb
+          image: ghcr.io/abdullah-netiz/idea-gen-kb:dev
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: services-config
+          env:
+            - name: SERVICE_NAME
+              value: kb
+            - name: HOME
+              value: /tmp
+            - name: KB_DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: app-secrets, key: KB_DB_PASSWORD, optional: true}
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 250m
+              memory: 1Gi
+            limits:
+              cpu: 1500m
+              memory: 2Gi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: verdict-config
+              mountPath: /app/config/verdict.yaml
+              subPath: verdict.yaml
+              readOnly: true
+            - name: budgets-config
+              mountPath: /app/config/budgets.yaml
+              subPath: budgets.yaml
+              readOnly: true
+            - name: tools-config
+              mountPath: /app/config/tools.yaml
+              subPath: tools.yaml
+              readOnly: true
+            - name: models-config
+              mountPath: /app/config/models.yaml
+              subPath: models.yaml
+              readOnly: true
+            - name: llm-prices-config
+              mountPath: /app/config/llm_prices.yaml
+              subPath: llm_prices.yaml
+              readOnly: true
+            - name: models-cache
+              mountPath: /app/models-cache
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: verdict-config
+          configMap: {name: verdict-config}
+        - name: budgets-config
+          configMap: {name: budgets-config}
+        - name: tools-config
+          configMap: {name: tools-config}
+        - name: models-config
+          configMap: {name: models-config}
+        - name: llm-prices-config
+          configMap: {name: llm-prices-config}
+        - name: models-cache
+          emptyDir:
+            sizeLimit: 1Gi
