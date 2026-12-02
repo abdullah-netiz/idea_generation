@@ -1,0 +1,31 @@
+{
+  "total_count": 2,
+  "incomplete_results": false,
+  "items": [
+    {
+      "id": 2600111222,
+      "number": 412,
+      "html_url": "https://github.com/acme/logwatch/issues/412",
+      "repository_url": "https://api.github.com/repos/acme/logwatch",
+      "title": "Feature request: export alerts to Microsoft Teams",
+      "body": "Our company does not use Slack. It would be great if alerts could be sent to Teams channels as well. Right now we run a hacky webhook bridge.",
+      "state": "open",
+      "comments": 14,
+      "labels": [{"name": "feature request"}, {"name": "alerts"}],
+      "created_at": "2025-09-01T07:30:00Z"
+    },
+    {
+      "id": 2600111223,
+      "number": 77,
+      "html_url": "https://github.com/acme/logwatch/pull/77",
+      "repository_url": "https://api.github.com/repos/acme/logwatch",
+      "title": "Add Teams support",
+      "body": "PR, must be skipped",
+      "state": "open",
+      "comments": 5,
+      "labels": [{"name": "feature request"}],
+      "pull_request": {"url": "https://api.github.com/repos/acme/logwatch/pulls/77"},
+      "created_at": "2025-09-02T07:30:00Z"
+    }
+  ]
+}
