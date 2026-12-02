@@ -1,0 +1,27 @@
+# M5 Tool Layer: the only way out to the internet.
+# A domain not listed here is refused with 403 domain_not_allowed.
+# rate_per_s / burst define a per-domain token bucket in Redis.
+domains:
+  hacker-news.firebaseio.com: {rate_per_s: 5,   burst: 10, robots: false}   # API host, no robots.txt
+  hn.algolia.com:             {rate_per_s: 2,   burst: 5,  robots: false}   # API host
+  api.github.com:             {rate_per_s: 0.5, burst: 3,  robots: false}   # 30 search req/min with token
+  www.ycombinator.com:        {rate_per_s: 0.5, burst: 2,  robots: true}
+  yc-oss.github.io:           {rate_per_s: 1,   burst: 3,  robots: true}    # public YC company dataset (JSON)
+  api.producthunt.com:        {rate_per_s: 0.5, burst: 2,  robots: false}
+  oauth.reddit.com:           {rate_per_s: 0.5, burst: 2,  robots: false}
+  www.reddit.com:             {rate_per_s: 0.5, burst: 2,  robots: true}
+  # hosted LLM providers (OpenAI-compatible); only kind=llm requests go here
+  api.groq.com:               {rate_per_s: 0.5, burst: 3,  robots: false, llm: true}
+  api.openai.com:             {rate_per_s: 1,   burst: 3,  robots: false, llm: true}
+  generativelanguage.googleapis.com: {rate_per_s: 0.5, burst: 3, robots: false, llm: true}
+  openrouter.ai:              {rate_per_s: 0.5, burst: 3,  robots: false, llm: true}
+  # used only by the NetworkPolicy test / smoke test
+  example.com:                {rate_per_s: 1,   burst: 2,  robots: true}
+
+fetch:
+  timeout_s: 10
+  retries: 2
+  max_bytes: 2000000
+  rate_wait_max_s: 2.0
+  cache_ttl_s: 21600
+  robots_ttl_s: 86400
