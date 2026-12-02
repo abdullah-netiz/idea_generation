@@ -1,0 +1,63 @@
+# M13 evaluation harness (jobs/evaluation) against the full system.
+# Applied by scripts/run_eval.sh <tag> (replaces __TAG__); not part of kustomize.
+# The result JSON is printed between EVAL_RESULT_BEGIN / EVAL_RESULT_END so it can be read
+# from the Job log after the pod has finished (kubectl cp needs a running pod).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: eval
+  labels: {app: eval, tier: app, component: evaluation}
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 3600
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {app: eval, tier: app, component: evaluation}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: eval
+          image: ghcr.io/abdullah-netiz/idea-gen-evaluation:__TAG__
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              python -m src.run --out /tmp/eval-result.json
+              rc=$?
+              echo EVAL_RESULT_BEGIN
+              cat /tmp/eval-result.json 2>/dev/null
+              echo
+              echo EVAL_RESULT_END
+              exit $rc
+          envFrom:
+            - configMapRef: {name: services-config}
+          env:
+            - {name: HOME, value: /tmp}
+            - {name: GIT_SHA, value: "__TAG__"}
+            - {name: EVAL_TARGET_URL, value: "http://orchestrator:8000/runs/validate?sync=true"}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+            - {name: verdict-config, mountPath: /app/config/verdict.yaml, subPath: verdict.yaml, readOnly: true}
+            - {name: budgets-config, mountPath: /app/config/budgets.yaml, subPath: budgets.yaml, readOnly: true}
+      volumes:
+        - {name: tmp, emptyDir: {sizeLimit: 64Mi}}
+        - {name: verdict-config, configMap: {name: verdict-config}}
+        - {name: budgets-config, configMap: {name: budgets-config}}

@@ -1,0 +1,75 @@
+# App DB schema (services/profile/alembic) on postgres.
+# Applied by scripts/run_migrations.sh <tag> (replaces __TAG__); not part of kustomize.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate-app
+  labels: {app: migrate-app, tier: app, component: migration}
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 900
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {app: migrate-app, tier: app, component: migration}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      initContainers:
+        - name: wait-for-db
+          image: postgres:16.4
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              for i in $(seq 1 90); do
+                pg_isready -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" && exit 0
+                sleep 2
+              done
+              echo "database $DB_HOST:$DB_PORT not ready after 180 s"; exit 1
+          env:
+            - name: DB_HOST
+              valueFrom: {configMapKeyRef: {name: services-config, key: POSTGRES_HOST}}
+            - name: DB_PORT
+              valueFrom: {configMapKeyRef: {name: services-config, key: POSTGRES_PORT}}
+            - name: DB_USER
+              valueFrom: {configMapKeyRef: {name: services-config, key: POSTGRES_USER}}
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+      containers:
+        - name: migrate-app
+          image: ghcr.io/abdullah-netiz/idea-gen-profile:__TAG__
+          imagePullPolicy: IfNotPresent
+          command: ["alembic", "-c", "/app/alembic.ini", "upgrade", "head"]
+          envFrom:
+            - configMapRef: {name: services-config}
+          env:
+            - {name: HOME, value: /tmp}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: app-secrets, key: POSTGRES_PASSWORD}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: tmp, emptyDir: {sizeLimit: 64Mi}}
