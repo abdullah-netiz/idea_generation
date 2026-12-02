@@ -1,0 +1,38 @@
+# tier=app pods talk to each other and to the data stores; data stores only accept tier=app.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-internal-app
+spec:
+  podSelector:
+    matchLabels:
+      tier: app
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              tier: app
+  egress:
+    - to:
+        - podSelector:
+            matchExpressions:
+              - {key: tier, operator: In, values: [app, data]}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-data-from-app
+spec:
+  podSelector:
+    matchLabels:
+      tier: data
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              tier: app
+      ports:
+        - {protocol: TCP, port: 5432}
+        - {protocol: TCP, port: 6379}
