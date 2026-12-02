@@ -1,0 +1,67 @@
+# M4 scout: Hacker News (via tools). Writes /data/raw/hn/<date>.jsonl on PVC raw-data.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: scout-hn
+  labels: {app: scout-hn, tier: app, component: cronjob}
+spec:
+  schedule: "0 */6 * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    metadata:
+      labels: {app: scout-hn, tier: app, component: cronjob}
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 3600
+      template:
+        metadata:
+          labels: {app: scout-hn, tier: app, component: cronjob}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          imagePullSecrets:
+            - name: ghcr-pull
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile: {type: RuntimeDefault}
+          containers:
+            - name: scout-hn
+              image: ghcr.io/abdullah-netiz/idea-gen-scouts:dev
+              imagePullPolicy: IfNotPresent
+              command: ["python", "-m", "src.cli", "run", "--source", "hn"]
+              envFrom:
+                - configMapRef: {name: services-config}
+              env:
+                - {name: HOME, value: /tmp}
+              resources:
+                requests: {cpu: 50m, memory: 128Mi}
+                limits: {cpu: "500m", memory: 512Mi}
+              securityContext:
+                runAsNonRoot: true
+                runAsUser: 10001
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: [ALL]}
+              volumeMounts:
+                - {name: tmp, mountPath: /tmp}
+                - {name: verdict-config, mountPath: /app/config/verdict.yaml, subPath: verdict.yaml, readOnly: true}
+                - {name: budgets-config, mountPath: /app/config/budgets.yaml, subPath: budgets.yaml, readOnly: true}
+                - {name: tools-config, mountPath: /app/config/tools.yaml, subPath: tools.yaml, readOnly: true}
+                - {name: models-config, mountPath: /app/config/models.yaml, subPath: models.yaml, readOnly: true}
+                - {name: llm-prices-config, mountPath: /app/config/llm_prices.yaml, subPath: llm_prices.yaml, readOnly: true}
+                - {name: raw-data, mountPath: /data}
+          volumes:
+            - {name: tmp, emptyDir: {sizeLimit: 256Mi}}
+            - {name: verdict-config, configMap: {name: verdict-config}}
+            - {name: budgets-config, configMap: {name: budgets-config}}
+            - {name: tools-config, configMap: {name: tools-config}}
+            - {name: models-config, configMap: {name: models-config}}
+            - {name: llm-prices-config, configMap: {name: llm-prices-config}}
+            - {name: raw-data, persistentVolumeClaim: {claimName: raw-data}}
