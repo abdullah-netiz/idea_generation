@@ -1,0 +1,45 @@
+# Public entry (minikube addon ingress-nginx): http://$(minikube ip)/
+#   /      -> ui:80      (Part B: nginx-unprivileged on 8080, Service port 80 -> 8080)
+#   /api/* -> gateway:8000 with the /api prefix removed (/api/validate -> /validate)
+# Both backends are Part B services; until they exist the ingress answers 503.
+# Two Ingress objects because rewrite-target applies to every path of an Ingress.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ui
+  labels: {app.kubernetes.io/part-of: idea-validator}
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ui
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: api
+  labels: {app.kubernetes.io/part-of: idea-validator}
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"   # SSE run events
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /api(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: gateway
+                port:
+                  number: 8000
