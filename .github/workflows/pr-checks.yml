@@ -283,7 +283,7 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.component.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.component.name }}
       - name: Trivy scan (fail on fixable CRITICAL)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.35.0
         with:
           image-ref: idea-gen-${{ matrix.component.name }}:${{ github.sha }}
           format: table
