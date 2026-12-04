@@ -36,7 +36,12 @@ class Suggestion:
     size: float  # relative size of the change, for ranking
 
     def rank(self) -> tuple:
-        group = 0 if (self.new_verdict == GO and self.stable) else 1 if self.new_verdict == GO else 2
+        if self.new_verdict == GO and self.stable:
+            group = 0
+        elif self.new_verdict == GO:
+            group = 1
+        else:
+            group = 2
         return (group, round(self.size, 9), DIM_INDEX.get(self.dimension or "", 99), self.change)
 
 
@@ -77,14 +82,20 @@ def _evidence(inp: Inputs, cfg: EngineConfig) -> Suggestion:
     parts: list[str] = []
     if inp.n_sources < cfg.min_sources:
         k = cfg.min_sources - inp.n_sources
-        parts.append(f"{k} more independent source{'s' if k != 1 else ''} "
-                     f"(≥{cfg.min_sources} total)")
+        parts.append(
+            f"{k} more independent source{'s' if k != 1 else ''} " f"(≥{cfg.min_sources} total)"
+        )
     if inp.n_platforms < cfg.min_platforms:
         k = cfg.min_platforms - inp.n_platforms
-        parts.append(f"evidence from {k} more platform{'s' if k != 1 else ''} "
-                     f"(≥{cfg.min_platforms} total)")
-    v = replace(inp, n_sources=max(inp.n_sources, cfg.min_sources),
-                n_platforms=max(inp.n_platforms, cfg.min_platforms))
+        parts.append(
+            f"evidence from {k} more platform{'s' if k != 1 else ''} "
+            f"(≥{cfg.min_platforms} total)"
+        )
+    v = replace(
+        inp,
+        n_sources=max(inp.n_sources, cfg.min_sources),
+        n_platforms=max(inp.n_platforms, cfg.min_platforms),
+    )
     o, st = _outcome(v, cfg)
     return Suggestion("collect " + " and ".join(parts), None, None, _score(o), o.label, st, 0.0)
 
@@ -100,8 +111,9 @@ def _raise_dimension(inp: Inputs, cfg: EngineConfig, dim: str) -> Suggestion | N
             continue
         stable = run_sensitivity(inp.with_dim(replace(d, score=t)), cfg, base=o).flipped == 0
         delta = round(t - d.score, 6)
-        s = Suggestion(f"raise {dim} {_num(d.score)}→{_num(t)}", dim, delta, _score(o), GO,
-                       stable, delta / 5.0)
+        s = Suggestion(
+            f"raise {dim} {_num(d.score)}→{_num(t)}", dim, delta, _score(o), GO, stable, delta / 5.0
+        )
         if stable:
             return s
         if first_go is None:
@@ -123,10 +135,18 @@ def _feasibility_fixes(inp: Inputs, cfg: EngineConfig) -> list[Suggestion]:
         if o.gates.get("feasibility") != "pass":
             continue
         cut = round((1 - f) * 100)
-        cands.append(Suggestion(
-            f"reduce scope by {cut}%: estimated_hours {hours}→{new_h} "
-            f"(available {inp.available_hours} h)",
-            "feasibility", float(new_h - hours), _score(o), o.label, st, 1 - f))
+        cands.append(
+            Suggestion(
+                f"reduce scope by {cut}%: estimated_hours {hours}→{new_h} "
+                f"(available {inp.available_hours} h)",
+                "feasibility",
+                float(new_h - hours),
+                _score(o),
+                o.label,
+                st,
+                1 - f,
+            )
+        )
     best = _best(cands)
     if best is not None:
         out.append(best)
@@ -136,11 +156,18 @@ def _feasibility_fixes(inp: Inputs, cfg: EngineConfig) -> list[Suggestion]:
     if inp.hours_per_week < needed <= MAX_HOURS_PER_WEEK:
         v = replace(inp, hours_per_week=needed)
         o, st = _outcome(v, cfg)
-        out.append(Suggestion(
-            f"increase hours_per_week {inp.hours_per_week}→{needed} "
-            f"(available {inp.available_hours}→{v.available_hours} h, needs {hours} h)",
-            None, float(needed - inp.hours_per_week), _score(o), o.label, st,
-            (needed - inp.hours_per_week) / inp.hours_per_week))
+        out.append(
+            Suggestion(
+                f"increase hours_per_week {inp.hours_per_week}→{needed} "
+                f"(available {inp.available_hours}→{v.available_hours} h, needs {hours} h)",
+                None,
+                float(needed - inp.hours_per_week),
+                _score(o),
+                o.label,
+                st,
+                (needed - inp.hours_per_week) / inp.hours_per_week,
+            )
+        )
     return out
 
 
@@ -149,8 +176,9 @@ def _risk_fix(inp: Inputs, cfg: EngineConfig) -> Suggestion | None:
     if risk is None or not risk.risk_blocker:
         return None
     o, st = _outcome(inp.with_dim(replace(risk, risk_blocker=None)), cfg)
-    return Suggestion(f"resolve risk blocker: {risk.risk_blocker}", "risk", None, _score(o),
-                      o.label, st, 1.0)
+    return Suggestion(
+        f"resolve risk blocker: {risk.risk_blocker}", "risk", None, _score(o), o.label, st, 1.0
+    )
 
 
 def search(inp: Inputs, cfg: EngineConfig, base: Outcome | None = None) -> list[Suggestion]:

@@ -4,7 +4,6 @@ import hashlib
 from datetime import date
 
 import numpy as np
-
 from src.retrieval import tokenize
 
 

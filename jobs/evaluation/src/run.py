@@ -33,7 +33,6 @@ from typing import Any
 from urllib.parse import quote
 
 import httpx
-
 from common.settings import find_dir, get_settings
 from contracts import Verdict
 
@@ -196,8 +195,12 @@ async def check_budgets(
         elif cost > hard:
             over.append({"run_id": rid, "cost": cost, "hard_cost_usd": hard})
     checked = len(run_ids) - unknown
-    return {"ok": (not over) if checked else None, "checked": checked, "unknown": unknown,
-            "over": over}
+    return {
+        "ok": (not over) if checked else None,
+        "checked": checked,
+        "unknown": unknown,
+        "over": over,
+    }
 
 
 def check_injections(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
@@ -246,7 +249,9 @@ async def run_eval(
         )
         ok_rows = [r for r in rows if r["error"] is None]
         evidence = await check_evidence(
-            client, kb_url, [e for r in ok_rows for e in r.get("evidence_ids", [])],
+            client,
+            kb_url,
+            [e for r in ok_rows for e in r.get("evidence_ids", [])],
             evidence_sample,
         )
         budgets = await check_budgets(client, agentops_url, [r["run_id"] for r in ok_rows])

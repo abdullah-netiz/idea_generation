@@ -12,11 +12,10 @@ from collections.abc import Callable
 from functools import lru_cache
 from typing import Any, TypeVar
 
-from fastapi import APIRouter, Depends, HTTPException
-
 from common.app import create_app
 from common.config import load_config
 from contracts import Verdict, VerdictRequest, WhatIfRequest
+from fastapi import APIRouter, Depends, HTTPException
 
 from .engine import EngineConfig, EngineInputError, decide, decide_whatif, sensitivity_report
 
@@ -62,9 +61,7 @@ def sensitivity(
 
 
 @router.post("/challenge-apply", response_model=Verdict)
-def challenge_apply(
-    req: VerdictRequest, cfg: EngineConfig = Depends(get_engine_config)
-) -> Verdict:
+def challenge_apply(req: VerdictRequest, cfg: EngineConfig = Depends(get_engine_config)) -> Verdict:
     return _run(lambda: decide(req, cfg))
 
 

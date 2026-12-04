@@ -13,7 +13,6 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-
 from common.settings import find_dir
 
 REGISTRY_KINDS = ("prompts", "rubrics")
@@ -39,7 +38,7 @@ def parse_version(path: Path, content: bytes) -> str | None:
 
 
 def scan_dir(kind: str, root: Path) -> list[dict[str, Any]]:
-    entries = []
+    entries: list[dict[str, Any]] = []
     if not root.is_dir():
         return entries
     for p in sorted(root.rglob("*")):

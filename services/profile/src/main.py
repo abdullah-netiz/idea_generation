@@ -7,11 +7,10 @@ database schema (alembic, run `alembic -c /app/alembic.ini upgrade head` before 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
-
 from common.app import create_app
 from common.logging import run_id_var
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
 from .api import routes_ideas, routes_misc, routes_profiles, routes_runs, routes_users
 from .db.session import db_ready, dispose_engine

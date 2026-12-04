@@ -7,7 +7,6 @@ records the failure as an error count instead of crashing.
 import httpx
 import pytest
 import respx
-
 from behaviour_harness import scout_source
 from common.http import ServiceClient, ServiceError, fetch_via_tools
 
@@ -28,9 +27,19 @@ async def test_fetch_timeout_retries_then_raises_service_error():
 
 
 async def test_timeout_then_success_recovers():
-    ok = httpx.Response(200, json={"status": 200, "url": HN_URL, "content_type": "json",
-                                   "body": "[1, 2]", "from_cache": False, "sanitised": False,
-                                   "removed_spans": 0, "bytes": 6})
+    ok = httpx.Response(
+        200,
+        json={
+            "status": 200,
+            "url": HN_URL,
+            "content_type": "json",
+            "body": "[1, 2]",
+            "from_cache": False,
+            "sanitised": False,
+            "removed_spans": 0,
+            "bytes": 6,
+        },
+    )
     with respx.mock() as mock:
         route = mock.post(f"{TOOLS}/fetch").mock(side_effect=[httpx.ReadTimeout, ok])
         tools = ServiceClient(TOOLS, retries=2, timeout=1, name="tools")

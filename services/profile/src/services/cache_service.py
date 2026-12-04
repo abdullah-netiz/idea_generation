@@ -4,9 +4,8 @@ Prometheus cache counters (cache_hits_total / cache_misses_total from libs/commo
 import logging
 from typing import Any
 
-from prometheus_client import Counter
-
 from common.metrics import CACHE_HITS, CACHE_MISSES
+from prometheus_client import Counter
 
 log = logging.getLogger(__name__)
 

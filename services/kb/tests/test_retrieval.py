@@ -2,10 +2,9 @@ import re
 from datetime import date
 
 import pytest
+from contracts import SearchRequest
 from fakeredis import aioredis as fake_aioredis
 from kb_fakes import SAMPLE_CARDS, FakeEmbedder, FakeReranker, card_id
-
-from contracts import SearchRequest
 from src.repo import InMemoryRepo
 from src.retrieval import (
     BM25,
@@ -129,8 +128,11 @@ async def test_niche_filter(retriever):
 
 async def test_date_filter(retriever):
     req = SearchRequest(
-        query="invoices", k=10, mode="keyword",
-        date_from=date(2026, 1, 1), date_to=date(2026, 12, 31),
+        query="invoices",
+        k=10,
+        mode="keyword",
+        date_from=date(2026, 1, 1),
+        date_to=date(2026, 12, 31),
     )
     items = await search(req, retriever, FakeEmbedder(), None)
     assert [i.card_id for i in items] == [INVOICELY]

@@ -26,9 +26,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="python -m src.run", description="M6i ingestion")
     p.add_argument("command", nargs="?", default="run", choices=["run"])
     p.add_argument("--source", default=None, help="raw/<source> directory (default: all)")
-    p.add_argument(
-        "--data-dir", type=Path, default=Path(os.environ.get("DATA_DIR", "/data"))
-    )
+    p.add_argument("--data-dir", type=Path, default=Path(os.environ.get("DATA_DIR", "/data")))
     return p
 
 

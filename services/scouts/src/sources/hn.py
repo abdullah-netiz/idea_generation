@@ -70,9 +70,7 @@ class HackerNewsSource(HttpSource):
     name = "hn"
     card_source = "hackernews"
 
-    async def _pages(
-        self, params: dict[str, Any], max_pages: int
-    ) -> AsyncIterator[dict[str, Any]]:
+    async def _pages(self, params: dict[str, Any], max_pages: int) -> AsyncIterator[dict[str, Any]]:
         for page in range(max_pages):
             data = await self.get_json(self.config["launches_url"], {**params, "page": page})
             hits = (data or {}).get("hits") or []

@@ -10,7 +10,6 @@ import threading
 from typing import Any, Literal, Protocol
 
 import numpy as np
-
 from common.config import load_config
 
 log = logging.getLogger(__name__)

@@ -1,7 +1,6 @@
 """Accepted objections: -0.5 each (max -1.0 per dimension), confidence -0.1 each."""
 
 import pytest
-
 from src.engine.challenge import apply_challenge
 from src.engine.decide import decide
 from src.engine.errors import EngineInputError
@@ -9,12 +8,15 @@ from src.engine.inputs import Dim
 
 
 def _dims(score: float = 3.0, conf: float = 0.8) -> dict[str, Dim]:
-    return {"competition": Dim("competition", score, conf),
-            "demand_pain": Dim("demand_pain", 4.0, 0.9)}
+    return {
+        "competition": Dim("competition", score, conf),
+        "demand_pain": Dim("demand_pain", 4.0, 0.9),
+    }
 
 
-@pytest.mark.parametrize("n,score,conf", [(1, 2.5, 0.7), (2, 2.0, 0.6), (3, 2.0, 0.5),
-                                          (5, 2.0, 0.3)])
+@pytest.mark.parametrize(
+    "n,score,conf", [(1, 2.5, 0.7), (2, 2.0, 0.6), (3, 2.0, 0.5), (5, 2.0, 0.3)]
+)
 def test_penalty_per_objection_and_cap(cfg, n, score, conf):
     out, changes = apply_challenge(_dims(), {"competition": n}, cfg)
     assert out["competition"].score == pytest.approx(score)

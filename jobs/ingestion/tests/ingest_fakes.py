@@ -6,7 +6,6 @@ from contextlib import contextmanager
 from datetime import date
 
 import numpy as np
-
 from src.dedupe import cosine
 
 _WORD = re.compile(r"[a-z0-9]+")

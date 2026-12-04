@@ -22,15 +22,14 @@ from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from typing import Any
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query
-from fastapi.responses import HTMLResponse
-
 from common.app import create_app
 from common.budget import Budget
 from common.cache import get_redis
 from common.http import ServiceClient, ServiceError
 from common.settings import get_settings
 from contracts import TraceBatch, TraceRecord
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query
+from fastapi.responses import HTMLResponse
 
 from . import aggregate, drift, paths, registry
 from .dashboard import dashboard_data, parse_prom_counter

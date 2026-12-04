@@ -12,7 +12,6 @@ from contracts import (
     StudentProfile,
     Verdict,
 )
-
 from src.repositories.errors import DuplicateKeyError, MissingReferenceError
 from src.schemas import ApprovalOut, TraceIndexOut, TraceIndexUpdate, UserRecord
 

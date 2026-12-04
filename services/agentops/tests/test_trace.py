@@ -2,7 +2,6 @@ import json
 
 import fakeredis
 import fakeredis.aioredis
-
 from src.main import app, redis_dep
 from src.store import TraceStore, read_jsonl
 
@@ -34,12 +33,24 @@ def test_post_single_and_batch_then_read_tree(client, trace_dir, make_record, ve
     root = make_record("run-1", 1, kind="decision", tool="start")
     child_a = make_record("run-1", 2, parent_step=1, agent="kb", kind="tool_call", tool="search")
     child_b = make_record(
-        "run-1", 3, parent_step=1, agent="skeptic", kind="llm_call", tool="chat",
-        model="hosted:llama-3.1-8b-instant", cost_usd=0.002, tokens_in=100, tokens_out=50,
+        "run-1",
+        3,
+        parent_step=1,
+        agent="skeptic",
+        kind="llm_call",
+        tool="chat",
+        model="hosted:llama-3.1-8b-instant",
+        cost_usd=0.002,
+        tokens_in=100,
+        tokens_out=50,
     )
     grandchild = make_record("run-1", 4, parent_step=2, agent="kb", kind="tool_call")
     final = make_record(
-        "run-1", 5, agent="verdict", kind="decision", tool="final_verdict",
+        "run-1",
+        5,
+        agent="verdict",
+        kind="decision",
+        tool="final_verdict",
         output=verdict_json("GO"),
     )
 
@@ -87,12 +98,36 @@ def test_invalid_body_is_422(client):
 
 def test_cost_endpoint(client, make_record):
     recs = [
-        make_record("run-c", 1, agent="skeptic", kind="llm_call", model="hosted:m1",
-                    cost_usd=0.01, tokens_in=10, tokens_out=5),
-        make_record("run-c", 2, agent="skeptic", kind="llm_call", model="hosted:m2",
-                    cost_usd=0.02, tokens_in=20, tokens_out=5),
-        make_record("run-c", 3, agent="optimist", kind="llm_call", model="hosted:m1",
-                    cost_usd=0.005, tokens_in=7, tokens_out=3),
+        make_record(
+            "run-c",
+            1,
+            agent="skeptic",
+            kind="llm_call",
+            model="hosted:m1",
+            cost_usd=0.01,
+            tokens_in=10,
+            tokens_out=5,
+        ),
+        make_record(
+            "run-c",
+            2,
+            agent="skeptic",
+            kind="llm_call",
+            model="hosted:m2",
+            cost_usd=0.02,
+            tokens_in=20,
+            tokens_out=5,
+        ),
+        make_record(
+            "run-c",
+            3,
+            agent="optimist",
+            kind="llm_call",
+            model="hosted:m1",
+            cost_usd=0.005,
+            tokens_in=7,
+            tokens_out=3,
+        ),
         make_record("run-c", 4, agent="kb", kind="tool_call"),
     ]
     client.post("/trace", json={"records": [_dump(r) for r in recs]})
@@ -129,9 +164,7 @@ async def test_store_append_is_serialised_per_run(tmp_path, make_record):
     import asyncio
 
     store = TraceStore(tmp_path)
-    await asyncio.gather(
-        *(store.append([make_record("r-par", i)]) for i in range(1, 51))
-    )
+    await asyncio.gather(*(store.append([make_record("r-par", i)]) for i in range(1, 51)))
     records = read_jsonl(tmp_path / "r-par.jsonl")
     assert sorted(r.step_id for r in records) == list(range(1, 51))
     s1 = store.summary("r-par")

@@ -1,7 +1,6 @@
 """Clustering and c-TF-IDF naming on toy data (no DB)."""
 
 import numpy as np
-
 from src.cluster import choose_k, cluster_embeddings, ctfidf_top_terms, niche_ids, niche_name
 
 

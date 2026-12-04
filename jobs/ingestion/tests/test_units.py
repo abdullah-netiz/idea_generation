@@ -2,7 +2,6 @@ import hashlib
 from datetime import date
 
 import pytest
-
 from src.chunk import chunk_card, chunk_text
 from src.dedupe import (
     Deduper,
@@ -206,8 +205,10 @@ def test_chunk_card_ids_and_metadata():
 
 def test_near_duplicate_by_name_and_summary():
     assert is_near_duplicate(
-        "Invoicely", "automatic invoice reminders for freelancers",
-        "Invoicely", "Automatic invoice reminders for freelancers!",
+        "Invoicely",
+        "automatic invoice reminders for freelancers",
+        "Invoicely",
+        "Automatic invoice reminders for freelancers!",
     )
     assert not is_near_duplicate(
         "Invoicely", "automatic invoice reminders", "LatePay", "automatic invoice reminders"

@@ -154,8 +154,13 @@ def compute_features(
         "max_similarity_to_existing": round(float(top.similarity), 4) if top else 0.0,
     }
     most_similar = (
-        {"card_id": top.card_id, "name": top.name, "url": top.url,
-         "similarity": round(float(top.similarity), 4)}
-        if top else None
+        {
+            "card_id": top.card_id,
+            "name": top.name,
+            "url": top.url,
+            "similarity": round(float(top.similarity), 4),
+        }
+        if top
+        else None
     )
     return {"features": features, "most_similar_card": most_similar, "niche": matched}

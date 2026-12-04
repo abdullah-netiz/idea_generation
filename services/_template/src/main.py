@@ -1,12 +1,11 @@
 """Minimal service built with create_app(). Copy this folder to start a new service:
 
-    cp -r services/_template services/<name>
-    # rename "template" below, add routes, requirements and tests
+cp -r services/_template services/<name>
+# rename "template" below, add routes, requirements and tests
 """
 
-from fastapi import APIRouter
-
 from common.app import create_app
+from fastapi import APIRouter
 
 router = APIRouter()
 

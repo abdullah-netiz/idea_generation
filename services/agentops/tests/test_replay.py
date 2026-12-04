@@ -10,24 +10,35 @@ def _write(path, records):
 
 def _runs(make_record):
     a = [
-        make_record("orig", 1, agent="orchestrator", kind="decision", tool="state",
-                    output="retrieve"),
+        make_record(
+            "orig", 1, agent="orchestrator", kind="decision", tool="state", output="retrieve"
+        ),
         make_record("orig", 2, agent="kb", kind="tool_call", tool="search", output="[...]"),
-        make_record("orig", 3, agent="orchestrator", kind="decision", tool="state",
-                    output="score"),
-        make_record("orig", 4, agent="verdict", kind="decision", tool="final_verdict",
-                    output=json.dumps({"verdict": "GO"})),
+        make_record("orig", 3, agent="orchestrator", kind="decision", tool="state", output="score"),
+        make_record(
+            "orig",
+            4,
+            agent="verdict",
+            kind="decision",
+            tool="final_verdict",
+            output=json.dumps({"verdict": "GO"}),
+        ),
     ]
     b = [
-        make_record("rep", 1, agent="orchestrator", kind="decision", tool="state",
-                    output="retrieve"),
+        make_record(
+            "rep", 1, agent="orchestrator", kind="decision", tool="state", output="retrieve"
+        ),
         make_record("rep", 2, agent="kb", kind="tool_call", tool="search", output="[changed]"),
-        make_record("rep", 3, agent="orchestrator", kind="decision", tool="state",
-                    output="score"),
-        make_record("rep", 4, agent="verdict", kind="decision", tool="final_verdict",
-                    output=json.dumps({"verdict": "PIVOT"})),
-        make_record("rep", 5, agent="critic", kind="decision", tool="objection",
-                    output="accepted"),
+        make_record("rep", 3, agent="orchestrator", kind="decision", tool="state", output="score"),
+        make_record(
+            "rep",
+            4,
+            agent="verdict",
+            kind="decision",
+            tool="final_verdict",
+            output=json.dumps({"verdict": "PIVOT"}),
+        ),
+        make_record("rep", 5, agent="critic", kind="decision", tool="objection", output="accepted"),
     ]
     return a, b
 

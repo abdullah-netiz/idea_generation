@@ -2,7 +2,6 @@
 
 import pytest
 import yaml
-
 from common.settings import find_dir
 from src.features import FEATURE_NAMES
 
@@ -55,21 +54,39 @@ def test_version_file():
 
 def test_competition_is_inverted():
     m = load("competition")["feature_mapping"]
-    crowded = {"n_direct_competitors": 12, "n_funded_competitors": 5,
-               "max_competitor_funding_usd": 1e8, "niche_saturation": 1.0,
-               "max_similarity_to_existing": 0.95}
-    empty = {"n_direct_competitors": 0, "n_funded_competitors": 0,
-             "max_competitor_funding_usd": 0, "niche_saturation": 0.0,
-             "max_similarity_to_existing": 0.4}
+    crowded = {
+        "n_direct_competitors": 12,
+        "n_funded_competitors": 5,
+        "max_competitor_funding_usd": 1e8,
+        "niche_saturation": 1.0,
+        "max_similarity_to_existing": 0.95,
+    }
+    empty = {
+        "n_direct_competitors": 0,
+        "n_funded_competitors": 0,
+        "max_competitor_funding_usd": 0,
+        "niche_saturation": 0.0,
+        "max_similarity_to_existing": 0.4,
+    }
     assert feature_score(m, crowded) <= 0.5
     assert feature_score(m, empty) == 5.0
 
 
 def test_demand_mapping_monotone():
     m = load("demand_pain")["feature_mapping"]
-    weak = {"complaint_count": 0, "unmet_feature_mentions": 0, "n_sources": 1, "n_platforms": 1,
-            "trend_growth": -0.5}
-    strong = {"complaint_count": 25, "unmet_feature_mentions": 9, "n_sources": 12,
-              "n_platforms": 4, "trend_growth": 0.4}
+    weak = {
+        "complaint_count": 0,
+        "unmet_feature_mentions": 0,
+        "n_sources": 1,
+        "n_platforms": 1,
+        "trend_growth": -0.5,
+    }
+    strong = {
+        "complaint_count": 25,
+        "unmet_feature_mentions": 9,
+        "n_sources": 12,
+        "n_platforms": 4,
+        "trend_growth": 0.4,
+    }
     assert feature_score(m, weak) < 1.0
     assert feature_score(m, strong) == 5.0

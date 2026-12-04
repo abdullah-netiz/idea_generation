@@ -1,5 +1,4 @@
 import pytest
-
 from src.metrics import (
     LABELS,
     accuracy,

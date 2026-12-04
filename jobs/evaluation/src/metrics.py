@@ -95,8 +95,12 @@ def markdown_report(report: Mapping[str, Any]) -> str:
     if report.get("label_fallback_note"):
         lines.append(f"- Note: {report['label_fallback_note']}")
     lines += ["", "## Confusion matrix", "", markdown_matrix(report["matrix"]), ""]
-    lines += ["## Per class", "", "| label | precision | recall | f1 | support |",
-              "|---|---:|---:|---:|---:|"]
+    lines += [
+        "## Per class",
+        "",
+        "| label | precision | recall | f1 | support |",
+        "|---|---:|---:|---:|---:|",
+    ]
     for label, v in report["per_class"].items():
         lines.append(
             f"| {label} | {_pct(v['precision'])} | {_pct(v['recall'])} | {_pct(v['f1'])} "

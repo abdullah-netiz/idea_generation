@@ -1,7 +1,6 @@
 """Every gate pass/fail, in decision order."""
 
 import pytest
-
 from src.engine.decide import decide
 
 
@@ -117,8 +116,10 @@ def test_abstained_first_five_is_insufficient(cfg, make_req, worked, dim):
     v = decide(make_req({**worked, dim: None}), cfg)
     assert v.verdict == "INSUFFICIENT_EVIDENCE"
     assert v.score is None
-    assert all(g == "pass" for g in (v.gates.evidence, v.gates.feasibility, v.gates.risk,
-                                    v.gates.duplicate))
+    assert all(
+        g == "pass"
+        for g in (v.gates.evidence, v.gates.feasibility, v.gates.risk, v.gates.duplicate)
+    )
     assert any(dim in r for r in v.reasons)
 
 

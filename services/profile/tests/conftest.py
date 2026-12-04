@@ -4,7 +4,6 @@ import os
 os.environ.setdefault("TRACE_SINK", "stdout")
 
 import pytest  # noqa: E402
-
 from fakes import Repos  # noqa: E402
 from src.services.users_service import PasswordHasher  # noqa: E402
 

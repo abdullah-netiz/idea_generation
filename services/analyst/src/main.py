@@ -14,12 +14,11 @@ from functools import lru_cache
 from typing import Any, Protocol
 
 import numpy as np
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query
-from pydantic import BaseModel, ConfigDict, Field
-
 from common.app import create_app
 from common.http import ServiceClient, ServiceError
 from common.settings import get_settings
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query
+from pydantic import BaseModel, ConfigDict, Field
 
 from .db import KbRepo, db_ready, dispose_engine, get_engine
 from .features import compute_features
@@ -52,8 +51,7 @@ class HttpKbClient:
         return np.asarray(r["vectors"][0], dtype=float)
 
     async def source_counts(self, evidence_ids: list[str]) -> tuple[int, int]:
-        r = await self.client.post_json("/features/source-counts",
-                                        {"evidence_ids": evidence_ids})
+        r = await self.client.post_json("/features/source-counts", {"evidence_ids": evidence_ids})
         return int(r["n_sources"]), int(r["n_platforms"])
 
 
@@ -101,18 +99,19 @@ async def features(
         counts = await kb.source_counts(req.evidence_ids) if req.evidence_ids else None
     except ServiceError as e:
         log.warning("kb call failed: %s", e)
-        raise HTTPException(status_code=502, detail={"error": "upstream_error",
-                                                     "detail": f"kb: {e.detail}"}) from e
+        raise HTTPException(
+            status_code=502, detail={"error": "upstream_error", "detail": f"kb: {e.detail}"}
+        ) from e
     cards = await repo.near_cards(q)
     complaints = await repo.near_complaints(q)
     trends = await repo.niche_trends()
-    result = compute_features(cards, complaints, trends, [], niche=req.niche,
-                              source_counts=counts)
+    result = compute_features(cards, complaints, trends, [], niche=req.niche, source_counts=counts)
     matched = result["niche"]
     if matched:
         gap_cands = await repo.gaps_near(q, matched)
-        result = compute_features(cards, complaints, trends, gap_cands, niche=matched,
-                                  source_counts=counts)
+        result = compute_features(
+            cards, complaints, trends, gap_cands, niche=matched, source_counts=counts
+        )
     return {"features": result["features"], "most_similar_card": result["most_similar_card"]}
 
 

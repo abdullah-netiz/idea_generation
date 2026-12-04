@@ -2,22 +2,38 @@
 
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
-
 from common.http import ServiceError
+from fastapi.testclient import TestClient
 from src.features import FEATURE_NAMES, CardCandidate, ComplaintCandidate, GapCandidate
 from src.main import app, get_kb_client, get_repo
 
 NICHES = [
-    {"id": "niche_n1", "name": "planner / study / exam", "terms": ["planner", "study", "exam"],
-     "size": 40, "trend_slope": 0.25, "status": "rising", "updated_at": None},
+    {
+        "id": "niche_n1",
+        "name": "planner / study / exam",
+        "terms": ["planner", "study", "exam"],
+        "size": 40,
+        "trend_slope": 0.25,
+        "status": "rising",
+        "updated_at": None,
+    },
 ]
 SERIES = {"niche_n1": [{"month": "2026-10-01", "launches": 3, "mentions": 5}]}
 GAPS = [
-    {"gap_id": "gap_1", "niche": "niche_n1", "text": "no sync", "evidence_ids": ["card_04#c1"],
-     "strength": 4.0},
-    {"gap_id": "gap_2", "niche": "niche_n2", "text": "too pricey",
-     "evidence_ids": ["card_06#c1"], "strength": 2.0},
+    {
+        "gap_id": "gap_1",
+        "niche": "niche_n1",
+        "text": "no sync",
+        "evidence_ids": ["card_04#c1"],
+        "strength": 4.0,
+    },
+    {
+        "gap_id": "gap_2",
+        "niche": "niche_n2",
+        "text": "too pricey",
+        "evidence_ids": ["card_06#c1"],
+        "strength": 2.0,
+    },
 ]
 
 
@@ -129,8 +145,10 @@ def test_features(setup):
 
 def test_features_with_evidence_ids(setup):
     client, _, kb = setup
-    r = client.post("/features", json={"idea_text": "x", "niche": "niche_n2",
-                                       "evidence_ids": ["card_01#c0", "card_02#c0"]})
+    r = client.post(
+        "/features",
+        json={"idea_text": "x", "niche": "niche_n2", "evidence_ids": ["card_01#c0", "card_02#c0"]},
+    )
     assert r.status_code == 200, r.text
     f = r.json()["features"]
     assert (f["n_sources"], f["n_platforms"]) == (3, 2)

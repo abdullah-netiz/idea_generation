@@ -1,6 +1,5 @@
-from fastapi import APIRouter, Depends
-
 from contracts import ProfileUpdate, StudentProfile
+from fastapi import APIRouter, Depends
 
 from ..services.profiles_service import ProfilesService
 from .deps import get_profiles_service

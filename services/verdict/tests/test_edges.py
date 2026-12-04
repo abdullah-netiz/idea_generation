@@ -1,13 +1,18 @@
 """Threshold, floor and confidence edges. Thresholds compare unrounded values with 1e-9 slack."""
 
 import pytest
-
 from src.engine.decide import decide
 
 ALL = ("demand_pain", "competition", "differentiation", "feasibility", "risk", "learning")
 # demand_pain gets weight 1 so a 0.05 change moves the score by exactly 0.01
-FINE = {"demand_pain": 1, "competition": 19, "differentiation": 20, "feasibility": 20,
-        "risk": 20, "learning": 20}
+FINE = {
+    "demand_pain": 1,
+    "competition": 19,
+    "differentiation": 20,
+    "feasibility": 20,
+    "risk": 20,
+    "learning": 20,
+}
 
 
 def _uniform(x: float, **over: float) -> dict[str, float]:

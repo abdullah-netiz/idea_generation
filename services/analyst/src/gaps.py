@@ -103,6 +103,7 @@ def find_gaps(
         n_cards = len({m.card_id for m in members})
         bonus = recency_bonus([m.published_at for m in members], today)
         text = members[0].text.strip()[:MAX_GAP_TEXT]
-        gaps.append(Gap(gap_id(niche_id, ids), niche_id, text, ids,
-                        round(n_cards * (1.0 + bonus), 4)))
+        gaps.append(
+            Gap(gap_id(niche_id, ids), niche_id, text, ids, round(n_cards * (1.0 + bonus), 4))
+        )
     return sorted(gaps, key=lambda x: (-x.strength, x.gap_id))

@@ -1,9 +1,8 @@
 """HTTP route tests: services are replaced through app.dependency_overrides (no database)."""
 
 import pytest
-from fastapi.testclient import TestClient
-
 from fakes import Repos, make_verdict
+from fastapi.testclient import TestClient
 from src.api import deps
 from src.main import app
 from src.services.errors import ConflictError
@@ -203,13 +202,27 @@ def test_verdict_body_is_validated(client):
 
 # ---------------------------------------------------------------- runs
 def test_runs_lifecycle(client):
-    r = client.post("/runs", json={"run_id": "run_42", "user_id": "u_1", "kind": "validate",
-                                   "state": "start", "status": "running"})
+    r = client.post(
+        "/runs",
+        json={
+            "run_id": "run_42",
+            "user_id": "u_1",
+            "kind": "validate",
+            "state": "start",
+            "status": "running",
+        },
+    )
     assert r.status_code == 201 and r.json()["run_id"] == "run_42"
     assert client.post("/runs", json={"run_id": "run_42", "kind": "validate"}).status_code == 409
 
-    p = client.patch("/runs/run_42", json={"state": "waiting_approval", "status": "waiting_user",
-                                           "context": {"pending": "approve_spend"}})
+    p = client.patch(
+        "/runs/run_42",
+        json={
+            "state": "waiting_approval",
+            "status": "waiting_user",
+            "context": {"pending": "approve_spend"},
+        },
+    )
     assert p.status_code == 200
     assert p.json()["status"] == "waiting_user"
     assert p.json()["context"]["pending"] == "approve_spend"

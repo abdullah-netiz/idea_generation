@@ -7,7 +7,6 @@ from collections.abc import Callable  # noqa: E402
 from typing import Any  # noqa: E402
 
 import pytest  # noqa: E402
-
 from common.config import load_config  # noqa: E402
 from contracts import (  # noqa: E402
     DIMENSIONS,

@@ -8,7 +8,6 @@ from dataclasses import dataclass  # noqa: E402
 
 import numpy as np  # noqa: E402
 import pytest  # noqa: E402
-
 from src.features import (  # noqa: E402
     CardCandidate,
     ComplaintCandidate,
@@ -43,8 +42,15 @@ CARDS = [
     ("card_09", "Habitz", "producthunt", "launched", 500_000, "niche_n2", 0.60),
     ("card_10", "Remind", "hackernews", "unknown", None, "niche_n1", 0.55),
 ] + [
-    (f"card_{11 + i:02d}", f"Other {i}", ["github", "hackernews", "reddit"][i % 3], "launched",
-     None, "niche_n3", round(0.49 - 0.05 * i, 2))
+    (
+        f"card_{11 + i:02d}",
+        f"Other {i}",
+        ["github", "hackernews", "reddit"][i % 3],
+        "launched",
+        None,
+        "niche_n3",
+        round(0.49 - 0.05 * i, 2),
+    )
     for i in range(20)
 ]
 
@@ -82,8 +88,9 @@ def build_fixture() -> Fixture:
     card_m = np.vstack([plane_vector(c[6]) for c in CARDS])
     card_sims = cosine_similarities(IDEA, card_m)
     cards = [
-        CardCandidate(cid, name, f"https://example.com/{cid}", src, stage, fund, niche,
-                      float(card_sims[i]))
+        CardCandidate(
+            cid, name, f"https://example.com/{cid}", src, stage, fund, niche, float(card_sims[i])
+        )
         for i, (cid, name, src, stage, fund, niche, _) in enumerate(CARDS)
     ]
     comp_m = np.vstack([plane_vector(c[3]) for c in COMPLAINTS])

@@ -1,7 +1,6 @@
 """Project §5.4 worked example: portfolio, 3.5/2.0/3.0/4.0/3.5/4.5."""
 
 import pytest
-
 from src.engine.decide import decide
 from src.engine.inputs import inputs_from_request
 from src.engine.scoring import weighted_score
@@ -18,15 +17,22 @@ def test_worked_example_is_go_70_5(cfg, make_req):
     assert v.gates.risk == "pass"
     assert v.gates.duplicate == "pass"
     assert v.weights == {
-        "demand_pain": 15, "competition": 15, "differentiation": 15,
-        "feasibility": 25, "risk": 10, "learning": 20,
+        "demand_pain": 15,
+        "competition": 15,
+        "differentiation": 15,
+        "feasibility": 25,
+        "risk": 10,
+        "learning": 20,
     }
     assert v.thresholds == {"T_go": 70.0, "T_no": 50.0, "floor": 1.5}
     # 0.7 * 0.8 + 0.3 * min(1, 5/5)
     assert v.confidence == pytest.approx(0.86)
     assert v.weakest_dimension == "competition"
     assert v.versions == {
-        "engine": "m11@v1", "weights": "w1", "profile_weights": "portfolio@w1", "rubrics": "r1",
+        "engine": "m11@v1",
+        "weights": "w1",
+        "profile_weights": "portfolio@w1",
+        "rubrics": "r1",
     }
 
 

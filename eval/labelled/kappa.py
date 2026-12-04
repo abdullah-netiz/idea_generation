@@ -37,8 +37,13 @@ def cohens_kappa(
 def interpret(k: float | None) -> str:
     if k is None:
         return "no ideas labelled by both annotators"
-    for limit, text in ((0.0, "poor"), (0.2, "slight"), (0.4, "fair"), (0.6, "moderate"),
-                        (0.8, "substantial")):
+    for limit, text in (
+        (0.0, "poor"),
+        (0.2, "slight"),
+        (0.4, "fair"),
+        (0.6, "moderate"),
+        (0.8, "substantial"),
+    ):
         if k <= limit:
             return text
     return "almost perfect"
@@ -46,8 +51,9 @@ def interpret(k: float | None) -> str:
 
 def main(argv: Sequence[str]) -> int:
     path = Path(argv[0]) if argv else Path(__file__).resolve().parent / "ideas.jsonl"
-    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()
-            if line.strip()]
+    rows = [
+        json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
+    ]
     a = [r.get("label_A") for r in rows]
     b = [r.get("label_B") for r in rows]
     both = [r for r in rows if r.get("label_A") in LABELS and r.get("label_B") in LABELS]

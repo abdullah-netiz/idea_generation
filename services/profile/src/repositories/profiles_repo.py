@@ -1,10 +1,9 @@
 from datetime import UTC, datetime
 
+from contracts import StudentProfile
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-
-from contracts import StudentProfile
 
 from ..db.models import Profile
 from .errors import translate_integrity_error

@@ -6,12 +6,11 @@ import os
 os.environ.setdefault("TRACE_SINK", "stdout")
 
 import pytest  # noqa: E402
-
 from behaviour_harness import (  # noqa: E402
     FakeTools,
     install_replay_store,
-    load_records,
     load_recordings,
+    load_records,
 )
 
 

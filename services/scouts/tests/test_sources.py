@@ -3,10 +3,8 @@ from datetime import date
 import httpx
 import pytest
 import respx
-
 from common.http import ServiceError
 from scout_helpers import TOOLS_URL, fixture, tools_client, tools_handler
-
 from src.sources import (
     GitHubSource,
     HackerNewsSource,

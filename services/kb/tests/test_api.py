@@ -2,7 +2,6 @@ import httpx
 import pytest
 from fakeredis import aioredis as fake_aioredis
 from kb_fakes import SAMPLE_CARDS, FakeEmbedder, FakeReranker, card_id
-
 from src.main import app, get_deps
 from src.repo import InMemoryRepo
 from src.retrieval import InMemoryRetriever
@@ -51,9 +50,7 @@ async def test_search_and_cache_hit(client):
     assert 1 <= len(d1["items"]) <= 3
     r2 = await client.post("/search", json=body)
     assert r2.json()["cache_hit"] is True
-    assert [i["evidence_id"] for i in r2.json()["items"]] == [
-        i["evidence_id"] for i in d1["items"]
-    ]
+    assert [i["evidence_id"] for i in r2.json()["items"]] == [i["evidence_id"] for i in d1["items"]]
 
 
 async def test_search_rejects_bad_mode(client):

@@ -110,8 +110,10 @@ def dashboard_data(
                 latencies.setdefault(r.agent, []).append(float(r.latency_ms))
                 cache_total += 1
                 cache_hits += 1 if r.cache_hit else 0
-            if r.kind == "llm_call" and "scorer" in r.agent and (r.model or "").startswith(
-                "hosted:"
+            if (
+                r.kind == "llm_call"
+                and "scorer" in r.agent
+                and (r.model or "").startswith("hosted:")
             ):
                 fallbacks += 1
             if r.kind == "decision" and r.tool == "approval":

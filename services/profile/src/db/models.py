@@ -12,6 +12,8 @@ from sqlalchemy import (
     MetaData,
     Text,
     func,
+)
+from sqlalchemy import (
     text as sa_text,
 )
 from sqlalchemy.dialects.postgresql import JSONB

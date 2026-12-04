@@ -4,7 +4,6 @@ from datetime import date
 import respx
 from fastapi.testclient import TestClient
 from scout_helpers import TOOLS_URL, fixture, tools_client, tools_handler
-
 from src.runner import (
     DEGRADED_AFTER,
     SCOUT_ERRORS,
@@ -96,8 +95,12 @@ async def test_degraded_after_three_consecutive_failures(tmp_path):
 
 async def test_empty_source_gives_zero_items(tmp_path):
     res = await run_source(
-        EmptySource(), since=None, query=None, limit=None,
-        writer=JsonlWriter(tmp_path), status=StatusStore(),
+        EmptySource(),
+        since=None,
+        query=None,
+        limit=None,
+        writer=JsonlWriter(tmp_path),
+        status=StatusStore(),
     )
     assert res.fetched == 0 and res.written == 0 and res.errors == 0
 
@@ -112,8 +115,16 @@ def test_jsonl_append_and_dedupe(tmp_path):
     lines = read_lines(path)
     assert [line["external_id"] for line in lines] == ["1", "2", "3"]
     assert set(lines[0]) == {
-        "source", "external_id", "url", "title", "text", "published_at",
-        "kind", "parent_url", "points", "extra",
+        "source",
+        "external_id",
+        "url",
+        "title",
+        "text",
+        "published_at",
+        "kind",
+        "parent_url",
+        "points",
+        "extra",
     }
 
 

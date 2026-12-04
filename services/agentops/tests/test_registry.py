@@ -2,7 +2,6 @@ import hashlib
 from pathlib import Path
 
 import pytest
-
 from src.registry import diff_snapshots, parse_version, scan_dir, snapshot
 
 

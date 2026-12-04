@@ -8,10 +8,9 @@ from collections.abc import AsyncIterator
 from datetime import UTC, date, datetime
 from typing import Any, Literal, Protocol
 
-from pydantic import BaseModel, ConfigDict, Field
-
 from common.http import ServiceClient, fetch_via_tools
 from common.tracing import Tracer
+from pydantic import BaseModel, ConfigDict, Field
 
 log = logging.getLogger(__name__)
 

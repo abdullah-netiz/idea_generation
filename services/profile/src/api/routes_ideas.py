@@ -1,8 +1,7 @@
 """Ideas, idea versions, stored verdicts and side-by-side comparison."""
 
-from fastapi import APIRouter, Depends, Query, status
-
 from contracts import Idea, IdeaCreate, IdeaVersion, IdeaVersionCreate, Verdict
+from fastapi import APIRouter, Depends, Query, status
 
 from ..schemas import CompareOut, IdeaWithVersion, VerdictCreated
 from ..services.ideas_service import IdeasService

@@ -40,8 +40,14 @@ class ReplayStore:
 
     def lookup(self, agent: str, tool: str | None, input: str) -> str:
         normalised = TraceRecord.model_validate(
-            {"run_id": "x", "step_id": 0, "agent": agent, "kind": "event", "input": input,
-             "ts": "2000-01-01T00:00:00Z"}
+            {
+                "run_id": "x",
+                "step_id": 0,
+                "agent": agent,
+                "kind": "event",
+                "input": input,
+                "ts": "2000-01-01T00:00:00Z",
+            }
         ).input
         queue = self._index.get((agent, tool, normalised))
         if not queue:

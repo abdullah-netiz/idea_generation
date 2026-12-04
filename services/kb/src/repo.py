@@ -8,10 +8,9 @@ from collections.abc import Iterable
 from datetime import UTC, date, datetime, timedelta
 from typing import Any, Protocol
 
+from contracts import EvidenceItem, IdeaCard
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
-
-from contracts import EvidenceItem, IdeaCard
 
 from .retrieval import QUOTE_MAX_CHARS, Doc, best_quote, docs_from_cards
 
@@ -248,9 +247,7 @@ class InMemoryRepo:
         }
 
     async def source_counts(self, evidence_ids: list[str]) -> dict[str, Any]:
-        card_ids = sorted(
-            {self.docs[e].card_id for e in evidence_ids if e in self.docs}
-        )
+        card_ids = sorted({self.docs[e].card_id for e in evidence_ids if e in self.docs})
         platforms: set[str] = set()
         for cid in card_ids:
             card = self.cards[cid]

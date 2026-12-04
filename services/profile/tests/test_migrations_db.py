@@ -7,7 +7,6 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine, inspect
-
 from src.db.session import normalise_url
 
 TEST_URL = os.environ.get("TEST_DATABASE_URL")

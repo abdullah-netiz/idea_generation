@@ -5,11 +5,10 @@ import os
 from datetime import date
 from typing import Any
 
+from common.app import create_app
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
-
-from common.app import create_app
 
 from . import runner
 from .runner import StatusStore, data_dir

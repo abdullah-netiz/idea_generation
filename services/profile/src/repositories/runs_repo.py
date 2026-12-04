@@ -1,11 +1,10 @@
 from datetime import datetime
 from typing import Any
 
+from contracts import RunStatus
 from sqlalchemy import insert, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-
-from contracts import RunStatus
 
 from ..db.models import Run
 from .errors import translate_integrity_error

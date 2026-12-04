@@ -1,7 +1,6 @@
 import json
 
 import pytest
-
 from src.dashboard import dashboard_data, parse_prom_counter, percentile
 
 
@@ -9,30 +8,86 @@ def _runs(make_record, verdict_json):
     run_a = [
         make_record("a", 1, agent="kb", kind="tool_call", latency_ms=100, cache_hit=True),
         make_record("a", 2, agent="kb", kind="tool_call", latency_ms=300),
-        make_record("a", 3, agent="demand_scorer", kind="llm_call", latency_ms=1000,
-                    model="hosted:llama-3.1-8b-instant", cost_usd=0.01),
-        make_record("a", 4, agent="tools", kind="tool_call", latency_ms=50,
-                    output=json.dumps({"status": 200, "removed_spans": 2})),
-        make_record("a", 5, agent="orchestrator", kind="decision", tool="approval",
-                    output=json.dumps({"decision": "approved"})),
-        make_record("a", 6, agent="verdict", kind="decision", tool="final_verdict",
-                    output=verdict_json("GO")),
+        make_record(
+            "a",
+            3,
+            agent="demand_scorer",
+            kind="llm_call",
+            latency_ms=1000,
+            model="hosted:llama-3.1-8b-instant",
+            cost_usd=0.01,
+        ),
+        make_record(
+            "a",
+            4,
+            agent="tools",
+            kind="tool_call",
+            latency_ms=50,
+            output=json.dumps({"status": 200, "removed_spans": 2}),
+        ),
+        make_record(
+            "a",
+            5,
+            agent="orchestrator",
+            kind="decision",
+            tool="approval",
+            output=json.dumps({"decision": "approved"}),
+        ),
+        make_record(
+            "a",
+            6,
+            agent="verdict",
+            kind="decision",
+            tool="final_verdict",
+            output=verdict_json("GO"),
+        ),
     ]
     run_b = [
-        make_record("b", 1, agent="demand_scorer", kind="llm_call", latency_ms=200,
-                    model="local:scorer-lora", cost_usd=0.0),
-        make_record("b", 2, agent="skeptic", kind="llm_call", latency_ms=400, cost_usd=0.03,
-                    model="hosted:x"),
-        make_record("b", 3, agent="orchestrator", kind="decision", tool="approval",
-                    output="denied by user"),
-        make_record("b", 4, agent="verdict", kind="decision", tool="final_verdict",
-                    output=verdict_json("NO-GO")),
+        make_record(
+            "b",
+            1,
+            agent="demand_scorer",
+            kind="llm_call",
+            latency_ms=200,
+            model="local:scorer-lora",
+            cost_usd=0.0,
+        ),
+        make_record(
+            "b",
+            2,
+            agent="skeptic",
+            kind="llm_call",
+            latency_ms=400,
+            cost_usd=0.03,
+            model="hosted:x",
+        ),
+        make_record(
+            "b", 3, agent="orchestrator", kind="decision", tool="approval", output="denied by user"
+        ),
+        make_record(
+            "b",
+            4,
+            agent="verdict",
+            kind="decision",
+            tool="final_verdict",
+            output=verdict_json("NO-GO"),
+        ),
     ]
     run_c = [
-        make_record("c", 1, agent="tools", kind="tool_call",
-                    error="ServiceError: tools -> 429: budget_exceeded"),
-        make_record("c", 2, agent="orchestrator", kind="decision",
-                    error="BudgetExceeded('cost: used 0.25 ...')"),
+        make_record(
+            "c",
+            1,
+            agent="tools",
+            kind="tool_call",
+            error="ServiceError: tools -> 429: budget_exceeded",
+        ),
+        make_record(
+            "c",
+            2,
+            agent="orchestrator",
+            kind="decision",
+            error="BudgetExceeded('cost: used 0.25 ...')",
+        ),
     ]
     return {"a": run_a, "b": run_b, "c": run_c}
 

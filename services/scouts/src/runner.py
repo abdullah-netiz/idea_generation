@@ -20,11 +20,10 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from prometheus_client import Counter
-
 from common.http import ServiceClient
 from common.settings import get_settings
 from common.tracing import Tracer
+from prometheus_client import Counter
 
 from .sources import SOURCE_CLASSES, HttpSource, RawItem, Source
 

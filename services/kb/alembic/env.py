@@ -2,9 +2,8 @@
 
 from logging.config import fileConfig
 
-from sqlalchemy import create_engine, pool
-
 from alembic import context
+from sqlalchemy import create_engine, pool
 from src.db import kb_database_url
 
 config = context.config

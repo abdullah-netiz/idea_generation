@@ -1,8 +1,6 @@
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 import pytest
-from pydantic import ValidationError
-
 from contracts import (
     DimensionScore,
     EvidenceItem,
@@ -12,6 +10,7 @@ from contracts import (
     Verdict,
 )
 from contracts.export import export
+from pydantic import ValidationError
 
 GUIDE_CARD = {
     "id": "card_8f21",
@@ -89,15 +88,19 @@ def test_evidence_item():
         quote="Export is slow",
         source="hackernews",
         url="https://example.com",
-        retrieved_at=datetime.now(timezone.utc),
+        retrieved_at=datetime.now(UTC),
     )
     assert e.card_id == "card_8f21"
 
 
 def test_trace_truncates_long_io():
     t = TraceRecord(
-        run_id="r", step_id=1, agent="a", kind="tool_call", input="x" * 10000,
-        ts=datetime.now(timezone.utc),
+        run_id="r",
+        step_id=1,
+        agent="a",
+        kind="tool_call",
+        input="x" * 10000,
+        ts=datetime.now(UTC),
     )
     assert len(t.input) <= 4096
 
@@ -112,10 +115,20 @@ def test_verdict_guide_example():
             "stability": "BORDERLINE",
             "score": 70.5,
             "confidence": 0.74,
-            "gates": {"evidence": "pass", "feasibility": "pass", "risk": "pass",
-                      "duplicate": "pass"},
-            "weights": {"demand_pain": 15, "competition": 15, "differentiation": 15,
-                        "feasibility": 25, "risk": 10, "learning": 20},
+            "gates": {
+                "evidence": "pass",
+                "feasibility": "pass",
+                "risk": "pass",
+                "duplicate": "pass",
+            },
+            "weights": {
+                "demand_pain": 15,
+                "competition": 15,
+                "differentiation": 15,
+                "feasibility": 25,
+                "risk": 10,
+                "learning": 20,
+            },
             "thresholds": {"T_go": 70, "T_no": 50, "floor": 1.5},
             "scores": [GUIDE_SCORE],
             "weakest_dimension": "competition",

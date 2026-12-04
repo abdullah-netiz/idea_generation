@@ -1,7 +1,6 @@
 """Service-layer tests with in-memory repositories (no database)."""
 
 import pytest
-
 from contracts import IdeaCreate, IdeaVersionCreate, ProfileUpdate
 from fakes import make_verdict
 from src.schemas import ApprovalCreate, RunCreate, RunPatch, TraceIndexUpdate

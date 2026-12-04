@@ -3,7 +3,6 @@
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
-
 from src.engine.config import EngineConfig, check_weights
 from src.engine.decide import decide
 from src.engine.errors import EngineInputError
@@ -35,18 +34,26 @@ confs = st.fixed_dictionaries(
     objections=st.lists(st.tuples(st.sampled_from(DIMS), st.integers(1, 3)), max_size=2),
 )
 @settings(max_examples=60, deadline=None)
-def test_decide_is_deterministic(cfg, make_req, scores, confs, goal, n_sources, n_platforms, est,
-                                 dup, blocker, objections):
-    req = make_req(scores, confidence=confs, goal=goal, n_sources=n_sources,
-                   n_platforms=n_platforms, estimated_hours=est, duplicate_of=dup,
-                   risk_blocker=blocker, objections=objections)
+def test_decide_is_deterministic(
+    cfg, make_req, scores, confs, goal, n_sources, n_platforms, est, dup, blocker, objections
+):
+    req = make_req(
+        scores,
+        confidence=confs,
+        goal=goal,
+        n_sources=n_sources,
+        n_platforms=n_platforms,
+        estimated_hours=est,
+        duplicate_of=dup,
+        risk_blocker=blocker,
+        objections=objections,
+    )
     a = decide(req, cfg).model_dump_json()
     b = decide(req.model_copy(deep=True), cfg).model_dump_json()
     assert a == b
 
 
-@given(scores=scores, confs=confs, goal=st.sampled_from(["startup", "portfolio",
-                                                          "course_project"]))
+@given(scores=scores, confs=confs, goal=st.sampled_from(["startup", "portfolio", "course_project"]))
 @settings(max_examples=60, deadline=None)
 def test_verdict_invariants(cfg, make_req, scores, confs, goal):
     v = decide(make_req(scores, confidence=confs, goal=goal), cfg)
@@ -68,20 +75,35 @@ def test_verdict_invariants(cfg, make_req, scores, confs, goal):
         assert v.what_would_make_go == []
 
 
-@given(st.lists(st.integers(min_value=0, max_value=100), min_size=6, max_size=6)
-       .filter(lambda xs: sum(xs) > 0))
+@given(
+    st.lists(st.integers(min_value=0, max_value=100), min_size=6, max_size=6).filter(
+        lambda xs: sum(xs) > 0
+    )
+)
 @settings(max_examples=60, deadline=None)
 def test_weighted_score_matches_definition(cfg, make_req, xs):
     w = {d: x * 100.0 / sum(xs) for d, x in zip(DIMS, xs, strict=True)}
-    s = {"demand_pain": 3.5, "competition": 2.0, "differentiation": 3.0, "feasibility": 4.0,
-         "risk": 3.5, "learning": 4.5}
+    s = {
+        "demand_pain": 3.5,
+        "competition": 2.0,
+        "differentiation": 3.0,
+        "feasibility": 4.0,
+        "risk": 3.5,
+        "learning": 4.5,
+    }
     v = decide(make_req(s, weights_override=w), cfg)
     assert v.score == pytest.approx(sum(w[d] * s[d] for d in DIMS) / 5, abs=0.006)
 
 
 # --- weights_override validation -----------------------------------------------------------
-GOOD = {"demand_pain": 20, "competition": 20, "differentiation": 20, "feasibility": 20,
-        "risk": 10, "learning": 10}
+GOOD = {
+    "demand_pain": 20,
+    "competition": 20,
+    "differentiation": 20,
+    "feasibility": 20,
+    "risk": 10,
+    "learning": 10,
+}
 
 
 def test_valid_override_is_used(cfg, make_req):

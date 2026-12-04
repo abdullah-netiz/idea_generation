@@ -40,9 +40,7 @@ class Store(Protocol):
         self, card_id: str, chunks: Sequence[Chunk], vectors: Sequence[Sequence[float]]
     ) -> None: ...
 
-    def add_card_source(
-        self, card_id: str, platform: str, url: str, fetched_at: date
-    ) -> bool: ...
+    def add_card_source(self, card_id: str, platform: str, url: str, fetched_at: date) -> bool: ...
 
     def start_run(self, run_id: str, source: str | None) -> None: ...
 
@@ -175,9 +173,7 @@ class PgStore:
             ).fetchall()
         return [(r[0], r[1], r[2]) for r in rows]
 
-    def nearest_body_card(
-        self, vec: Sequence[float], exclude_id: str
-    ) -> tuple[str, float] | None:
+    def nearest_body_card(self, vec: Sequence[float], exclude_id: str) -> tuple[str, float] | None:
         with self._connection() as conn:
             row = conn.execute(
                 text(

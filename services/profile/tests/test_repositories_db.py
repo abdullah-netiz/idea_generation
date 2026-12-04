@@ -4,9 +4,6 @@ import os
 from datetime import UTC, datetime
 
 import pytest
-from sqlalchemy import func, select, text
-from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
-
 from contracts import (
     Idea,
     IdeaCreate,
@@ -17,6 +14,8 @@ from contracts import (
     StudentProfile,
 )
 from fakes import make_verdict
+from sqlalchemy import func, select, text
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from src.db.models import DimensionScore
 from src.db.session import normalise_url
 from src.repositories.errors import DuplicateKeyError, MissingReferenceError
@@ -55,7 +54,6 @@ def now() -> datetime:
 @pytest.fixture(scope="module")
 def migrated():
     from alembic import command
-
     from test_migrations_db import alembic_config
 
     command.upgrade(alembic_config(normalise_url(TEST_URL or "")), "head")
@@ -182,10 +180,16 @@ async def test_approvals_traces_conversations(session):
     assert [a.decision for a in await approvals.list_for_run("run_1")] == ["pending", "approved"]
 
     traces = SqlTracesIndexRepository(session)
-    await traces.upsert("run_1", TraceIndexUpdate(total_cost=0.01, total_latency_ms=10,
-                                                  steps=1, status="running"), now())
-    await traces.upsert("run_1", TraceIndexUpdate(total_cost=0.02, total_latency_ms=20,
-                                                  steps=2, status="done"), now())
+    await traces.upsert(
+        "run_1",
+        TraceIndexUpdate(total_cost=0.01, total_latency_ms=10, steps=1, status="running"),
+        now(),
+    )
+    await traces.upsert(
+        "run_1",
+        TraceIndexUpdate(total_cost=0.02, total_latency_ms=20, steps=2, status="done"),
+        now(),
+    )
     got = await traces.get("run_1")
     assert got is not None and got.steps == 2 and got.status == "done"
     assert [t.run_id for t in await traces.list_recent(10)] == ["run_1"]

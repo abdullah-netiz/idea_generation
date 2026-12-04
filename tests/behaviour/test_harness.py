@@ -1,7 +1,6 @@
 """The recorded-response harness itself: an LLM call is answered from a recording."""
 
 import pytest
-
 from common.llm import LLMClient
 from common.replay import ReplayMiss
 

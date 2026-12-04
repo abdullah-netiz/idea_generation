@@ -16,7 +16,6 @@ from pathlib import Path
 from typing import Any
 
 import httpx
-
 from common.http import ServiceClient, ServiceError, fetch_via_tools
 from common.replay import ReplayStore
 from contracts import TraceRecord
@@ -148,11 +147,17 @@ async def scout_source(
     tools: ServiceClient, url: str, *, source: str = "test", run_id: str | None = None
 ) -> dict[str, Any]:
     """Fetch one source page via M5 and count items; failures are counted, never raised."""
-    out: dict[str, Any] = {"source": source, "fetched": 0, "errors": 0, "items": [],
-                           "error_detail": None}
+    out: dict[str, Any] = {
+        "source": source,
+        "fetched": 0,
+        "errors": 0,
+        "items": [],
+        "error_detail": None,
+    }
     try:
-        resp = await fetch_via_tools(tools, url, kind="json", run_id=run_id,
-                                     agent=f"scout_{source}")
+        resp = await fetch_via_tools(
+            tools, url, kind="json", run_id=run_id, agent=f"scout_{source}"
+        )
     except ServiceError as e:
         out["errors"] += 1
         out["error_detail"] = str(e)

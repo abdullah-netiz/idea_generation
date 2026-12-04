@@ -48,8 +48,11 @@ def choose_k(x: np.ndarray, k_min: int = K_RANGE[0], k_max: int = K_RANGE[1]) ->
         labels = KMeans(n_clusters=k, n_init=10, random_state=SEED).fit_predict(x)
         if len(set(labels)) < 2:
             continue
-        s = float(silhouette_score(x, labels, metric="cosine",
-                                   sample_size=min(n, 3000), random_state=SEED))
+        s = float(
+            silhouette_score(
+                x, labels, metric="cosine", sample_size=min(n, 3000), random_state=SEED
+            )
+        )
         if s > best_s:
             best_k, best_s, best_labels = k, s, labels
     if best_labels is None:
@@ -153,7 +156,7 @@ async def run(today: date | None = None) -> dict[str, Any]:
                 return {"cards": len(ids), "niches": 0, "gaps": 0}
 
             labels, method = cluster_embeddings(x)
-            clusters = sorted(set(labels.tolist()) - {-1})
+            clusters = sorted({int(lab) for lab in labels} - {-1})
             members = {c: [i for i, lab in enumerate(labels) if lab == c] for c in clusters}
             docs = [" ".join(texts[i] for i in members[c]) for c in clusters]
             terms = ctfidf_top_terms(docs)
@@ -161,15 +164,27 @@ async def run(today: date | None = None) -> dict[str, Any]:
 
             await conn.execute(text("DELETE FROM niches"))  # cascades card_niche/stats/gaps
             await conn.execute(
-                text("INSERT INTO niches (id, name, terms, size, updated_at) "
-                     "VALUES (:id, :name, :terms, :size, now())"),
-                [{"id": nids[k], "name": niche_name(terms[k]), "terms": list(terms[k]),
-                  "size": len(members[c])} for k, c in enumerate(clusters)],
+                text(
+                    "INSERT INTO niches (id, name, terms, size, updated_at) "
+                    "VALUES (:id, :name, :terms, :size, now())"
+                ),
+                [
+                    {
+                        "id": nids[k],
+                        "name": niche_name(terms[k]),
+                        "terms": list(terms[k]),
+                        "size": len(members[c]),
+                    }
+                    for k, c in enumerate(clusters)
+                ],
             )
             await conn.execute(
                 text("INSERT INTO card_niche (card_id, niche_id) VALUES (:card_id, :niche_id)"),
-                [{"card_id": ids[i], "niche_id": nids[k]}
-                 for k, c in enumerate(clusters) for i in members[c]],
+                [
+                    {"card_id": ids[i], "niche_id": nids[k]}
+                    for k, c in enumerate(clusters)
+                    for i in members[c]
+                ],
             )
             await conn.execute(INSERT_STATS_SQL)
 
@@ -183,8 +198,10 @@ async def run(today: date | None = None) -> dict[str, Any]:
                 slope = trend_slope(series)
                 status = classify(slope, len(members[c]), sizes)
                 await conn.execute(
-                    text("UPDATE niches SET trend_slope = :s, status = :st, updated_at = now() "
-                         "WHERE id = :id"),
+                    text(
+                        "UPDATE niches SET trend_slope = :s, status = :st, updated_at = now() "
+                        "WHERE id = :id"
+                    ),
                     {"s": round(slope, 6), "st": status, "id": nids[k]},
                 )
 
@@ -193,22 +210,38 @@ async def run(today: date | None = None) -> dict[str, Any]:
             for nid in nids:
                 rows, products = await load_niche_chunks(conn, nid)
                 complaints = [
-                    ComplaintChunk(r["chunk_id"], r["card_id"], r["text"], r["published_at"],
-                                   r["vector"])
-                    for r in rows if r["vector"] is not None
+                    ComplaintChunk(
+                        r["chunk_id"], r["card_id"], r["text"], r["published_at"], r["vector"]
+                    )
+                    for r in rows
+                    if r["vector"] is not None
                 ]
                 gaps = find_gaps(nid, complaints, products, today)
                 if gaps:
                     await conn.execute(
-                        text("INSERT INTO gaps (gap_id, niche_id, text, evidence_ids, strength) "
-                             "VALUES (:gap_id, :niche_id, :text, :evidence_ids, :strength)"),
-                        [{"gap_id": g.gap_id, "niche_id": g.niche_id, "text": g.text,
-                          "evidence_ids": list(g.evidence_ids), "strength": g.strength}
-                         for g in gaps],
+                        text(
+                            "INSERT INTO gaps (gap_id, niche_id, text, evidence_ids, strength) "
+                            "VALUES (:gap_id, :niche_id, :text, :evidence_ids, :strength)"
+                        ),
+                        [
+                            {
+                                "gap_id": g.gap_id,
+                                "niche_id": g.niche_id,
+                                "text": g.text,
+                                "evidence_ids": list(g.evidence_ids),
+                                "strength": g.strength,
+                            }
+                            for g in gaps
+                        ],
                     )
                     n_gaps += len(gaps)
-        summary = {"cards": len(ids), "method": method, "niches": len(clusters),
-                   "noise": int(np.sum(labels == -1)), "gaps": n_gaps}
+        summary = {
+            "cards": len(ids),
+            "method": method,
+            "niches": len(clusters),
+            "noise": int(np.sum(labels == -1)),
+            "gaps": n_gaps,
+        }
         log.info("clustering done: %s", summary)
         return summary
     finally:

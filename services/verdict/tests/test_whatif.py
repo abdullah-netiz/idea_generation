@@ -1,7 +1,6 @@
 """What-if: search for the smallest change to GO, and explicit WhatIfRequest changes."""
 
 import pytest
-
 from contracts import WhatIfRequest
 from src.engine.decide import apply_whatif_request, decide, decide_whatif
 from src.engine.errors import EngineInputError
@@ -104,8 +103,10 @@ def test_explicit_hours_and_profile_changes(cfg, make_req):
 
 def test_explicit_change_unabstains_when_evidence_exists(cfg, make_req, worked):
     base = make_req({**worked, "risk": None})
-    scores = [s.model_copy(update={"evidence_ids": ["card_00000004#c1"]})
-              if s.dimension == "risk" else s for s in base.scores]
+    scores = [
+        s.model_copy(update={"evidence_ids": ["card_00000004#c1"]}) if s.dimension == "risk" else s
+        for s in base.scores
+    ]
     base = base.model_copy(update={"scores": scores})
     req, notes = apply_whatif_request(WhatIfRequest(base=base, score_changes={"risk": 3.5}))
     risk = next(s for s in req.scores if s.dimension == "risk")
@@ -138,5 +139,6 @@ def test_invalid_whatif_requests(cfg, make_req, kwargs):
 
 def test_missing_dimension_change_rejected(cfg, make_req):
     with pytest.raises(EngineInputError):
-        decide_whatif(WhatIfRequest(base=make_req(omit=("risk",)),
-                                    score_changes={"risk": 3.0}), cfg)
+        decide_whatif(
+            WhatIfRequest(base=make_req(omit=("risk",)), score_changes={"risk": 3.0}), cfg
+        )

@@ -1,8 +1,7 @@
+from contracts import Idea, IdeaVersion
 from sqlalchemy import Insert, insert, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-
-from contracts import Idea, IdeaVersion
 
 from ..db.models import Idea as IdeaRow
 from ..db.models import IdeaVersion as IdeaVersionRow

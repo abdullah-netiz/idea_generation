@@ -74,8 +74,12 @@ def parse_company(c: dict[str, Any], page_prefix: str) -> RawItem | None:
 def _matches(item: RawItem, query: str) -> bool:
     q = query.lower()
     hay = " ".join(
-        [item.title, item.text, " ".join(item.extra.get("tags", [])),
-         " ".join(item.extra.get("industries", []))]
+        [
+            item.title,
+            item.text,
+            " ".join(item.extra.get("tags", [])),
+            " ".join(item.extra.get("industries", [])),
+        ]
     ).lower()
     return all(w in hay for w in q.split())
 

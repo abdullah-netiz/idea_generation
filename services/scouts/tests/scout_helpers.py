@@ -6,7 +6,6 @@ from pathlib import Path
 from typing import Any
 
 import httpx
-
 from common.http import ServiceClient
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"

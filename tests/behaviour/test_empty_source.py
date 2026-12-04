@@ -1,7 +1,6 @@
 """Behaviour: a source returns nothing. The generic scout pattern yields 0 items, 0 errors."""
 
 import pytest
-
 from behaviour_harness import scout_source
 
 URL = "https://hn.algolia.com/api/v1/search?query=student"

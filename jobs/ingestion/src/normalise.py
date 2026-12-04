@@ -22,7 +22,6 @@ from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from bs4 import BeautifulSoup
-
 from contracts import IdeaCard
 
 MIN_TEXT_CHARS = 40
@@ -83,8 +82,10 @@ def strip_html(text: str | None) -> str:
     if not text:
         return ""
     if "<" in text or "&" in text:
-        text = BeautifulSoup(text, "html.parser").get_text(" ")
-    return " ".join(text.split())
+        cleaned = BeautifulSoup(text, "html.parser").get_text(" ")
+    else:
+        cleaned = text
+    return " ".join(cleaned.split())
 
 
 def is_english(text: str) -> bool:

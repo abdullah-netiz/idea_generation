@@ -35,10 +35,12 @@ def _output_scores(req: VerdictRequest, out: Outcome) -> list[DimensionScore]:
             continue
         eff = out.dims[d]
         if eff.score != s.score or eff.confidence != s.confidence:
-            s = s.model_copy(update={
-                "score": None if eff.score is None else round(eff.score, 4),
-                "confidence": round(eff.confidence, 6),
-            })
+            s = s.model_copy(
+                update={
+                    "score": None if eff.score is None else round(eff.score, 4),
+                    "confidence": round(eff.confidence, 6),
+                }
+            )
         result.append(s)
     return result
 
@@ -142,8 +144,9 @@ def apply_whatif_request(wreq: WhatIfRequest) -> tuple[VerdictRequest, list[str]
     if wreq.profile_changes:
         unknown = sorted(set(wreq.profile_changes) - set(PROFILE_CHANGE_KEYS))
         if unknown:
-            raise EngineInputError(f"profile_changes may only change {list(PROFILE_CHANGE_KEYS)}"
-                                   f"; got {unknown}")
+            raise EngineInputError(
+                f"profile_changes may only change {list(PROFILE_CHANGE_KEYS)}" f"; got {unknown}"
+            )
         try:
             profile = StudentProfile.model_validate(
                 {**base.profile.model_dump(), **wreq.profile_changes}

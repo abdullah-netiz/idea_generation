@@ -1,10 +1,9 @@
 from datetime import datetime
 
+from contracts import Verdict
 from sqlalchemy import insert, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-
-from contracts import Verdict
 
 from ..db.models import DimensionScore as DimensionScoreRow
 from ..db.models import Verdict as VerdictRow

@@ -3,7 +3,6 @@
 from datetime import date
 
 import pytest
-
 from src.trends import (
     classify,
     last_n_months,
@@ -17,8 +16,12 @@ SIZES = [10, 20, 30, 100]  # 75th percentile = 47.5
 
 def test_last_n_months_wraps_year():
     assert last_n_months(date(2026, 2, 15)) == [
-        date(2025, 9, 1), date(2025, 10, 1), date(2025, 11, 1),
-        date(2025, 12, 1), date(2026, 1, 1), date(2026, 2, 1),
+        date(2025, 9, 1),
+        date(2025, 10, 1),
+        date(2025, 11, 1),
+        date(2025, 12, 1),
+        date(2026, 1, 1),
+        date(2026, 2, 1),
     ]
 
 

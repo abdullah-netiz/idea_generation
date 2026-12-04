@@ -5,10 +5,9 @@ Route tests override the get_*_service functions with fakes (app.dependency_over
 
 from functools import lru_cache
 
+from common.cache import get_redis as _shared_redis
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
-
-from common.cache import get_redis as _shared_redis
 
 from ..db.session import get_session
 from ..repositories.ideas_repo import SqlIdeasRepository

@@ -17,8 +17,8 @@ from dataclasses import dataclass, field
 from contracts import DIMENSIONS, GATED_DIMENSIONS
 
 from .challenge import AppliedChange, apply_challenge
-from .config import EPS, EngineConfig
 from .confidence import overall_confidence
+from .config import EPS, EngineConfig
 from .gates import GateCheck, duplicate_gate, evidence_gate, feasibility_gate, risk_gate
 from .inputs import Dim, Inputs
 from .scoring import renormalise, weighted_score
@@ -66,8 +66,18 @@ def evaluate(inp: Inputs, cfg: EngineConfig) -> Outcome:
     weights = dict(inp.weights)
 
     def stop(label: str, why: list[str]) -> Outcome:
-        return Outcome(label, None, conf, gates, detail, None, tuple(why + reasons), weights,
-                       eff, tuple(changes))
+        return Outcome(
+            label,
+            None,
+            conf,
+            gates,
+            detail,
+            None,
+            tuple(why + reasons),
+            weights,
+            eff,
+            tuple(changes),
+        )
 
     def record(check: GateCheck) -> None:
         detail[check.name] = check.message
@@ -108,10 +118,14 @@ def evaluate(inp: Inputs, cfg: EngineConfig) -> Outcome:
     # 5. every first-five dimension needs an evidence-backed score
     missing = [d for d in GATED_DIMENSIONS if d not in inp.dims or not inp.dims[d].available]
     if missing:
-        return stop(INSUFFICIENT, [
-            "insufficient evidence: no evidence-backed score for "
-            + ", ".join(missing) + " (abstained or missing)"
-        ])
+        return stop(
+            INSUFFICIENT,
+            [
+                "insufficient evidence: no evidence-backed score for "
+                + ", ".join(missing)
+                + " (abstained or missing)"
+            ],
+        )
 
     # learning is not gated: if it abstained, score over the other five (weights renormalised)
     scored = [d for d in DIMENSIONS if d in eff and eff[d].available]
@@ -128,24 +142,41 @@ def evaluate(inp: Inputs, cfg: EngineConfig) -> Outcome:
 
     # 8. confidence
     if conf < cfg.conf_min - EPS:
-        return Outcome(INSUFFICIENT, score, conf, gates, detail, weakest,
-                       tuple([f"insufficient evidence: confidence too low ({conf:.2f} < "
-                              f"{cfg.conf_min:.2f})"] + reasons), weights, eff, tuple(changes))
+        return Outcome(
+            INSUFFICIENT,
+            score,
+            conf,
+            gates,
+            detail,
+            weakest,
+            tuple(
+                [f"insufficient evidence: confidence too low ({conf:.2f} < " f"{cfg.conf_min:.2f})"]
+                + reasons
+            ),
+            weights,
+            eff,
+            tuple(changes),
+        )
 
     # 9. thresholds
     why: list[str] = []
     if score >= cfg.t_go - EPS and not breaches:
         label = GO
-        why.append(f"weighted score {score:.2f} ≥ T_go {cfg.t_go:g} and no first-five "
-                   f"dimension below floor {cfg.floor:g}")
+        why.append(
+            f"weighted score {score:.2f} ≥ T_go {cfg.t_go:g} and no first-five "
+            f"dimension below floor {cfg.floor:g}"
+        )
     elif score >= cfg.t_no - EPS:
         label = PIVOT
         if score >= cfg.t_go - EPS:
-            why.append(f"weighted score {score:.2f} ≥ T_go {cfg.t_go:g} but {weakest} "
-                       f"{w_score:.2f} is below floor {cfg.floor:g}")
+            why.append(
+                f"weighted score {score:.2f} ≥ T_go {cfg.t_go:g} but {weakest} "
+                f"{w_score:.2f} is below floor {cfg.floor:g}"
+            )
         else:
-            why.append(f"weighted score {score:.2f} is between T_no {cfg.t_no:g} and "
-                       f"T_go {cfg.t_go:g}")
+            why.append(
+                f"weighted score {score:.2f} is between T_no {cfg.t_no:g} and " f"T_go {cfg.t_go:g}"
+            )
         why.append(f"weakest dimension: {weakest} ({w_score:.2f}) — fix it to pivot")
     else:
         label = NO_GO
@@ -153,5 +184,15 @@ def evaluate(inp: Inputs, cfg: EngineConfig) -> Outcome:
         why.append(f"weakest dimension: {weakest} ({w_score:.2f})")
     if breaches and label != PIVOT:
         why.append("below floor: " + ", ".join(f"{d} {eff[d].score:.2f}" for d in breaches))
-    return Outcome(label, score, conf, gates, detail, weakest, tuple(why + reasons), weights,
-                   eff, tuple(changes))
+    return Outcome(
+        label,
+        score,
+        conf,
+        gates,
+        detail,
+        weakest,
+        tuple(why + reasons),
+        weights,
+        eff,
+        tuple(changes),
+    )

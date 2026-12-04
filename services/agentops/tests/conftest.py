@@ -10,7 +10,6 @@ from datetime import UTC, datetime, timedelta  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 import pytest  # noqa: E402
-
 from contracts import TraceRecord  # noqa: E402
 
 T0 = datetime(2026, 11, 1, 12, 0, 0, tzinfo=UTC)
@@ -26,7 +25,6 @@ def trace_dir(tmp_path, monkeypatch) -> Path:
 @pytest.fixture
 def client(trace_dir):
     from fastapi.testclient import TestClient
-
     from src.main import app
 
     return TestClient(app)

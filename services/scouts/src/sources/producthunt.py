@@ -52,8 +52,12 @@ def parse_post(node: dict[str, Any]) -> RawItem | None:
         published_at=iso_date_from_str(node.get("createdAt")),
         kind="launch",
         points=node.get("votesCount"),
-        extra={"ph_url": ph_url, "tagline": tagline, "topics": topics,
-               "comments": node.get("commentsCount")},
+        extra={
+            "ph_url": ph_url,
+            "tagline": tagline,
+            "topics": topics,
+            "comments": node.get("commentsCount"),
+        },
     )
 
 

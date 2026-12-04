@@ -29,8 +29,9 @@ def check_weights(weights: Mapping[str, float], what: str = "weights") -> dict[s
     if keys != expected:
         missing = sorted(expected - keys)
         extra = sorted(keys - expected)
-        raise EngineInputError(f"{what} must have exactly {list(DIMENSIONS)}; "
-                               f"missing={missing} unknown={extra}")
+        raise EngineInputError(
+            f"{what} must have exactly {list(DIMENSIONS)}; " f"missing={missing} unknown={extra}"
+        )
     out: dict[str, float] = {}
     for d in DIMENSIONS:
         try:
@@ -91,8 +92,9 @@ class EngineConfig:
         t_no = float(thr["T_no"])
         if not 0 <= t_no <= t_go <= 100:
             raise EngineInputError("thresholds must satisfy 0 <= T_no <= T_go <= 100")
-        reductions = tuple(float(x) for x in whatif.get("scope_reductions",
-                                                         [0.9, 0.8, 0.7, 0.6, 0.5]))
+        reductions = tuple(
+            float(x) for x in whatif.get("scope_reductions", [0.9, 0.8, 0.7, 0.6, 0.5])
+        )
         if any(not 0 < r < 1 for r in reductions):
             raise EngineInputError("whatif.scope_reductions must be fractions in (0, 1)")
         cfg = cls(

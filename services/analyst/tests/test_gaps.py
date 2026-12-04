@@ -4,7 +4,6 @@ from datetime import date, timedelta
 
 import numpy as np
 import pytest
-
 from src.gaps import ComplaintChunk, find_gaps, gap_id, max_similarity, recency_bonus
 
 D = 8
@@ -25,8 +24,7 @@ def complaints() -> list[ComplaintChunk]:
     old = TODAY - timedelta(days=400)
     return [
         ComplaintChunk("card_a#c1", "card_a", "no tool syncs my lab notes", recent, e(2)),
-        ComplaintChunk("card_b#c1", "card_b", "wish lab notes synced", recent,
-                       e(2) + 0.05 * e(3)),
+        ComplaintChunk("card_b#c1", "card_b", "wish lab notes synced", recent, e(2) + 0.05 * e(3)),
         ComplaintChunk("card_a#c2", "card_a", "the planner is slow", recent, e(0) + 0.2 * e(2)),
         ComplaintChunk("card_c#c1", "card_c", "no grading helper exists", old, e(4)),
     ]

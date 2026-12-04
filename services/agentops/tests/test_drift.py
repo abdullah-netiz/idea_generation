@@ -4,7 +4,6 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 import respx
 from httpx import Response
-
 from src.drift import (
     compute_report,
     freshness,
@@ -32,8 +31,10 @@ def test_psi_known_example():
     expected = {"GO": 25, "PIVOT": 25, "NO-GO": 25, "INSUFFICIENT_EVIDENCE": 25}
     actual = {"GO": 40, "PIVOT": 30, "NO-GO": 20, "INSUFFICIENT_EVIDENCE": 10}
     by_hand = (
-        0.15 * math.log(1.6) + 0.05 * math.log(1.2)
-        + (-0.05) * math.log(0.8) + (-0.15) * math.log(0.4)
+        0.15 * math.log(1.6)
+        + 0.05 * math.log(1.2)
+        + (-0.05) * math.log(0.8)
+        + (-0.15) * math.log(0.4)
     )
     assert psi(expected, actual) == pytest.approx(by_hand, abs=1e-12)
     assert psi(expected, actual) == pytest.approx(0.2282174, abs=1e-6)
@@ -60,8 +61,12 @@ def test_freshness():
 
 def test_niche_coverage_delta():
     d = niche_coverage_delta({"edtech": 12, "fintech": 5}, {"edtech": 10, "health": 4})
-    assert d["per_niche"]["edtech"] == {"previous": 10, "current": 12, "delta": 2,
-                                        "pct_change": 0.2}
+    assert d["per_niche"]["edtech"] == {
+        "previous": 10,
+        "current": 12,
+        "delta": 2,
+        "pct_change": 0.2,
+    }
     assert d["per_niche"]["fintech"]["pct_change"] is None
     assert d["new_niches"] == ["fintech"]
     assert d["lost_niches"] == ["health"]
@@ -87,10 +92,15 @@ def test_split_windows():
     "cov",
     [
         {"niches": {"edtech": 3, "devtools": 2}, "total_cards": 5, "fetched_last_30d": 4},
-        {"by_niche": [{"niche": "edtech", "cards": 3}, {"name": "devtools", "count": 2}],
-         "cards": 5, "freshness": 0.8},
-        {"per_niche": {"edtech": {"cards": 3}, "devtools": {"cards": 2}},
-         "fetched_at_histogram": {"2026-11-25": 4, "2026-01-01": 1}},
+        {
+            "by_niche": [{"niche": "edtech", "cards": 3}, {"name": "devtools", "count": 2}],
+            "cards": 5,
+            "freshness": 0.8,
+        },
+        {
+            "per_niche": {"edtech": {"cards": 3}, "devtools": {"cards": 2}},
+            "fetched_at_histogram": {"2026-11-25": 4, "2026-01-01": 1},
+        },
     ],
 )
 def test_parse_coverage_shapes(cov):
@@ -110,14 +120,22 @@ def test_report_and_markdown():
 
 
 def test_drift_compute_endpoint(client, make_record, verdict_json):
-    rec = make_record("run-d", 1, agent="verdict", kind="decision", tool="final_verdict",
-                      output=verdict_json("GO"), ts=datetime.now(UTC).isoformat())
+    rec = make_record(
+        "run-d",
+        1,
+        agent="verdict",
+        kind="decision",
+        tool="final_verdict",
+        output=verdict_json("GO"),
+        ts=datetime.now(UTC).isoformat(),
+    )
     client.post("/trace", json=rec.model_dump(mode="json"))
     assert client.get("/drift/latest").status_code == 404
     with respx.mock(assert_all_called=True) as mock:
         mock.get("http://kb:8000/stats/coverage").mock(
-            return_value=Response(200, json={"niches": {"edtech": 7}, "total_cards": 7,
-                                             "fetched_last_30d": 7})
+            return_value=Response(
+                200, json={"niches": {"edtech": 7}, "total_cards": 7, "fetched_last_30d": 7}
+            )
         )
         r = client.post("/drift/compute")
     assert r.status_code == 200, r.text

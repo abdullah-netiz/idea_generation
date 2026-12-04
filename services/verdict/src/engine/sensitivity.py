@@ -49,9 +49,7 @@ def shift_weight(weights: Mapping[str, float], dim: str, factor: float) -> dict[
     diff = new - old
     if rest <= 0:  # nothing to share with: the set cannot change
         return {d: float(weights[d]) for d in DIMENSIONS}
-    return {
-        d: (new if d == dim else weights[d] - diff * weights[d] / rest) for d in DIMENSIONS
-    }
+    return {d: (new if d == dim else weights[d] - diff * weights[d] / rest) for d in DIMENSIONS}
 
 
 def _pct(shift: float) -> str:
@@ -61,10 +59,18 @@ def _pct(shift: float) -> str:
 def weight_variants(weights: Mapping[str, float], cfg: EngineConfig) -> list[tuple[str, dict]]:
     out: list[tuple[str, dict]] = []
     for d in DIMENSIONS:
-        out.append((f"{d} weight +{_pct(cfg.weight_shift)}",
-                    shift_weight(weights, d, 1 + cfg.weight_shift)))
-        out.append((f"{d} weight −{_pct(cfg.weight_shift)}",
-                    shift_weight(weights, d, 1 - cfg.weight_shift)))
+        out.append(
+            (
+                f"{d} weight +{_pct(cfg.weight_shift)}",
+                shift_weight(weights, d, 1 + cfg.weight_shift),
+            )
+        )
+        out.append(
+            (
+                f"{d} weight −{_pct(cfg.weight_shift)}",
+                shift_weight(weights, d, 1 - cfg.weight_shift),
+            )
+        )
     return out
 
 

@@ -18,9 +18,7 @@ class EmbedderLike(Protocol):
 
 
 class KBEmbedClient:
-    def __init__(
-        self, client: ServiceClient | None = None, batch_size: int = BATCH_SIZE
-    ) -> None:
+    def __init__(self, client: ServiceClient | None = None, batch_size: int = BATCH_SIZE) -> None:
         self.client = client or ServiceClient(get_settings().kb_url, name="kb", timeout=120)
         self.batch_size = batch_size
         self.model: str | None = None

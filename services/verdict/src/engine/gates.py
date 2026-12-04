@@ -34,8 +34,9 @@ def evidence_gate(n_sources: int, n_platforms: int, cfg: EngineConfig) -> GateCh
             f"({k} more platform{'s' if k != 1 else ''} needed)"
         )
     if missing:
-        return GateCheck("evidence", False, "; ".join(missing), insufficient=True,
-                         missing=tuple(missing))
+        return GateCheck(
+            "evidence", False, "; ".join(missing), insufficient=True, missing=tuple(missing)
+        )
     return GateCheck("evidence", True, f"{n_sources} sources on {n_platforms} platforms")
 
 
@@ -66,9 +67,12 @@ def duplicate_gate(dims: Mapping[str, Dim], cfg: EngineConfig) -> GateCheck:
     s = diff.score if diff is not None and diff.available else None
     need = cfg.duplicate_min_differentiation
     if s is not None and s >= need - EPS:
-        return GateCheck("duplicate", True,
-                         f"near-duplicate of {dup}, but differentiation {s:.2f} ≥ {need:.1f}")
+        return GateCheck(
+            "duplicate", True, f"near-duplicate of {dup}, but differentiation {s:.2f} ≥ {need:.1f}"
+        )
     shown = "n/a" if s is None else f"{s:.2f}"
-    return GateCheck("duplicate", False,
-                     f"near-duplicate of existing product {dup} "
-                     f"(differentiation {shown} < {need:.1f})")
+    return GateCheck(
+        "duplicate",
+        False,
+        f"near-duplicate of existing product {dup} " f"(differentiation {shown} < {need:.1f})",
+    )

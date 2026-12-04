@@ -149,9 +149,7 @@ class Ingestor:
                 cards[card.id] = card
         return list(cards.values())
 
-    async def _ingest_file(
-        self, path: Path, sha: str, deduper: Deduper, stats: RunStats
-    ) -> None:
+    async def _ingest_file(self, path: Path, sha: str, deduper: Deduper, stats: RunStats) -> None:
         cards = self._read(path, stats)
         existing = self.store.existing_cards([c.id for c in cards])
         merges: list[tuple[str, NormalCard]] = []
@@ -199,8 +197,10 @@ class Ingestor:
             if card.parent_url:
                 self.store.add_card_source(card.id, card.source, card.parent_url, card.fetched_at)
 
-        for target_id, dup in merges:
-            if self.store.add_card_source(target_id, dup.source, dup.url, dup.fetched_at):
+        for target_id, merged_card in merges:
+            if self.store.add_card_source(
+                target_id, merged_card.source, merged_card.url, merged_card.fetched_at
+            ):
                 stats.merged += 1
 
         self.store.mark_file(str(path), sha)

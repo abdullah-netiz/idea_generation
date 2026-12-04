@@ -18,7 +18,6 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 import httpx
-
 from contracts import TraceRecord
 
 from .metrics import AGENT_LATENCY, AGENT_STEPS, COST_USD, TOKENS
@@ -156,9 +155,7 @@ class Tracer:
     async def _post(self, record: TraceRecord) -> None:
         try:
             async with httpx.AsyncClient(timeout=3) as client:
-                await client.post(
-                    f"{self.agentops_url}/trace", json=record.model_dump(mode="json")
-                )
+                await client.post(f"{self.agentops_url}/trace", json=record.model_dump(mode="json"))
         except Exception as e:  # tracing is fire-and-forget
             log.debug("trace post failed: %r", e)
 

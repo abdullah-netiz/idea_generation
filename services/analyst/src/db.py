@@ -154,8 +154,16 @@ class KbRepo:
         async with self.engine.connect() as conn:
             rows = (await conn.execute(sql, {"q": to_pgvector(q), "k": k})).mappings().all()
         return [
-            CardCandidate(r["id"], r["name"], r["url"], r["source"], r["stage"],
-                          r["funding_usd"], r["niche_id"], float(r["sim"]))
+            CardCandidate(
+                r["id"],
+                r["name"],
+                r["url"],
+                r["source"],
+                r["stage"],
+                r["funding_usd"],
+                r["niche_id"],
+                float(r["sim"]),
+            )
             for r in rows
         ]
 
@@ -179,9 +187,11 @@ class KbRepo:
 
     async def niche_trends(self) -> dict[str, NicheTrend]:
         async with self.engine.connect() as conn:
-            rows = (await conn.execute(
-                text("SELECT id, trend_slope, status FROM niches")
-            )).mappings().all()
+            rows = (
+                (await conn.execute(text("SELECT id, trend_slope, status FROM niches")))
+                .mappings()
+                .all()
+            )
         return {r["id"]: NicheTrend(r["id"], r["trend_slope"], r["status"]) for r in rows}
 
     async def gaps_near(self, q: np.ndarray, niche_id: str) -> list[GapCandidate]:
@@ -197,9 +207,9 @@ class KbRepo:
             """
         )
         async with self.engine.connect() as conn:
-            rows = (await conn.execute(
-                sql, {"q": to_pgvector(q), "niche": niche_id}
-            )).mappings().all()
+            rows = (
+                (await conn.execute(sql, {"q": to_pgvector(q), "niche": niche_id})).mappings().all()
+            )
         return [GapCandidate(r["gap_id"], r["niche_id"], float(r["sim"])) for r in rows]
 
 
@@ -261,15 +271,19 @@ async def load_niche_chunks(
     )
     complaints = []
     for r in (await conn.execute(complaints_sql, {"n": niche_id})).mappings().all():
-        complaints.append({
-            "chunk_id": r["chunk_id"],
-            "card_id": r["card_id"],
-            "text": r["text"],
-            "published_at": r["published_at"],
-            "vector": from_pgvector(r["emb"]),
-        })
-    pv = [from_pgvector(r["emb"]) for r in
-          (await conn.execute(products_sql, {"n": niche_id})).mappings().all()]
+        complaints.append(
+            {
+                "chunk_id": r["chunk_id"],
+                "card_id": r["card_id"],
+                "text": r["text"],
+                "published_at": r["published_at"],
+                "vector": from_pgvector(r["emb"]),
+            }
+        )
+    pv = [
+        from_pgvector(r["emb"])
+        for r in (await conn.execute(products_sql, {"n": niche_id})).mappings().all()
+    ]
     products = np.vstack([v for v in pv if v is not None]) if pv else np.zeros((0, 0))
     return complaints, products
 
@@ -297,9 +311,11 @@ INSERT_STATS_SQL = text(
 
 
 async def load_niche_stats(conn: AsyncConnection) -> dict[str, dict[date, float]]:
-    rows = (await conn.execute(
-        text("SELECT niche_id, month, launches, mentions FROM niche_stats")
-    )).mappings().all()
+    rows = (
+        (await conn.execute(text("SELECT niche_id, month, launches, mentions FROM niche_stats")))
+        .mappings()
+        .all()
+    )
     out: dict[str, dict[date, float]] = {}
     for r in rows:
         out.setdefault(r["niche_id"], {})[r["month"]] = float(r["launches"] + r["mentions"])

@@ -3,9 +3,8 @@ import re
 
 import httpx
 import respx
-from ingest_fakes import FakeEmbedder, FakeStore
-
 from common.http import ServiceClient
+from ingest_fakes import FakeEmbedder, FakeStore
 from src.embed_client import KBEmbedClient
 from src.normalise import canonical_url, card_id_for
 from src.pipeline import Ingestor, discover_files
@@ -56,10 +55,18 @@ HN_ITEMS = [
         title="Показ: приложение для учёта счетов фрилансеров",
         text="Это приложение помогает фрилансерам получать оплату вовремя.",
     ),
-    item(external_id="5", url="https://alphanotes.example.com", title="Show HN: AlphaNotes",
-         text=SHARED),
-    item(external_id="6", url="https://betanotes.example.com", title="Show HN: BetaNotes",
-         text=SHARED),
+    item(
+        external_id="5",
+        url="https://alphanotes.example.com",
+        title="Show HN: AlphaNotes",
+        text=SHARED,
+    ),
+    item(
+        external_id="6",
+        url="https://betanotes.example.com",
+        title="Show HN: BetaNotes",
+        text=SHARED,
+    ),
 ]
 PH_ITEMS = [
     item(

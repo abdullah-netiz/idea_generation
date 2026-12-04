@@ -3,7 +3,6 @@
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
-
 from src.engine.decide import sensitivity_report
 from src.engine.inputs import inputs_from_request
 from src.engine.sensitivity import (
@@ -71,15 +70,20 @@ def test_always_14_runs(cfg, make_req):
 
 
 @given(
-    st.lists(st.floats(min_value=0, max_value=5, allow_nan=False).map(lambda x: round(x, 2)),
-             min_size=6, max_size=6),
-    st.lists(st.floats(min_value=0.05, max_value=1.0).map(lambda x: round(x, 3)),
-             min_size=6, max_size=6),
+    st.lists(
+        st.floats(min_value=0, max_value=5, allow_nan=False).map(lambda x: round(x, 2)),
+        min_size=6,
+        max_size=6,
+    ),
+    st.lists(
+        st.floats(min_value=0.05, max_value=1.0).map(lambda x: round(x, 3)), min_size=6, max_size=6
+    ),
 )
 @settings(max_examples=60, deadline=None)
 def test_always_14_runs_property(cfg, make_req, scores, confs):
-    req = make_req(dict(zip(DIMS, scores, strict=True)),
-                   confidence=dict(zip(DIMS, confs, strict=True)))
+    req = make_req(
+        dict(zip(DIMS, scores, strict=True)), confidence=dict(zip(DIMS, confs, strict=True))
+    )
     r = sensitivity_report(req, cfg)
     assert r.runs == 14
     assert 0 <= r.flipped <= 14

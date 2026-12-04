@@ -1,9 +1,8 @@
 """HTTP API of M11 (FastAPI TestClient, no network)."""
 
 import pytest
-from fastapi.testclient import TestClient
-
 from contracts import Verdict
+from fastapi.testclient import TestClient
 from src.main import app
 
 
@@ -43,13 +42,15 @@ def test_post_whatif_search(client, make_req):
     assert r.status_code == 200, r.text
     v = r.json()
     assert v["verdict"] == "GO"
-    assert any(c["dimension"] == "competition" and c["new_score"] == 73.5
-               for c in v["what_would_make_go"])
+    assert any(
+        c["dimension"] == "competition" and c["new_score"] == 73.5 for c in v["what_would_make_go"]
+    )
 
 
 def test_post_whatif_explicit(client, make_req):
-    r = client.post("/whatif", json={"base": _body(make_req()),
-                                     "score_changes": {"competition": 3.0}})
+    r = client.post(
+        "/whatif", json={"base": _body(make_req()), "score_changes": {"competition": 3.0}}
+    )
     assert r.status_code == 200, r.text
     v = r.json()
     assert (v["verdict"], v["score"], v["stability"]) == ("GO", 73.5, "STABLE")
@@ -85,8 +86,14 @@ def test_get_config(client):
 
 def test_invalid_weights_override_is_problem_json(client, make_req):
     body = _body(make_req())
-    body["weights_override"] = {"demand_pain": 50, "competition": 10, "differentiation": 10,
-                                "feasibility": 10, "risk": 10, "learning": 0}  # sums to 90
+    body["weights_override"] = {
+        "demand_pain": 50,
+        "competition": 10,
+        "differentiation": 10,
+        "feasibility": 10,
+        "risk": 10,
+        "learning": 0,
+    }  # sums to 90
     r = client.post("/verdict", json=body)
     assert r.status_code == 422
     j = r.json()
@@ -109,7 +116,8 @@ def test_unknown_field_rejected(client, make_req):
 
 
 def test_invalid_whatif_is_problem_json(client, make_req):
-    r = client.post("/whatif", json={"base": _body(make_req()),
-                                     "profile_changes": {"hours_per_week": 500}})
+    r = client.post(
+        "/whatif", json={"base": _body(make_req()), "profile_changes": {"hours_per_week": 500}}
+    )
     assert r.status_code == 422
     assert r.json()["error"] == "invalid_input"

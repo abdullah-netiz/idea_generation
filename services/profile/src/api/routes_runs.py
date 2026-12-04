@@ -1,6 +1,5 @@
-from fastapi import APIRouter, Depends, status
-
 from contracts import RunStatus
+from fastapi import APIRouter, Depends, status
 
 from ..schemas import RunCreate, RunPatch
 from ..services.runs_service import RunsService

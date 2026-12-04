@@ -2,7 +2,6 @@
 
 import numpy as np
 import pytest
-
 from src.features import (
     FEATURE_NAMES,
     best_niche,
@@ -27,8 +26,9 @@ def test_fixture_similarities_are_exact(kb_fixture):
 
 
 def test_features_known_answers(kb_fixture):
-    r = compute_features(kb_fixture.cards, kb_fixture.complaints, kb_fixture.trends,
-                         kb_fixture.gaps)
+    r = compute_features(
+        kb_fixture.cards, kb_fixture.complaints, kb_fixture.trends, kb_fixture.gaps
+    )
     f = r["features"]
     assert tuple(f) == FEATURE_NAMES
     assert all(isinstance(v, float) for v in f.values())
@@ -45,14 +45,22 @@ def test_features_known_answers(kb_fixture):
     assert f["gap_count"] == 1  # gap_a (0.7) in niche_n1; gap_b too far; gap_c other niche
     assert f["max_similarity_to_existing"] == pytest.approx(0.95)
     assert r["most_similar_card"] == {
-        "card_id": "card_01", "name": "TaskPilot", "url": "https://example.com/card_01",
+        "card_id": "card_01",
+        "name": "TaskPilot",
+        "url": "https://example.com/card_01",
         "similarity": pytest.approx(0.95),
     }
 
 
 def test_features_with_explicit_niche_and_source_counts(kb_fixture):
-    r = compute_features(kb_fixture.cards, kb_fixture.complaints, kb_fixture.trends,
-                         kb_fixture.gaps, niche="niche_n2", source_counts=(3, 2))
+    r = compute_features(
+        kb_fixture.cards,
+        kb_fixture.complaints,
+        kb_fixture.trends,
+        kb_fixture.gaps,
+        niche="niche_n2",
+        source_counts=(3, 2),
+    )
     f = r["features"]
     assert (f["n_sources"], f["n_platforms"]) == (3, 2)
     assert f["trend_growth"] == pytest.approx(-0.2)
@@ -74,10 +82,15 @@ def test_best_niche_vote(kb_fixture):
 
 
 def test_order_does_not_matter(kb_fixture):
-    a = compute_features(kb_fixture.cards, kb_fixture.complaints, kb_fixture.trends,
-                         kb_fixture.gaps)
-    b = compute_features(kb_fixture.cards[::-1], kb_fixture.complaints[::-1], kb_fixture.trends,
-                         kb_fixture.gaps[::-1])
+    a = compute_features(
+        kb_fixture.cards, kb_fixture.complaints, kb_fixture.trends, kb_fixture.gaps
+    )
+    b = compute_features(
+        kb_fixture.cards[::-1],
+        kb_fixture.complaints[::-1],
+        kb_fixture.trends,
+        kb_fixture.gaps[::-1],
+    )
     assert a == b
 
 

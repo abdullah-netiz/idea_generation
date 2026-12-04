@@ -33,9 +33,7 @@ def last_n_months(end: date, n: int = WINDOW_MONTHS) -> list[date]:
     return out[::-1]
 
 
-def window_series(
-    activity: Mapping[date, float], end: date, n: int = WINDOW_MONTHS
-) -> list[float]:
+def window_series(activity: Mapping[date, float], end: date, n: int = WINDOW_MONTHS) -> list[float]:
     """activity[month] (launches + mentions) for the n months ending at end; gaps are 0."""
     by_month: dict[date, float] = {}
     for d, v in activity.items():
