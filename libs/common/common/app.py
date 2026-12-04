@@ -13,6 +13,7 @@ from collections.abc import Callable
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
@@ -57,17 +58,24 @@ def create_app(
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException) -> JSONResponse:
         detail = exc.detail
+        body: dict[str, Any]
         if isinstance(detail, dict):
             body = {"error": detail.get("error", "error"), **detail}
         else:
             body = {"error": _code(exc.status_code), "detail": detail}
         body["run_id"] = run_id_var.get()
-        return JSONResponse(body, status_code=exc.status_code, headers=exc.headers)
+        return JSONResponse(
+            jsonable_encoder(body), status_code=exc.status_code, headers=exc.headers
+        )
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
         return JSONResponse(
-            {"error": "invalid_input", "detail": exc.errors(), "run_id": run_id_var.get()},
+            {
+                "error": "invalid_input",
+                "detail": jsonable_encoder(exc.errors()),
+                "run_id": run_id_var.get(),
+            },
             status_code=422,
         )
 

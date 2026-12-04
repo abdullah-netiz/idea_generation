@@ -4,9 +4,6 @@ import fakeredis.aioredis
 import httpx
 import pytest
 import respx
-from fastapi.testclient import TestClient
-from pydantic import BaseModel
-
 from common.app import create_app
 from common.budget import Budget, BudgetExceeded, NeedsApproval
 from common.cache import get_json, search_key, set_json, verdict_key
@@ -14,6 +11,8 @@ from common.http import ServiceClient, ServiceError
 from common.llm import LLMClient, LLMError, extract_json
 from common.replay import ReplayMiss, ReplayStore
 from common.tracing import Tracer
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
 
 LIMITS = {
     "max_steps": 5,
@@ -31,6 +30,7 @@ def redis():
 
 # ---------------- cache ----------------
 
+
 def test_verdict_key_contains_all_versions():
     k = verdict_key("My Idea", "u_1", 3, "r2", "m11@v1", "w4")
     assert ":u_1:3:r2:m11@v1:w4" in k
@@ -43,7 +43,9 @@ def test_verdict_key_changes_with_profile_version():
 
 
 def test_verdict_key_normalises_whitespace_and_case():
-    assert verdict_key("An  Idea", "u", 1, "r", "e", "w") == verdict_key("an idea", "u", 1, "r", "e", "w")
+    a = verdict_key("An  Idea", "u", 1, "r", "e", "w")
+    b = verdict_key("an idea", "u", 1, "r", "e", "w")
+    assert a == b
 
 
 def test_search_key_is_order_independent():
@@ -57,6 +59,7 @@ async def test_cache_roundtrip(redis):
 
 
 # ---------------- budget ----------------
+
 
 async def test_budget_needs_approval_then_allows_after_approve(redis):
     b = Budget(redis, "run_1", LIMITS)
@@ -85,6 +88,7 @@ async def test_budget_pages_limit(redis):
 
 # ---------------- http ----------------
 
+
 @respx.mock
 async def test_service_client_retries_on_503():
     route = respx.get("http://svc/x").mock(
@@ -105,6 +109,7 @@ async def test_service_client_raises_on_4xx():
 
 # ---------------- tracing ----------------
 
+
 async def test_tracer_records_step_and_error():
     t = Tracer("run_9", "unit", sink="stdout")
     async with t.step("tool_call", tool="search", input="q") as rec:
@@ -119,21 +124,28 @@ async def test_tracer_records_step_and_error():
 
 # ---------------- llm ----------------
 
+
 class Out(BaseModel):
     score: float
 
 
 def _provider_reply(content: str) -> httpx.Response:
-    body = {"choices": [{"message": {"content": content}}],
-            "usage": {"prompt_tokens": 100, "completion_tokens": 20}}
+    body = {
+        "choices": [{"message": {"content": content}}],
+        "usage": {"prompt_tokens": 100, "completion_tokens": 20},
+    }
     return httpx.Response(200, json={"status": 200, "body": json.dumps(body)})
 
 
 @respx.mock
 async def test_llm_goes_through_tools_and_parses_json():
     route = respx.post("http://tools/fetch").mock(return_value=_provider_reply('{"score": 3.5}'))
-    llm = LLMClient("unit", "run_1", tools=ServiceClient("http://tools"),
-                    tracer=Tracer("run_1", "unit", sink="stdout"))
+    llm = LLMClient(
+        "unit",
+        "run_1",
+        tools=ServiceClient("http://tools"),
+        tracer=Tracer("run_1", "unit", sink="stdout"),
+    )
     res = await llm.complete("sys", "user", schema=Out)
     assert res.parsed.score == 3.5
     sent = json.loads(route.calls[0].request.content)
@@ -146,8 +158,12 @@ async def test_llm_retries_once_on_invalid_json_then_fails():
     route = respx.post("http://tools/fetch").mock(
         side_effect=[_provider_reply("not json"), _provider_reply("still not json")]
     )
-    llm = LLMClient("unit", "run_1", tools=ServiceClient("http://tools"),
-                    tracer=Tracer("run_1", "unit", sink="stdout"))
+    llm = LLMClient(
+        "unit",
+        "run_1",
+        tools=ServiceClient("http://tools"),
+        tracer=Tracer("run_1", "unit", sink="stdout"),
+    )
     with pytest.raises(LLMError):
         await llm.complete("sys", "user", schema=Out)
     assert route.call_count == 2
@@ -158,8 +174,12 @@ async def test_llm_retry_succeeds():
     respx.post("http://tools/fetch").mock(
         side_effect=[_provider_reply("oops"), _provider_reply('```json\n{"score": 2}\n```')]
     )
-    llm = LLMClient("unit", "run_1", tools=ServiceClient("http://tools"),
-                    tracer=Tracer("run_1", "unit", sink="stdout"))
+    llm = LLMClient(
+        "unit",
+        "run_1",
+        tools=ServiceClient("http://tools"),
+        tracer=Tracer("run_1", "unit", sink="stdout"),
+    )
     res = await llm.complete("sys", "user", schema=Out)
     assert res.parsed.score == 2 and res.retries == 1
 
@@ -169,6 +189,7 @@ def test_extract_json_with_prose():
 
 
 # ---------------- replay ----------------
+
 
 async def test_replay_returns_recorded_output_in_order():
     t = Tracer("run_r", "agent_x", sink="stdout")
@@ -184,6 +205,7 @@ async def test_replay_returns_recorded_output_in_order():
 
 # ---------------- app ----------------
 
+
 def test_create_app_health_ready_metrics():
     async def ok() -> bool:
         return True
@@ -197,3 +219,27 @@ def test_create_app_health_ready_metrics():
     assert "http_requests_total" in c.get("/metrics").text
     c2 = TestClient(create_app("unit2", ready_checks={"db": bad}))
     assert c2.get("/ready").status_code == 503
+
+
+def test_create_app_validation_error_with_value_error():
+    from pydantic import BaseModel, model_validator
+
+    class Req(BaseModel):
+        x: int
+
+        @model_validator(mode="after")
+        def check(self) -> "Req":
+            if self.x < 0:
+                raise ValueError("x must be non-negative")
+            return self
+
+    app = create_app("unit_val")
+
+    @app.post("/items")
+    def create_item(req: Req) -> dict[str, int]:
+        return {"x": req.x}
+
+    c = TestClient(app)
+    r = c.post("/items", json={"x": -1})
+    assert r.status_code == 422
+    assert r.json()["error"] == "invalid_input"

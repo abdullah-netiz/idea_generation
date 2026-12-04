@@ -16,7 +16,7 @@ from typing import Any
 from pydantic import BaseModel, ValidationError
 
 from .config import load_config
-from .http import ServiceClient, fetch_via_tools
+from .http import ServiceClient
 from .replay import get_replay_store
 from .settings import get_settings
 from .tracing import Tracer
@@ -162,7 +162,8 @@ class LLMClient:
                 },
             )
             if resp.get("status", 200) >= 400:
-                raise LLMError(f"provider returned {resp.get('status')}: {resp.get('body')!r}"[:500])
+                msg = f"provider returned {resp.get('status')}: {resp.get('body')!r}"
+                raise LLMError(msg[:500])
             body = json.loads(resp["body"]) if isinstance(resp["body"], str) else resp["body"]
             text = body["choices"][0]["message"]["content"] or ""
             usage = body.get("usage") or {}
