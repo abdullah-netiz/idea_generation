@@ -46,3 +46,10 @@ eval/results/*.md
 .idea/
 .DS_Store
 Thumbs.db
+
+# local planning, handoff, progress, and course PDFs (never committed)
+ProgressTrackingOnly/
+HANDOFF.md
+PROGRESS.md
+Project.pdf
+Project_Guide.pdf
