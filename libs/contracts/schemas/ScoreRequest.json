@@ -1,0 +1,195 @@
+{
+  "$defs": {
+    "EvidenceItem": {
+      "additionalProperties": false,
+      "description": "One citable piece of evidence; evidence_id is the chunk id \"<card_id>#c<n>\".",
+      "properties": {
+        "evidence_id": {
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "card_id": {
+          "title": "Card Id",
+          "type": "string"
+        },
+        "quote": {
+          "maxLength": 400,
+          "title": "Quote",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "url": {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Published At"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Score"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "card_id",
+        "quote",
+        "source",
+        "url",
+        "retrieved_at"
+      ],
+      "title": "EvidenceItem",
+      "type": "object"
+    },
+    "StudentProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "user_id": {
+          "title": "User Id",
+          "type": "string"
+        },
+        "skills": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Skills",
+          "type": "array"
+        },
+        "hours_per_week": {
+          "maximum": 80,
+          "minimum": 1,
+          "title": "Hours Per Week",
+          "type": "integer"
+        },
+        "weeks_available": {
+          "maximum": 52,
+          "minimum": 1,
+          "title": "Weeks Available",
+          "type": "integer"
+        },
+        "team_size": {
+          "default": 1,
+          "maximum": 6,
+          "minimum": 1,
+          "title": "Team Size",
+          "type": "integer"
+        },
+        "compute": {
+          "default": "laptop",
+          "enum": [
+            "laptop",
+            "free_gpu",
+            "paid"
+          ],
+          "title": "Compute",
+          "type": "string"
+        },
+        "goal": {
+          "default": "portfolio",
+          "enum": [
+            "startup",
+            "portfolio",
+            "course_project"
+          ],
+          "title": "Goal",
+          "type": "string"
+        },
+        "interests": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Interests",
+          "type": "array"
+        },
+        "profile_version": {
+          "default": 1,
+          "title": "Profile Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "user_id",
+        "hours_per_week",
+        "weeks_available"
+      ],
+      "title": "StudentProfile",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Body of M10 POST /score.",
+  "properties": {
+    "rubric_id": {
+      "title": "Rubric Id",
+      "type": "string"
+    },
+    "idea": {
+      "title": "Idea",
+      "type": "string"
+    },
+    "profile": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/StudentProfile"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/EvidenceItem"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "features": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "default": {},
+      "title": "Features",
+      "type": "object"
+    }
+  },
+  "required": [
+    "rubric_id",
+    "idea",
+    "evidence"
+  ],
+  "title": "ScoreRequest",
+  "type": "object"
+}

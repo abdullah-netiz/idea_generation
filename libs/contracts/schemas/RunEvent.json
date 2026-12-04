@@ -1,0 +1,70 @@
+{
+  "additionalProperties": false,
+  "description": "Published on Redis channel \"run:<run_id>\" and kept in list \"run:<run_id>:events\".",
+  "properties": {
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "seq": {
+      "title": "Seq",
+      "type": "integer"
+    },
+    "type": {
+      "enum": [
+        "agent_started",
+        "agent_finished",
+        "tool_call",
+        "llm_call",
+        "question",
+        "approval_required",
+        "budget",
+        "partial_result",
+        "result",
+        "error"
+      ],
+      "title": "Type",
+      "type": "string"
+    },
+    "agent": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Agent"
+    },
+    "message": {
+      "default": "",
+      "title": "Message",
+      "type": "string"
+    },
+    "data": {
+      "default": {},
+      "title": "Data",
+      "type": "object"
+    },
+    "spend_usd": {
+      "default": 0.0,
+      "title": "Spend Usd",
+      "type": "number"
+    },
+    "ts": {
+      "format": "date-time",
+      "title": "Ts",
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "seq",
+    "type",
+    "ts"
+  ],
+  "title": "RunEvent",
+  "type": "object"
+}

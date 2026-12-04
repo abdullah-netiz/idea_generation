@@ -1,0 +1,29 @@
+{
+  "additionalProperties": false,
+  "description": "An objection already accepted by the critic (M12) as evidence-backed.",
+  "properties": {
+    "dimension": {
+      "title": "Dimension",
+      "type": "string"
+    },
+    "claim": {
+      "title": "Claim",
+      "type": "string"
+    },
+    "evidence_ids": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Evidence Ids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "dimension",
+    "claim",
+    "evidence_ids"
+  ],
+  "title": "Objection",
+  "type": "object"
+}

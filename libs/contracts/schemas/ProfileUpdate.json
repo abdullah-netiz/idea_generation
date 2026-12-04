@@ -1,0 +1,67 @@
+{
+  "additionalProperties": false,
+  "description": "Body of PUT /profiles/{user_id}; profile_version is managed by M2.",
+  "properties": {
+    "skills": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Skills",
+      "type": "array"
+    },
+    "hours_per_week": {
+      "maximum": 80,
+      "minimum": 1,
+      "title": "Hours Per Week",
+      "type": "integer"
+    },
+    "weeks_available": {
+      "maximum": 52,
+      "minimum": 1,
+      "title": "Weeks Available",
+      "type": "integer"
+    },
+    "team_size": {
+      "default": 1,
+      "maximum": 6,
+      "minimum": 1,
+      "title": "Team Size",
+      "type": "integer"
+    },
+    "compute": {
+      "default": "laptop",
+      "enum": [
+        "laptop",
+        "free_gpu",
+        "paid"
+      ],
+      "title": "Compute",
+      "type": "string"
+    },
+    "goal": {
+      "default": "portfolio",
+      "enum": [
+        "startup",
+        "portfolio",
+        "course_project"
+      ],
+      "title": "Goal",
+      "type": "string"
+    },
+    "interests": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Interests",
+      "type": "array"
+    }
+  },
+  "required": [
+    "hours_per_week",
+    "weeks_available"
+  ],
+  "title": "ProfileUpdate",
+  "type": "object"
+}
