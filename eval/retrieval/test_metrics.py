@@ -17,7 +17,9 @@ HERE = Path(__file__).resolve().parent
 
 def test_card_ranking_dedupes_chunks_in_order():
     assert card_ranking(["card_a#c1", "card_b#c0", "card_a#c0", "card_c"]) == [
-        "card_a", "card_b", "card_c",
+        "card_a",
+        "card_b",
+        "card_c",
     ]
 
 
@@ -61,10 +63,14 @@ def test_evaluate_means_and_skips_unjudged():
 
 
 def test_fixture_files_are_consistent():
-    cards = [json.loads(line) for line in (HERE / "fixture_cards.jsonl").open(encoding="utf-8")
-             if line.strip()]
-    queries = [json.loads(line) for line in (HERE / "queries.jsonl").open(encoding="utf-8")
-               if line.strip()]
+    cards = [
+        json.loads(line)
+        for line in (HERE / "fixture_cards.jsonl").open(encoding="utf-8")
+        if line.strip()
+    ]
+    queries = [
+        json.loads(line) for line in (HERE / "queries.jsonl").open(encoding="utf-8") if line.strip()
+    ]
     ids = {c["id"] for c in cards}
     assert len(ids) == len(cards) >= 60
     assert len({c["url"] for c in cards}) == len(cards)

@@ -83,9 +83,7 @@ async def rankings_fixture(
     return out
 
 
-def rankings_live(
-    queries: list[dict[str, Any]], kb_url: str
-) -> dict[str, dict[str, list[str]]]:
+def rankings_live(queries: list[dict[str, Any]], kb_url: str) -> dict[str, dict[str, list[str]]]:
     import httpx
 
     out: dict[str, dict[str, list[str]]] = {}
@@ -93,12 +91,11 @@ def rankings_live(
         for mode in MODES:
             out[mode] = {}
             for q in queries:
-                resp = client.post("/search", json={"query": q["query"], "k": FETCH_K,
-                                                    "mode": mode})
-                resp.raise_for_status()
-                out[mode][q["id"]] = card_ranking(
-                    i["evidence_id"] for i in resp.json()["items"]
+                resp = client.post(
+                    "/search", json={"query": q["query"], "k": FETCH_K, "mode": mode}
                 )
+                resp.raise_for_status()
+                out[mode][q["id"]] = card_ranking(i["evidence_id"] for i in resp.json()["items"])
     return out
 
 
@@ -131,8 +128,10 @@ def print_table(report: dict[str, Any]) -> None:
     print(f"\nRetrieval ({report['target']}, {report['n_queries']} judged queries)")
     print(f"{'mode':<15}{'R@5':>8}{'R@10':>8}{'MRR':>8}{'nDCG@10':>10}")
     for mode, m in report["modes"].items():
-        print(f"{mode:<15}{m['recall@5']:>8.3f}{m['recall@10']:>8.3f}{m['mrr']:>8.3f}"
-              f"{m['ndcg@10']:>10.3f}")
+        print(
+            f"{mode:<15}{m['recall@5']:>8.3f}{m['recall@10']:>8.3f}{m['mrr']:>8.3f}"
+            f"{m['ndcg@10']:>10.3f}"
+        )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -143,8 +142,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--kb-url", default=os.environ.get("KB_URL", "http://localhost:8106"))
     p.add_argument("--queries", type=Path, default=HERE / "queries.jsonl")
     p.add_argument("--out", type=Path, default=DEFAULT_OUT)
-    p.add_argument("--write-baseline", action="store_true",
-                   help="also write eval/results/retrieval_baseline.json (fixture only)")
+    p.add_argument(
+        "--write-baseline",
+        action="store_true",
+        help="also write eval/results/retrieval_baseline.json (fixture only)",
+    )
     args = p.parse_args(argv)
 
     queries = load_queries(args.queries)
@@ -154,8 +156,11 @@ def main(argv: list[str] | None = None) -> int:
     else:
         live_queries = [q for q in queries if q.get("relevant_card_ids_live")]
         if not live_queries:
-            print("no query has relevant_card_ids_live yet; judge live results first "
-                  "(see eval/retrieval/README.md)", file=sys.stderr)
+            print(
+                "no query has relevant_card_ids_live yet; judge live results first "
+                "(see eval/retrieval/README.md)",
+                file=sys.stderr,
+            )
             return 2
         rankings = rankings_live(live_queries, args.kb_url)
         report = summarise(rankings, live_queries, "relevant_card_ids_live", "live")
