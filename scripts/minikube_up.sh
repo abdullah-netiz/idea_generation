@@ -8,9 +8,15 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 if minikube status >/dev/null 2>&1; then
   log "minikube already running"
-else
+elif minikube profile list -o json 2>/dev/null | grep -q '"Name":"minikube"'; then
+  # Existing profile: resume with its configured CPU/memory/CNI settings.
   # shellcheck disable=SC2086
-  minikube start --cni=calico --cpus=4 --memory=8192 --disk-size=40g ${MINIKUBE_FLAGS:-}
+  minikube start ${MINIKUBE_FLAGS:-}
+else
+  mem_total_mb="$(awk '/MemTotal/ {printf "%d", $2/1024}' /proc/meminfo 2>/dev/null || echo 8192)"
+  default_mem=$(( mem_total_mb >= 9000 ? 8192 : (mem_total_mb * 3 / 4) ))
+  # shellcheck disable=SC2086
+  minikube start --cni=calico --cpus="${MINIKUBE_CPUS:-4}" --memory="${MINIKUBE_MEMORY:-$default_mem}" --disk-size=40g ${MINIKUBE_FLAGS:-}
 fi
 minikube addons enable ingress
 minikube addons enable metrics-server

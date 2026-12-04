@@ -24,9 +24,10 @@ Manifests are structured as `k8s/base` (StatefulSets for `postgres`, `kb-db`, `r
 - **GitHub Actions (`.github/workflows/pr-checks.yml`):** Seven PR jobs covering `lint`, `typecheck`, `unit-tests` (with ephemeral `postgres`, `pgvector`, `redis` services), `ui-tests` (runs Vitest/Jest once Part B adds `services/ui/package.json`), `retrieval-gate` (`RETRIEVAL_GATE_REQUIRED=1` on CPU models + fixture gate), `docker-build-scan` (matrix builds + Trivy HIGH/CRITICAL scan), and `k8s-validate` (`sync_k8s_config.sh` + `kustomize` / `kubeconform`).
 - **Jenkins (`Jenkinsfile`, `jenkins/`):** Parameterized delivery pipeline running lint → unit tests → Docker build → Minikube image load → K8s rollout & DB migrations → `smoke_test.sh` → `netpol_test.sh` → live evaluation regression gate (against `eval/results/baseline.json` once Orchestrator is deployed in Part B).
 
-## 4. Minikube Deployment & Resource Sizing (Part A Live Checks / Part B Sizing)
+## 4. Minikube Deployment & Resource Sizing (Part A Pre-Checks / Host Block)
 
-_Pending live Minikube deployment verification (`scripts/minikube_up.sh`, `deploy.sh`, `load_snapshot.sh`, `smoke_test.sh`, `netpol_test.sh`, and rollout/rollback test) — updated immediately after verification._
+- **Manifest & secret readiness:** `bash scripts/sync_k8s_config.sh && kubectl kustomize k8s/overlays/local` rendered cleanly (`kustomize OK`). `scripts/minikube_up.sh` started the local `minikube` cluster (`v1.37.0`, `containerd://2.3.4`, Calico CNI, `ingress` and `metrics-server` enabled), created namespace `idea-validator`, and created `secret/app-secrets` from `.env`.
+- **Observed host kernel block during pod verification:** On this Linux host, `/proc/sys/fs/inotify/max_user_instances` is `128` (shared with running `civicpulse-control-plane` Kind cluster and existing `rahbar` Minikube pods), causing `kube-proxy` to fail with `fsnotify watcher init: too many open files` and system/CNI pods (`calico-node`, `coredns`) to remain `Unknown`. Live in-cluster `deploy.sh`, `load_snapshot.sh`, `smoke_test.sh`, `netpol_test.sh`, and rollout/rollback runs remain blocked until the user increases `fs.inotify.max_user_instances` (e.g., `512`) or stops unrelated clusters.
 
 | Service | `requests` (CPU / Mem) | `limits` (CPU / Mem) | Measured Minikube Peak (Part B fills) |
 |---|---|---|---|
