@@ -74,6 +74,8 @@ def test_real_config_loads():
     real = AllowList.from_config()
     assert real.policy_for("https://api.groq.com/openai/v1/chat/completions").llm is True
     assert real.policy_for("https://www.ycombinator.com/companies").robots is True
+    yc_oss = real.policy_for("https://yc-oss.github.io/api/companies/all.json")
+    assert yc_oss is not None and yc_oss.max_bytes is not None and yc_oss.max_bytes >= 20_000_000
     assert real.settings.max_bytes > 0
 
 

@@ -17,6 +17,8 @@ class DomainPolicy:
     burst: int
     robots: bool = False
     llm: bool = False
+    max_bytes: int | None = None
+    timeout_s: float | None = None
 
 
 @dataclass(frozen=True)
@@ -72,6 +74,8 @@ class AllowList:
                 burst=max(1, int(raw.get("burst", 1))),
                 robots=bool(raw.get("robots", False)),
                 llm=bool(raw.get("llm", False)),
+                max_bytes=int(raw["max_bytes"]) if raw.get("max_bytes") is not None else None,
+                timeout_s=float(raw["timeout_s"]) if raw.get("timeout_s") is not None else None,
             )
         return cls(domains, FetchSettings.from_dict(cfg.get("fetch")))
 

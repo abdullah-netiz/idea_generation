@@ -7,7 +7,7 @@ WORKDIR /build
 ARG SERVICE=kb
 COPY libs/ /libs/
 COPY services/${SERVICE}/requirements.txt ./requirements.txt
-RUN pip install --no-cache-dir --prefix=/install -r requirements.txt /libs/contracts /libs/common
+RUN pip install --no-cache-dir --default-timeout=120 --retries=5 --prefix=/install -r requirements.txt /libs/contracts /libs/common
 
 FROM python:3.12.8-slim
 ARG SERVICE=kb

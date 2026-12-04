@@ -6,7 +6,7 @@ domains:
   hn.algolia.com:             {rate_per_s: 2,   burst: 5,  robots: false}   # API host
   api.github.com:             {rate_per_s: 0.5, burst: 3,  robots: false}   # 30 search req/min with token
   www.ycombinator.com:        {rate_per_s: 0.5, burst: 2,  robots: true}
-  yc-oss.github.io:           {rate_per_s: 1,   burst: 3,  robots: true}    # public YC company dataset (JSON)
+  yc-oss.github.io:           {rate_per_s: 1,   burst: 3,  robots: true, max_bytes: 25000000, timeout_s: 30}    # public YC company dataset (~11 MB JSON)
   api.producthunt.com:        {rate_per_s: 0.5, burst: 2,  robots: false}
   oauth.reddit.com:           {rate_per_s: 0.5, burst: 2,  robots: false}
   www.reddit.com:             {rate_per_s: 0.5, burst: 2,  robots: true}

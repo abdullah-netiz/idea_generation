@@ -213,6 +213,7 @@ def test_json_strings_are_sanitised(client):
 
 def test_github_token_is_added(client, monkeypatch):
     monkeypatch.setenv("GITHUB_TOKEN", "gh-test-token")
+    monkeypatch.setenv("SCOUT_USER_AGENT", "idea-gen-test/0.1")
     with respx.mock() as mock:
         route = mock.get("https://api.github.com/auth").mock(
             return_value=httpx.Response(200, json={})
@@ -232,6 +233,21 @@ def test_redirect_to_unlisted_host_is_refused(client):
         r = _post(client, url="https://api.github.com/r")
     assert r.status_code == 403
     assert r.json()["error"] == "domain_not_allowed"
+
+
+def test_truncated_response_is_not_cached(client, allowlist):
+    from dataclasses import replace
+
+    allowlist.domains["api.github.com"] = replace(allowlist.domains["api.github.com"], max_bytes=10)
+    with respx.mock() as mock:
+        route = mock.get("https://api.github.com/big").mock(
+            return_value=httpx.Response(200, text="0123456789ABCDEF")
+        )
+        r1 = _post(client, url="https://api.github.com/big", kind="text")
+        r2 = _post(client, url="https://api.github.com/big", kind="text")
+    assert r1.status_code == 200 and r1.json()["body"] == "0123456789"
+    assert r2.json()["from_cache"] is False
+    assert route.call_count == 2
 
 
 def test_llm_passthrough_adds_key_and_does_not_sanitise(client, monkeypatch):
@@ -272,9 +288,7 @@ def test_llm_passthrough_adds_key_and_does_not_sanitise(client, monkeypatch):
 
 
 def test_llm_requires_llm_host(client):
-    r = _post(
-        client, url="https://api.github.com/chat", kind="llm", llm_payload={"model": "m"}
-    )
+    r = _post(client, url="https://api.github.com/chat", kind="llm", llm_payload={"model": "m"})
     assert r.status_code == 403
     assert r.json()["error"] == "domain_not_allowed"
 

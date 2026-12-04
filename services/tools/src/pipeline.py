@@ -16,7 +16,6 @@ from typing import Any
 from urllib.parse import urljoin
 
 import httpx
-
 from common.budget import Budget, BudgetError
 from common.cache import fetch_key, get_json, set_json
 from common.metrics import INJECTIONS_BLOCKED
@@ -194,7 +193,7 @@ class FetchPipeline:
             removed_spans=removed,
             bytes=len(upstream.content),
         )
-        if upstream.status == 200:
+        if upstream.status == 200 and not upstream.truncated:
             await set_json(
                 self.redis,
                 key,
@@ -236,11 +235,11 @@ class FetchPipeline:
                     "GET",
                     current_url,
                     headers=self._headers(current.host, caller if current is policy else {}),
-                    timeout=self.settings.timeout_s,
+                    timeout=current.timeout_s or self.settings.timeout_s,
                     retries=self.settings.retries,
                     backoff_s=self.settings.backoff_s,
                     max_retry_after_s=self.settings.max_retry_after_s,
-                    max_bytes=self.settings.max_bytes,
+                    max_bytes=current.max_bytes or self.settings.max_bytes,
                     sleep=self.sleep,
                 )
             except UpstreamError as e:

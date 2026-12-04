@@ -11,10 +11,9 @@ from contextlib import asynccontextmanager
 from functools import lru_cache
 
 import httpx
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
-
 from common.app import create_app
 from common.cache import get_redis as _shared_redis
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 
 from .allowlist import AllowList
 from .pipeline import FetchPipeline, ToolError

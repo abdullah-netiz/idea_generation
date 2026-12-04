@@ -6,7 +6,6 @@ from pathlib import Path
 
 import pytest
 from kb_fakes import FakeEmbedder
-
 from src.db import normalise_db_url, to_pgvector
 from src.retrieval import Filters
 
@@ -52,8 +51,12 @@ async def engine():
                 "CAST(:niches AS text[]), 'github', 'https://dbtest.example.com', :pub, "
                 ":fetched, 'text', 'h')"
             ),
-            {"id": CARD, "niches": ["fintech"], "pub": date(2026, 2, 1),
-             "fetched": date(2026, 11, 1)},
+            {
+                "id": CARD,
+                "niches": ["fintech"],
+                "pub": date(2026, 2, 1),
+                "fetched": date(2026, 11, 1),
+            },
         )
         for n, (t, v) in enumerate(zip(texts, vecs, strict=True)):
             await conn.execute(
@@ -62,8 +65,15 @@ async def engine():
                     "published_at, niche_tags, embedding) VALUES (:cid, :card, :n, :t, "
                     "'github', :pub, CAST(:niches AS text[]), CAST(:e AS vector))"
                 ),
-                {"cid": f"{CARD}#c{n}", "card": CARD, "n": n, "t": t,
-                 "pub": date(2026, 2, 1), "niches": ["fintech"], "e": to_pgvector(v)},
+                {
+                    "cid": f"{CARD}#c{n}",
+                    "card": CARD,
+                    "n": n,
+                    "t": t,
+                    "pub": date(2026, 2, 1),
+                    "niches": ["fintech"],
+                    "e": to_pgvector(v),
+                },
             )
     yield eng
     async with eng.begin() as conn:
@@ -81,6 +91,13 @@ async def test_pg_retriever_vector_keyword_and_filters(engine):
 
     kw = await r.keyword_candidates("invoice reminders", Filters(niches=("fintech",)), 10)
     assert any(c.chunk_id == f"{CARD}#c0" for c in kw)
+
+    # Multi-word natural query containing terms absent from the chunk must still recall it
+    kw_multi = await r.keyword_candidates(
+        "remind clients who pay my invoices late", Filters(niches=("fintech",)), 10
+    )
+    assert any(c.chunk_id == f"{CARD}#c0" for c in kw_multi)
+    assert await r.keyword_candidates("the and or", Filters(), 10) == []
 
     none = await r.keyword_candidates("invoice", Filters(date_from=date(2026, 6, 1)), 10)
     assert all(c.card_id != CARD for c in none)

@@ -8,7 +8,6 @@ import fakeredis  # noqa: E402
 import fakeredis.aioredis  # noqa: E402
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
-
 from src.allowlist import AllowList  # noqa: E402
 from src.main import app, get_allowlist, get_redis  # noqa: E402
 

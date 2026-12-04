@@ -14,7 +14,7 @@ x-app: &app
     DATA_DIR: /data
     TRACE_DIR: /data/traces
   volumes:
-    - ./config:/app/config:ro
+    - ./config:/app/config:ro,z
   healthcheck:
     test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
     interval: 15s
@@ -182,7 +182,7 @@ services:
     ports:
       - "8113:8000"
     volumes:
-      - ./config:/app/config:ro
+      - ./config:/app/config:ro,z
       - traces:/data
     depends_on:
       volume-init: {condition: service_completed_successfully}
@@ -199,7 +199,7 @@ services:
     ports:
       - "8104:8000"
     volumes:
-      - ./config:/app/config:ro
+      - ./config:/app/config:ro,z
       - raw-data:/data
     depends_on:
       volume-init: {condition: service_completed_successfully}
@@ -218,7 +218,7 @@ services:
       DATA_DIR: /data
     command: ["python", "-m", "src.run", "--data-dir", "/data"]
     volumes:
-      - ./config:/app/config:ro
+      - ./config:/app/config:ro,z
       - raw-data:/data
     restart: "no"
     depends_on:

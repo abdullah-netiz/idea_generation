@@ -18,10 +18,9 @@ from datetime import UTC, date, datetime
 from typing import Any, Protocol
 
 import numpy as np
+from contracts import EvidenceItem, SearchRequest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
-
-from contracts import EvidenceItem, SearchRequest
 
 from .db import to_pgvector
 from .embedder import EmbedderLike
@@ -234,9 +233,7 @@ async def search(
                 log.warning("reranker not loaded; falling back to hybrid ranking")
             elif ranked:
                 head = ranked[:n_rerank]
-                scores = await asyncio.to_thread(
-                    reranker.score, req.query, [c.text for c in head]
-                )
+                scores = await asyncio.to_thread(reranker.score, req.query, [c.text for c in head])
                 rescored = [replace(c, score=float(s)) for c, s in zip(head, scores, strict=True)]
                 rescored.sort(key=lambda c: c.score, reverse=True)
                 ranked = rescored + ranked[n_rerank:]
@@ -306,11 +303,14 @@ class PgRetriever:
     async def keyword_candidates(self, query: str, filters: Filters, n: int) -> list[Candidate]:
         params: dict[str, Any] = {"q": query, "n": n}
         where = _filter_sql(filters, params)
+        # OR stemmed query terms instead of websearch AND so multi-word prose queries
+        # match partial lexical overlaps consistently with InMemoryRetriever BM25.
+        tsq = "replace(plainto_tsquery('english', :q)::text, ' & ', ' | ')::tsquery"
         sql = text(
             "SELECT ch.chunk_id, ch.card_id, ch.text, ch.source, c.url, ch.published_at, "
-            "ts_rank_cd(ch.tsv, websearch_to_tsquery('english', :q)) AS score "
+            f"ts_rank(ch.tsv, {tsq}, 1) AS score "
             "FROM chunks ch JOIN cards c ON c.id = ch.card_id "
-            f"WHERE ch.tsv @@ websearch_to_tsquery('english', :q){where} "
+            f"WHERE ch.tsv @@ {tsq}{where} "
             "ORDER BY score DESC, ch.chunk_id "
             "LIMIT :n"
         )
