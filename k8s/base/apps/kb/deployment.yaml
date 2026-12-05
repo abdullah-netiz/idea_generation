@@ -45,7 +45,7 @@ spec:
         - name: copy-models
           image: ghcr.io/abdullah-netiz/idea-gen-kb:dev
           imagePullPolicy: IfNotPresent
-          command: ["sh", "-c", "cp -a /app/models-cache/. /models-rw/"]
+          command: ["sh", "-c", "cp -rL /app/models-cache/. /models-rw/"]
           resources:
             requests: {cpu: 50m, memory: 64Mi}
             limits: {cpu: 500m, memory: 128Mi}
