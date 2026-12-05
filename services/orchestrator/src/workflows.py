@@ -112,9 +112,10 @@ def build_validate_machine(clients: Clients, emitter: EventEmitter, persist_fn: 
 
     async def clarify(ctx: RunContext) -> str:
         if ctx.data.get("clarify_done") or ctx.answers or ctx.data.get("skip_clarify"):
-            if ctx.answers:
+            if ctx.answers and not ctx.data.get("answers_applied"):
                 extra = "; ".join(f"{k}: {v}" for k, v in ctx.answers.items())
                 ctx.idea_text = f"{ctx.idea_text} ({extra})"
+                ctx.data["answers_applied"] = True
             ctx.data["clarify_done"] = True
             return "budget_gate"
 

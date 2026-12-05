@@ -23,17 +23,17 @@ Language models only produce evidence-backed scores. A deterministic, unit-teste
 | M11 Verdict Engine | `services/verdict` | done |
 | M13 AgenticOps + evaluation | `services/agentops`, `jobs/evaluation` | done |
 | Platform | `docker-compose.yml`, `k8s/`, `.github/workflows/`, `Jenkinsfile`, `scripts/` | done |
-| M1 Gateway + UI, M3 Orchestrator, M8, M9, M10, M12 | `services/{gateway,ui,orchestrator,ideation,validators,scorer,critic}` | Part B |
+| M1 Gateway + UI, M3 Orchestrator, M8, M9, M10, M12 | `services/{gateway,ui,orchestrator,ideation,validators,scorer,critic}` | done |
 
 ## Requirements
 
-Python 3.12, Docker (with Compose v2), kubectl ≥ 1.29, minikube ≥ 1.33, Git Bash or Linux/WSL (scripts are bash 4+).
+Python 3.12, Docker (with Compose v2), kubectl ≥ 1.29, minikube ≥ 1.33 (or `kind` v0.33+ with Calico), Git Bash or Linux/WSL (scripts are bash 4+).
 
 ## 1. First-time setup
 
 ```bash
 git clone https://github.com/abdullah-netiz/idea_generation.git && cd idea_generation
-git switch part-a                      # or dev once Part A is merged
+git switch main                        # or dev for active integration
 make chmod                             # mark scripts executable (also records +x in git)
 cp .env.example .env                   # fill POSTGRES_PASSWORD, KB_DB_PASSWORD, JWT_SECRET,
                                        # HOSTED_LLM_API_KEY, GITHUB_TOKEN (others optional)

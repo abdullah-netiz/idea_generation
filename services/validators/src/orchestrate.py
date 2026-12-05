@@ -42,7 +42,7 @@ async def retrieve_evidence(
         async def _do() -> list[dict[str, Any]]:
             res = await kb.post_json(
                 "/search",
-                {"query": q, "k": 8, "mode": "hybrid_rerank"},
+                {"query": q, "k": 8, "mode": "hybrid"},
                 headers={"X-Run-Id": run_id} if run_id else None,
             )
             return list(res.get("items") or [])

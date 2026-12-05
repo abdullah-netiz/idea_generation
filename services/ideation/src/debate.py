@@ -85,7 +85,7 @@ async def _gather_evidence(
         try:
             r = await kb.post_json(
                 "/search",
-                {"query": q, "k": 6, "mode": "hybrid_rerank"},
+                {"query": q, "k": 6, "mode": "hybrid"},
                 headers={"X-Run-Id": run_id} if run_id else None,
             )
             return list(r.get("items") or [])

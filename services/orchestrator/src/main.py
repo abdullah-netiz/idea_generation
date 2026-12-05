@@ -246,8 +246,8 @@ async def answer_run(run_id: str, req: AnswerRequest) -> dict[str, Any]:
     finally:
         await clients.aclose()
 
-    done_ctx = await _execute_ctx(ctx)
-    return {"run_id": run_id, "status": done_ctx.status, "result": done_ctx.result}
+    _spawn(ctx)
+    return {"run_id": run_id, "status": "running"}
 
 
 @router.post("/runs/{run_id}/approve")
@@ -279,8 +279,8 @@ async def approve_run(run_id: str, req: ApproveRequest) -> dict[str, Any]:
     finally:
         await clients.aclose()
 
-    done_ctx = await _execute_ctx(ctx)
-    return {"run_id": run_id, "status": done_ctx.status, "result": done_ctx.result}
+    _spawn(ctx)
+    return {"run_id": run_id, "status": "running"}
 
 
 @router.post("/ideas/{idea_id}/whatif", response_model=Verdict)
