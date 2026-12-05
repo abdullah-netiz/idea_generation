@@ -1,0 +1,66 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "change": {
+      "title": "Change",
+      "type": "string"
+    },
+    "dimension": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Dimension"
+    },
+    "delta": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Delta"
+    },
+    "new_score": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "New Score"
+    },
+    "new_verdict": {
+      "enum": [
+        "GO",
+        "PIVOT",
+        "NO-GO",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "title": "New Verdict",
+      "type": "string"
+    },
+    "stable": {
+      "title": "Stable",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "change",
+    "new_verdict",
+    "stable"
+  ],
+  "title": "WhatIfChange",
+  "type": "object"
+}

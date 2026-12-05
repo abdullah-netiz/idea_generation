@@ -1,0 +1,37 @@
+{
+  "data": {
+    "posts": {
+      "pageInfo": {"hasNextPage": false, "endCursor": "MjA="},
+      "edges": [
+        {
+          "node": {
+            "id": "910001",
+            "name": "MeetSlot",
+            "tagline": "Find a meeting time for student group projects in seconds",
+            "description": "MeetSlot reads everyone's university timetable and suggests slots that work for the whole group.",
+            "url": "https://www.producthunt.com/posts/meetslot",
+            "website": "https://meetslot.example.com?ref=producthunt",
+            "votesCount": 388,
+            "commentsCount": 42,
+            "createdAt": "2025-10-21T07:01:00Z",
+            "topics": {"edges": [{"node": {"name": "Education"}}, {"node": {"name": "Productivity"}}]}
+          }
+        },
+        {
+          "node": {
+            "id": "910002",
+            "name": "ReceiptSnap",
+            "tagline": "Snap receipts, get tax-ready expense reports",
+            "description": null,
+            "url": "https://www.producthunt.com/posts/receiptsnap",
+            "website": null,
+            "votesCount": 120,
+            "commentsCount": 9,
+            "createdAt": "2025-10-20T07:01:00Z",
+            "topics": {"edges": [{"node": {"name": "Fintech"}}]}
+          }
+        }
+      ]
+    }
+  }
+}

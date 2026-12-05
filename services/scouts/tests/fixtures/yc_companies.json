@@ -1,0 +1,47 @@
+[
+  {
+    "id": 27451,
+    "name": "KitchenBot",
+    "slug": "kitchenbot",
+    "website": "https://kitchenbot.example.com",
+    "one_liner": "Inventory tracking and waste prediction for restaurant kitchens",
+    "long_description": "KitchenBot gives restaurant kitchens a tablet app that tracks inventory in real time and predicts food waste before it happens.",
+    "batch": "W24",
+    "status": "Active",
+    "tags": ["Restaurant Tech", "SaaS"],
+    "industries": ["Consumer", "Food and Beverage"],
+    "team_size": 6,
+    "launched_at": 1706745600,
+    "url": "https://www.ycombinator.com/companies/kitchenbot"
+  },
+  {
+    "id": 11002,
+    "name": "PayrollPal",
+    "slug": "payrollpal",
+    "website": "",
+    "one_liner": "Payroll for small agencies",
+    "long_description": "",
+    "batch": "Summer 2019",
+    "status": "Acquired",
+    "tags": ["Fintech"],
+    "industries": ["Fintech"],
+    "team_size": 25
+  },
+  {
+    "id": 9001,
+    "name": "OldCo",
+    "slug": "oldco",
+    "website": "https://oldco.example.com",
+    "one_liner": "A company from long ago",
+    "long_description": "Old.",
+    "batch": "S12",
+    "status": "Inactive",
+    "tags": [],
+    "industries": []
+  },
+  {
+    "id": null,
+    "name": "",
+    "slug": ""
+  }
+]

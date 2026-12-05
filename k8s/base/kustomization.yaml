@@ -1,0 +1,41 @@
+# Base for the whole system. Render with:
+#   scripts/sync_k8s_config.sh && kubectl kustomize k8s/overlays/local
+# (sync copies config/*.yaml into config/files/, because kustomize cannot read files
+#  outside its root without --load-restrictor LoadRestrictionsNone.)
+#
+# Not listed here on purpose (applied by scripts with an image tag, because a Job's pod
+# template is immutable): jobs/migrate-app.yaml, jobs/migrate-kb.yaml, jobs/eval-job.yaml,
+# jobs/model-import-job.yaml.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: idea-validator
+
+resources:
+  - namespace.yaml
+  - config/services-config.yaml
+  - storage
+  - data
+  - apps
+  - jobs
+  - network
+  - ingress.yaml
+
+generatorOptions:
+  disableNameSuffixHash: true
+
+configMapGenerator:
+  - name: verdict-config
+    files:
+      - verdict.yaml=config/files/verdict.yaml
+  - name: budgets-config
+    files:
+      - budgets.yaml=config/files/budgets.yaml
+  - name: tools-config
+    files:
+      - tools.yaml=config/files/tools.yaml
+  - name: models-config
+    files:
+      - models.yaml=config/files/models.yaml
+  - name: llm-prices-config
+    files:
+      - llm_prices.yaml=config/files/llm_prices.yaml

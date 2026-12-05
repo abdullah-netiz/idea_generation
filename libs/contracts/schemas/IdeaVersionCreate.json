@@ -1,0 +1,28 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "text": {
+      "maxLength": 2000,
+      "minLength": 20,
+      "title": "Text",
+      "type": "string"
+    },
+    "parent_version": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Parent Version"
+    }
+  },
+  "required": [
+    "text"
+  ],
+  "title": "IdeaVersionCreate",
+  "type": "object"
+}

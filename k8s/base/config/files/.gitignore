@@ -1,0 +1,2 @@
+# Copies of config/*.yaml made by scripts/sync_k8s_config.sh. Edit config/*.yaml instead.
+*.yaml

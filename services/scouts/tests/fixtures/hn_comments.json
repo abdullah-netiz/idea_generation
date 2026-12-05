@@ -1,0 +1,28 @@
+{
+  "hits": [
+    {
+      "objectID": "42200501",
+      "comment_text": "Is there a tool that reconciles Stripe payouts with my bank statements? Doing it by hand every month is really frustrating and error prone.",
+      "author": "smallbiz_owner",
+      "story_id": 42200400,
+      "story_title": "Ask HN: What boring problem would you pay to have solved?",
+      "story_url": null,
+      "parent_id": 42200400,
+      "points": null,
+      "created_at": "2025-11-10T12:00:00Z",
+      "created_at_i": 1762776000
+    },
+    {
+      "objectID": "42200502",
+      "comment_text": "",
+      "author": "empty",
+      "story_id": 42200400,
+      "story_title": "Ask HN: What boring problem would you pay to have solved?",
+      "created_at_i": 1762776100
+    }
+  ],
+  "nbHits": 2,
+  "page": 0,
+  "nbPages": 1,
+  "hitsPerPage": 100
+}

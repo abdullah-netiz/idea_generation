@@ -1,0 +1,42 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "idea_id": {
+      "title": "Idea Id",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "integer"
+    },
+    "text": {
+      "title": "Text",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "parent_version": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Parent Version"
+    }
+  },
+  "required": [
+    "idea_id",
+    "version",
+    "text",
+    "created_at"
+  ],
+  "title": "IdeaVersion",
+  "type": "object"
+}
