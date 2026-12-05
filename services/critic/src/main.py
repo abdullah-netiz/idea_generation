@@ -94,9 +94,7 @@ async def approval_policy_route(req: ApprovalPolicyRequest) -> ApprovalPolicyRes
     decision, reason, remaining = evaluate_approval_policy(
         estimate_usd=req.estimate_usd, spent_usd=req.spent_usd, approved=req.approved
     )
-    return ApprovalPolicyResponse(
-        decision=decision, reason=reason, remaining_hard_usd=remaining
-    )
+    return ApprovalPolicyResponse(decision=decision, reason=reason, remaining_hard_usd=remaining)
 
 
 app = create_app("critic")

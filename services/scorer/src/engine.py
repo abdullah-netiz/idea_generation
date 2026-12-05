@@ -140,9 +140,7 @@ async def _score_local(
     for attempt in range(2):
         try:
             parsed = extract_json(raw_text)
-            return _coerce_score(
-                parsed, dimension=dimension, req=req, model_name=local_model_tag()
-            )
+            return _coerce_score(parsed, dimension=dimension, req=req, model_name=local_model_tag())
         except Exception as exc:
             last_err = exc
             if attempt == 1:

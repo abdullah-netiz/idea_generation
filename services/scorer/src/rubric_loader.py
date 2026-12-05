@@ -55,9 +55,7 @@ def render_prompts(req: ScoreRequest) -> tuple[str, str, str]:
     )
     prof_txt = "unknown"
     if req.profile is not None:
-        total_h = (
-            req.profile.hours_per_week * req.profile.weeks_available * req.profile.team_size
-        )
+        total_h = req.profile.hours_per_week * req.profile.weeks_available * req.profile.team_size
         prof_txt = (
             f"skills={req.profile.skills}, total_hours={total_h} "
             f"({req.profile.hours_per_week}h/wk x {req.profile.weeks_available}w x "

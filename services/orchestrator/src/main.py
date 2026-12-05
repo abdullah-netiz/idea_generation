@@ -125,6 +125,7 @@ async def _execute_ctx(ctx: RunContext) -> RunContext:
     clients = Clients(redis_c)
     emitter = EventEmitter(redis_c)
     try:
+
         async def persist(c: RunContext) -> None:
             await _persist_to_profile(clients, c)
 

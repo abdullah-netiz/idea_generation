@@ -229,11 +229,7 @@ async def run_debate(
 
                 # Gap Analyst enriches survivors with complaints & missing features
                 ideas_json = json.dumps([s.model_dump() for s in survivors], ensure_ascii=False)
-                gap_user = (
-                    f"ROUND: {rnd}\n"
-                    f"IDEAS: {ideas_json}\n"
-                    f"EVIDENCE:\n{ev_xml}"
-                )
+                gap_user = f"ROUND: {rnd}\n" f"IDEAS: {ideas_json}\n" f"EVIDENCE:\n{ev_xml}"
                 gap_res = await gap_llm.complete(
                     load_prompt("gap_analyst"),
                     gap_user,

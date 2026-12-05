@@ -80,9 +80,7 @@ def test_check_real_evidence_supported(monkeypatch: pytest.MonkeyPatch) -> None:
                                                     ),
                                                     "status": "supported",
                                                     "evidence_ids": ["card_1#c0"],
-                                                    "reason": (
-                                                        "Quote confirms weekly time lost."
-                                                    ),
+                                                    "reason": ("Quote confirms weekly time lost."),
                                                 }
                                             ]
                                         }
