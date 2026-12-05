@@ -2,7 +2,7 @@
 # Starting values from the project description §5.3; tuned values are recorded with a new
 # weights_version / engine_version (Guide §10).
 engine_version: m11@v1
-weights_version: w1
+weights_version: w2
 
 presets:
   startup:        {demand_pain: 25, competition: 20, differentiation: 20, feasibility: 15, risk: 15, learning: 5}
@@ -10,9 +10,9 @@ presets:
   course_project: {demand_pain: 10, competition: 10, differentiation: 15, feasibility: 35, risk: 10, learning: 20}
 
 thresholds:
-  T_go: 70
-  T_no: 50
-  floor: 1.5
+  T_go: 64
+  T_no: 40
+  floor: 1.0
 
 confidence:
   min: 0.5
