@@ -1,0 +1,293 @@
+"""Unit tests for M3 Orchestrator state machine (no network)."""
+
+from __future__ import annotations
+
+import httpx
+import pytest
+import respx
+from common.budget import NeedsApproval
+from common.settings import get_settings
+from contracts import StudentProfile
+from fastapi.testclient import TestClient
+from src.fsm import EventEmitter, Machine, PauseRun, RunContext, Step
+from src.main import app
+
+
+@pytest.fixture(autouse=True)
+def _clear_settings():
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
+class FakeRedis:
+    def __init__(self) -> None:
+        self.kv: dict[str, str] = {}
+        self.hashes: dict[str, dict[str, str]] = {}
+        self.lists: dict[str, list[str]] = {}
+        self.published: list[tuple[str, str]] = []
+
+    async def ping(self) -> bool:
+        return True
+
+    async def get(self, k: str) -> str | None:
+        return self.kv.get(k)
+
+    async def set(self, k: str, v: str, ex: int | None = None) -> None:
+        self.kv[k] = v
+
+    async def rpush(self, k: str, v: str) -> None:
+        self.lists.setdefault(k, []).append(v)
+
+    async def publish(self, ch: str, v: str) -> None:
+        self.published.append((ch, v))
+
+    async def expire(self, k: str, s: int) -> None:
+        return None
+
+    async def hgetall(self, k: str) -> dict[str, str]:
+        return self.hashes.get(k, {})
+
+    async def hset(self, k: str, field: str, val: str) -> None:
+        self.hashes.setdefault(k, {})[field] = val
+
+    def pipeline(self):
+        return _FakePipe(self)
+
+
+class _FakePipe:
+    def __init__(self, r: FakeRedis) -> None:
+        self.r = r
+        self.ops: list = []
+
+    def hincrby(self, k: str, f: str, amt: int) -> None:
+        self.ops.append(("int", k, f, amt))
+
+    def hincrbyfloat(self, k: str, f: str, amt: float) -> None:
+        self.ops.append(("float", k, f, amt))
+
+    def expire(self, k: str, s: int) -> None:
+        return None
+
+    async def execute(self) -> None:
+        for kind, k, f, amt in self.ops:
+            h = self.r.hashes.setdefault(k, {})
+            if kind == "int":
+                h[f] = str(int(float(h.get(f, 0))) + amt)
+            else:
+                h[f] = str(float(h.get(f, 0.0)) + amt)
+
+
+def _profile() -> StudentProfile:
+    return StudentProfile(
+        user_id="u1",
+        skills=["python", "react"],
+        hours_per_week=10,
+        weeks_available=12,
+        team_size=1,
+        compute="laptop",
+        goal="portfolio",
+    )
+
+
+async def test_fsm_retries_skips_unchanged_and_resumes() -> None:
+    redis = FakeRedis()
+    emitter = EventEmitter(redis)
+    calls = {"s1": 0, "s2": 0}
+    flaky_once = {"done": False}
+
+    async def step1(ctx: RunContext) -> str:
+        calls["s1"] += 1
+        if not flaky_once["done"]:
+            flaky_once["done"] = True
+            raise RuntimeError("transient timeout")
+        if not ctx.answers:
+            raise PauseRun("need_input")
+        return "step2"
+
+    async def step2(ctx: RunContext) -> str:
+        calls["s2"] += 1
+        ctx.result = {"ok": True}
+        return "done"
+
+    m = Machine(
+        {
+            "step1": Step("step1", step1, hash_fn=lambda c: c.idea_text, retries=1),
+            "step2": Step("step2", step2, hash_fn=lambda c: c.idea_text),
+        },
+        emitter=emitter,
+    )
+
+    ctx = RunContext(
+        run_id="r_fsm",
+        kind="validate",
+        profile=_profile(),
+        idea_text="Fast CSV tool",
+        state="step1",
+    )
+    paused = await m.execute(ctx)
+    assert paused.status == "waiting_user"
+    assert calls["s1"] == 2  # retried once after transient failure
+
+    # Simulate resume after user answers
+    paused.answers["q1"] = "devs"
+    paused.status = "running"
+    resumed = await m.execute(paused)
+    assert resumed.status == "done"
+    assert resumed.result == {"ok": True}
+    assert len(redis.published) >= 3
+
+    # Re-run from step1 with same input hash -> step1 & step2 skipped
+    resumed.state = "step1"
+    resumed.status = "running"
+    prev_s1, prev_s2 = calls["s1"], calls["s2"]
+    again = await m.execute(resumed)
+    assert again.status == "done"
+    assert calls["s1"] == prev_s1
+    assert calls["s2"] == prev_s2
+
+
+@respx.mock
+def test_validate_sync_and_approval_flow(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PROFILE_URL", "http://profile.test:8000")
+    monkeypatch.setenv("VALIDATORS_URL", "http://validators.test:8000")
+    monkeypatch.setenv("VERDICT_URL", "http://verdict.test:8000")
+    monkeypatch.setenv("IDEATION_URL", "http://ideation.test:8000")
+    monkeypatch.setenv("KB_URL", "http://kb.test:8000")
+
+    respx.get("http://profile.test:8000/profiles/u1").mock(
+        return_value=httpx.Response(200, json=_profile().model_dump(mode="json"))
+    )
+    respx.post("http://profile.test:8000/runs").mock(
+        return_value=httpx.Response(
+            201,
+            json={
+                "run_id": "r1",
+                "kind": "validate",
+                "state": "s",
+                "status": "running",
+                "result": None,
+            },
+        )
+    )
+    respx.patch(url__regex=r"http://profile\.test:8000/runs/.*").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "run_id": "r1",
+                "kind": "validate",
+                "state": "s",
+                "status": "running",
+                "result": None,
+            },
+        )
+    )
+    respx.post("http://profile.test:8000/verdicts").mock(
+        return_value=httpx.Response(201, json={"id": "v1"})
+    )
+
+    scores = [
+        {
+            "dimension": d,
+            "score": 4.0,
+            "confidence": 0.85,
+            "evidence_ids": ["card_1#c0"],
+            "features": {},
+            "reason": "Solid",
+            "rubric_version": f"{d}@v1",
+            "model": "scorer-lora@v1",
+            "abstained": False,
+        }
+        for d in (
+            "demand_pain",
+            "competition",
+            "differentiation",
+            "feasibility",
+            "risk",
+            "learning",
+        )
+    ]
+    respx.post("http://validators.test:8000/score-all").mock(
+        return_value=httpx.Response(
+            200,
+            json={"scores": scores, "n_sources": 5, "n_platforms": 3, "evidence": []},
+        )
+    )
+    verdict_json = {
+        "idea_id": "idea_1",
+        "version": 1,
+        "run_id": "r_sync",
+        "verdict": "GO",
+        "stability": "STABLE",
+        "score": 80.0,
+        "confidence": 0.89,
+        "gates": {
+            "evidence": "pass",
+            "feasibility": "pass",
+            "risk": "pass",
+            "duplicate": "pass",
+            "detail": {},
+        },
+        "weights": {
+            "demand_pain": 15,
+            "competition": 15,
+            "differentiation": 15,
+            "feasibility": 25,
+            "risk": 10,
+            "learning": 20,
+        },
+        "thresholds": {"T_go": 70.0, "T_no": 50.0, "floor": 1.5},
+        "scores": scores,
+        "weakest_dimension": "demand_pain",
+        "reasons": ["All gates pass"],
+        "flips": [],
+        "what_would_make_go": [],
+        "sensitivity": {"runs": 14, "flipped": 0},
+        "versions": {"engine": "m11@v1", "rubrics": "r2", "profile_weights": "w1"},
+        "n_sources": 5,
+        "n_platforms": 3,
+    }
+    respx.post("http://verdict.test:8000/verdict").mock(
+        return_value=httpx.Response(200, json=verdict_json)
+    )
+
+    c = TestClient(app)
+    resp = c.post(
+        "/runs/validate?sync=true",
+        json={
+            "run_id": "r_sync",
+            "user_id": "u1",
+            "idea": (
+                "A focused Python CLI and web tool for invoice follow-ups for freelance designers"
+            ),
+            "profile": _profile().model_dump(mode="json"),
+        },
+    )
+    assert resp.status_code == 200
+    assert resp.json()["verdict"] == "GO"
+    assert resp.json()["score"] == 80.0
+
+
+def test_budget_pause_and_approve_or_decline() -> None:
+    import asyncio
+
+    from common.budget import Budget
+
+    redis = FakeRedis()
+    b = Budget(
+        redis,
+        "r_bud",
+        limits={
+            "max_steps": 10,
+            "max_tokens": 1000,
+            "max_pages_fetched": 10,
+            "max_cost_usd": 0.05,
+            "hard_cost_usd": 0.25,
+        },
+    )
+    asyncio.run(b.record(cost=0.04))
+    with pytest.raises(NeedsApproval):
+        asyncio.run(b.charge(cost=0.02))
+    asyncio.run(b.approve())
+    u = asyncio.run(b.charge(cost=0.02))
+    assert round(u.cost, 2) == 0.06
