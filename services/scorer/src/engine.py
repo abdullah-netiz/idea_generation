@@ -61,7 +61,8 @@ def _coerce_score(
             raise ValueError(f"score out of bounds 0..5: {num}")
         score_val = round(num * 2.0) / 2.0
 
-    conf_raw = float(raw.get("confidence", 0.5 if not abstained else 0.2))
+    raw_conf = raw.get("confidence")
+    conf_raw = float(raw_conf if raw_conf is not None else (0.5 if not abstained else 0.2))
     conf = round(max(0.0, min(1.0, conf_raw)), 2)
     reason = str(raw.get("reason", "")).strip()[:600]
     if abstained and not reason:

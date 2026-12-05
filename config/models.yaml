@@ -3,9 +3,9 @@
 scorer:
   name: scorer-lora
   version: v1
-  gguf_url: ""          # e.g. https://github.com/abdullah-netiz/idea_generation/releases/download/model-v1/scorer-q4.gguf
+  gguf_url: https://github.com/abdullah-netiz/idea_generation/releases/download/model-v1/scorer-q4.gguf
   file: scorer-q4.gguf
-  sha256: ""
+  sha256: da5884faf95816e58dd8b5f9927337dba1f2580730853de04be9dc3cf6def745
 embeddings:
   name: BAAI/bge-small-en-v1.5
   dim: 384

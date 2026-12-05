@@ -126,6 +126,7 @@ def run_openai_endpoint(
     in_price_per_m: float,
     out_price_per_m: float,
     delay: float = 0.0,
+    max_tokens: int = 256,
 ) -> list[dict[str, Any]]:
     headers = {"Content-Type": "application/json"}
     if api_key:
@@ -135,7 +136,12 @@ def run_openai_endpoint(
     with httpx.Client() as client:
         for idx, row in enumerate(rows, 1):
             msgs = row["messages"][:2]
-            payload = {"model": model, "messages": msgs, "temperature": 0.0, "max_tokens": 256}
+            payload = {
+                "model": model,
+                "messages": msgs,
+                "temperature": 0.0,
+                "max_tokens": max_tokens,
+            }
             t0 = time.perf_counter()
             raw_text: str | None = None
             cost = 0.0
@@ -160,9 +166,22 @@ def run_openai_endpoint(
             results.append(score_record(row, raw_text, lat, cost))
             if delay > 0:
                 time.sleep(delay)
-            if idx % 20 == 0 or idx == len(rows):
-                print(f"  [{model}] {idx}/{len(rows)}")
+            if idx % 10 == 0 or idx == len(rows):
+                print(f"  [{model}] {idx}/{len(rows)}", flush=True)
     return results
+
+
+def load_preds_file(rows: list[dict[str, Any]], preds_path: Path) -> list[dict[str, Any]]:
+    preds = json.loads(preds_path.read_text(encoding="utf-8"))
+    return [
+        score_record(
+            row,
+            item.get("raw_text"),
+            float(item.get("latency_ms", 0.0)),
+            0.0,
+        )
+        for row, item in zip(rows, preds, strict=True)
+    ]
 
 
 def find_failure_example(
@@ -212,14 +231,24 @@ def main() -> None:
         "--ft-url", default=os.environ.get("FT_LLAMA_URL", "http://localhost:8082/v1")
     )
     parser.add_argument("--ft-model", default="scorer-lora-v1")
+    parser.add_argument("--base-preds", default=None, help="Precomputed Colab base_preds.json")
+    parser.add_argument("--ft-preds", default=None, help="Precomputed Colab ft_preds.json")
     parser.add_argument("--skip-base", action="store_true")
     parser.add_argument("--skip-ft", action="store_true")
+    parser.add_argument("--skip-hosted", action="store_true")
+    parser.add_argument("--hosted-delay", type=float, default=10.5)
+    parser.add_argument("--hosted-model", default=None)
+    parser.add_argument("--hosted-max-tokens", type=int, default=256)
     args = parser.parse_args()
 
     rows = [json.loads(line) for line in Path(args.test).open(encoding="utf-8") if line.strip()]
     summary: dict[str, Any] = {"n_test": len(rows), "models": {}, "per_model_records": {}}
 
-    if not args.skip_base:
+    if args.base_preds:
+        base_rec = load_preds_file(rows, Path(args.base_preds))
+        summary["models"]["base"] = compute_metrics(base_rec)
+        summary["per_model_records"]["base"] = base_rec
+    elif not args.skip_base:
         base_rec = run_openai_endpoint(
             rows,
             base_url=args.base_url,
@@ -233,7 +262,11 @@ def main() -> None:
     else:
         base_rec = []
 
-    if not args.skip_ft:
+    if args.ft_preds:
+        ft_rec = load_preds_file(rows, Path(args.ft_preds))
+        summary["models"]["fine_tuned"] = compute_metrics(ft_rec)
+        summary["per_model_records"]["fine_tuned"] = ft_rec
+    elif not args.skip_ft:
         ft_rec = run_openai_endpoint(
             rows,
             base_url=args.ft_url,
@@ -247,17 +280,21 @@ def main() -> None:
     else:
         ft_rec = []
 
-    hosted_rec = run_openai_endpoint(
-        rows,
-        base_url=os.environ.get("HOSTED_LLM_BASE_URL", "https://api.groq.com/openai/v1"),
-        model=os.environ.get("HOSTED_LLM_MODEL", "qwen/qwen3.8-27b"),
-        api_key=os.environ.get("HOSTED_LLM_API_KEY"),
-        in_price_per_m=0.05,
-        out_price_per_m=0.08,
-        delay=1.2,
-    )
-    summary["models"]["hosted"] = compute_metrics(hosted_rec)
-    summary["per_model_records"]["hosted"] = hosted_rec
+    if not args.skip_hosted:
+        hosted_rec = run_openai_endpoint(
+            rows,
+            base_url=os.environ.get("HOSTED_LLM_BASE_URL", "https://api.groq.com/openai/v1"),
+            model=args.hosted_model or os.environ.get("HOSTED_LLM_MODEL", "qwen/qwen3.8-27b"),
+            api_key=os.environ.get("HOSTED_LLM_API_KEY"),
+            in_price_per_m=0.05,
+            out_price_per_m=0.08,
+            delay=args.hosted_delay,
+            max_tokens=args.hosted_max_tokens,
+        )
+        summary["models"]["hosted"] = compute_metrics(hosted_rec)
+        summary["per_model_records"]["hosted"] = hosted_rec
+    else:
+        hosted_rec = []
 
     if ft_rec:
         summary["failure_case"] = find_failure_example(ft_rec, hosted_rec, base_rec)

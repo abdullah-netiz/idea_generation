@@ -228,3 +228,38 @@ def test_empty_evidence_abstains_immediately(monkeypatch: pytest.MonkeyPatch) ->
     data = resp.json()
     assert data["abstained"] is True
     assert data["score"] is None
+
+
+@respx.mock
+def test_local_null_confidence_abstention(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SCORER_MODE", "local")
+    monkeypatch.setenv("LLAMA_URL", "http://llama.test:8081")
+    respx.post("http://llama.test:8081/v1/chat/completions").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(
+                                {
+                                    "score": None,
+                                    "confidence": None,
+                                    "evidence_ids": [],
+                                    "reason": "No matching evidence.",
+                                    "abstained": True,
+                                }
+                            )
+                        }
+                    }
+                ]
+            },
+        )
+    )
+    client = TestClient(app)
+    resp = client.post("/score", json=_sample_request())
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["model"] == "scorer-lora@v1"
+    assert data["abstained"] is True
+    assert data["confidence"] == 0.2
