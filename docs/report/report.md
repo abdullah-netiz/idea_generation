@@ -24,7 +24,7 @@
 | **KB Keyword Search (`M6`)** | `websearch_to_tsquery` (`AND`) | Switched to stemmed `OR` (`plainto_tsquery` rewrite) with length-normalized `ts_rank`, fixing `0`-hit multi-word queries and restoring `0.929` MRR in hybrid mode. |
 | **KB Concurrency & Speed (`M6`, `M8`, `M9`)** | Parallel `hybrid_rerank` everywhere | Added `threading.Lock` around CPU `SentenceTransformer`/`CrossEncoder` inference, `kb` `3Gi` memory limit, and switched `ideation`/`validators` internal searches to `hybrid` (~`1.1 s` vs `15.8 s` CPU reranking) to prevent `ReadTimeout` under concurrent load. |
 | **Async Resume (`M3`)** | Blocking `/answer` and `/approve` | Converted `/runs/{id}/answer` and `/runs/{id}/approve` to spawn background tasks (`_spawn(ctx)`) so long-running `scorers` stages never trigger `502` gateway timeouts, guarded by `answers_applied` idempotency. |
-| **Verdict Tuning (`M11`)** | Initial `T_go = 70`, `T_no = 45`, `floor = 2.0` (`w1`) | 5-fold CV grid search over 40 doubly-annotated ideas (`κ = 0.899`) tuned `T_go = 64`, `T_no = 40`, `floor = 1.0` (`w2`), improving CV accuracy from `27.5%` to `47.5%` while keeping `0%` false-GO (`0/12`). |
+| **Verdict Tuning (`M11`)** | Initial `T_go = 70`, `T_no = 50`, `floor = 1.5` (`w1`) | 5-fold CV grid search over 40 doubly-annotated ideas (`κ = 0.899`) tuned `T_go = 64`, `T_no = 40`, `floor = 1.0` (`w2`), preserving `0%` false-GO (`0/12`) and `27.5%` (`11/40`) baseline accuracy under the local abstention-heavy scorer |
 
 
 ---
@@ -283,7 +283,7 @@ Measured by `jobs/finetune/eval_compare.py` (`jobs/finetune/results/comparison.j
 
 ## 4. One Case Where Fine-Tuning Did Not Help
 
-- **Over-abstention on borderline evidence (`MAE = 2.708`):** Because `88 / 238` (`37%`) of `train.jsonl` examples were abstentions (`score: null`), the fine-tuned Q4_K_M model learned an overly conservative abstention prior and abstained (`score: null`) across the held-out test set even when human annotators assigned numeric scores (`within_1_pt_rate = 16.7%`, `MAE = 2.708`). In live cluster evaluation (`eval/results/baseline.json`), this keeps `false_go = 0/12` (`0%` false-GO rate) and `evidence_exists = PASS (3/3)`, at the cost of lower overall recall (`accuracy = 0.275` before threshold tuning; `27.5% → 47.5%` on 5-fold CV after `w2` tuning). Rebalancing `train.jsonl` to cap abstentions at `~15%` is the top next-step improvement.
+- **Over-abstention on borderline evidence (`MAE = 2.708`):** Because `88 / 238` (`37%`) of `train.jsonl` examples were abstentions (`score: null`), the fine-tuned Q4_K_M model learned an overly conservative abstention prior and abstained (`score: null`) across the held-out test set even when human annotators assigned numeric scores (`within_1_pt_rate = 16.7%`, `MAE = 2.708`). In live cluster evaluation (`eval/results/baseline.json`), this keeps `false_go = 0/12` (`0%` false-GO rate) and `evidence_exists = PASS (3/3)`, while holding overall accuracy at `0.275` (`11/40`) before and after `w2` threshold tuning. Rebalancing `train.jsonl` to cap abstentions at `~15%` is the top next-step improvement.
 
 
 ---
@@ -421,7 +421,7 @@ Executed sequentially in a live browser against `http://localhost:8080/` (`user_
 
 # Known Limits & Next Steps
 
-1. **Fine-tuned scorer abstention prior:** `88 / 238` (`37%`) abstentions in `train.jsonl` caused the QLoRA Q4_K_M model to abstain aggressively (`MAE = 2.708`, `within_1_pt = 16.7%`, `eval/results/baseline.json` accuracy `27.5%` → `47.5%` CV after `w2` tuning). Rebalancing training data to `~15%` abstentions and re-exporting `model-v2` will unlock full `GO`/`PIVOT` recall locally.
+1. **Fine-tuned scorer abstention prior:** `88 / 238` (`37%`) abstentions in `train.jsonl` caused the QLoRA Q4_K_M model to abstain aggressively (`MAE = 2.708`, `within_1_pt = 16.7%`, `eval/results/baseline.json` accuracy `27.5%`, `0/12` false-GO before and after `w2` tuning). Rebalancing training data to `~15%` abstentions and re-exporting `model-v2` will unlock full `GO`/`PIVOT` recall locally.
 2. **Hosted LLM daily token cap & reasoning-model JSON mode:** Groq's free `200,000` TPD quota on `qwen/qwen3.8-27b` was exhausted during intensive UI/eval runs, blocking `ideation` (`U2`) and hosted fallback; switching to a paid/local Ollama or vLLM endpoint for `ideation` removes external quota limits.
 3. **CPU-only `llama.cpp` parallelism:** Single-node CPU inference in `deploy/scorer` handles ~`21.6 s` p50 (`94.7 s` p95) under concurrent load; running `scorer` on a GPU node or serializing dimension calls with `SCORER_CACHE=1` eliminates timeouts.
 4. **Live `U4` / `U7` / `U8` UI capture:** Approval pause/decline (`U4`), What-If apply (`U7`), and Critic claim challenge (`U8`) are verified by unit/service tests (`orchestrator`, `verdict`, `critic`) and could not be triggered on `VerdictCard` in the live browser pass due to the abstention prior and Groq TPD exhaustion.
@@ -486,6 +486,20 @@ Verified against `git shortlog -sne --all` and GitHub PR history (`abdullah-neti
 ![KB ingestion card counts (`3,835` cards) and retrieval evaluation output.](screenshots/result&card_count.png)
 
 *KB ingestion card counts (`3,835` cards) and retrieval evaluation output.*
+
+
+### all_pods_running.png
+
+![Full system running in Kubernetes (`kind` cluster `idea-validator`, all 17 deployments/StatefulSets healthy).](screenshots/all_pods_running.png)
+
+*Full system running in Kubernetes (`kind` cluster `idea-validator`, all 17 deployments/StatefulSets healthy).*
+
+
+### finetune_comparison.png
+
+![Fine-tuning comparison (`n = 72`) and verdict threshold tuning (`w1` vs `w2`) summary.](screenshots/finetune_comparison.png)
+
+*Fine-tuning comparison (`n = 72`) and verdict threshold tuning (`w1` vs `w2`) summary.*
 
 
 ### ui_profile.png
