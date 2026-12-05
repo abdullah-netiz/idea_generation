@@ -59,9 +59,13 @@ class Clients:
         self.redis = redis_client
         self.profile = ServiceClient(s.profile_url, name="profile", timeout=15.0)
         self.kb = ServiceClient(s.kb_url, name="kb", timeout=20.0)
-        self.analyst = ServiceClient(s.analyst_url, name="analyst", timeout=20.0)
-        self.validators = ServiceClient(s.validators_url, name="validators", timeout=45.0)
-        self.ideation = ServiceClient(s.ideation_url, name="ideation", timeout=60.0)
+        self.analyst = ServiceClient(s.analyst_url, name="analyst", timeout=30.0)
+        self.validators = ServiceClient(
+            s.validators_url, name="validators", timeout=150.0, retries=0
+        )
+        self.ideation = ServiceClient(
+            s.ideation_url, name="ideation", timeout=150.0, retries=0
+        )
         self.verdict = ServiceClient(s.verdict_url, name="verdict", timeout=15.0)
         self.critic = ServiceClient(s.critic_url, name="critic", timeout=20.0)
 
@@ -332,7 +336,7 @@ def build_validate_machine(clients: Clients, emitter: EventEmitter, persist_fn: 
                 "profile": c.profile.model_dump(),
                 "dec": c.declined,
             },
-            retries=tool_retries,
+            retries=min(1, tool_retries),
         ),
         "verdict": Step(
             "verdict",

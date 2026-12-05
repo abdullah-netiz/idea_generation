@@ -33,18 +33,25 @@ async def retrieve_evidence(
     queries: list[str],
     *,
     run_id: str | None,
+    kb_sem: asyncio.Semaphore | None = None,
 ) -> list[EvidenceItem]:
     seen_cards: set[str] = set()
     items: list[EvidenceItem] = []
 
     async def _search_one(q: str) -> list[dict[str, Any]]:
-        try:
+        async def _do() -> list[dict[str, Any]]:
             res = await kb.post_json(
                 "/search",
                 {"query": q, "k": 8, "mode": "hybrid_rerank"},
                 headers={"X-Run-Id": run_id} if run_id else None,
             )
             return list(res.get("items") or [])
+
+        try:
+            if kb_sem is not None:
+                async with kb_sem:
+                    return await _do()
+            return await _do()
         except Exception as exc:
             log.warning("kb search failed for %r: %s", q, exc)
             return []
@@ -179,31 +186,36 @@ async def score_all_dimensions(
 
     try:
         async with tracer.step("decision", tool="score_all", input=idea[:160]) as parent:
-            # 1. Run 4 evidence retrievals in parallel
+            # 1. Run 4 evidence retrievals in parallel (cap in-flight /search to 2 to avoid kb OOM)
+            kb_sem = asyncio.Semaphore(2)
             demand_ev, comp_ev, feas_ev, risk_ev = await asyncio.gather(
                 retrieve_evidence(
                     kb,
                     critic,
                     [f"{idea} complaints problems", f"{idea} I wish there was a tool"],
                     run_id=run_id,
+                    kb_sem=kb_sem,
                 ),
                 retrieve_evidence(
                     kb,
                     critic,
                     [f"{idea} launched product alternatives", f"{idea} competitors"],
                     run_id=run_id,
+                    kb_sem=kb_sem,
                 ),
                 retrieve_evidence(
                     kb,
                     critic,
                     [f"{idea} architecture stack open source", f"{idea} implementation"],
                     run_id=run_id,
+                    kb_sem=kb_sem,
                 ),
                 retrieve_evidence(
                     kb,
                     critic,
                     [f"{idea} privacy regulation legal ToS risk"],
                     run_id=run_id,
+                    kb_sem=kb_sem,
                 ),
             )
 

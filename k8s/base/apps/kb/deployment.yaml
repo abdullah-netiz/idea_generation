@@ -73,6 +73,10 @@ spec:
               value: kb
             - name: HOME
               value: /tmp
+            - name: OMP_NUM_THREADS
+              value: "2"
+            - name: MKL_NUM_THREADS
+              value: "2"
             - name: KB_DB_PASSWORD
               valueFrom:
                 secretKeyRef: {name: app-secrets, key: KB_DB_PASSWORD, optional: true}
@@ -102,7 +106,7 @@ spec:
               memory: 1Gi
             limits:
               cpu: 1500m
-              memory: 2Gi
+              memory: 3Gi
           securityContext:
             runAsNonRoot: true
             runAsUser: 10001
