@@ -121,7 +121,7 @@ export function VerdictCard({ verdict, onApplyWhatIf, onChallenge }: Props) {
               style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.4rem" }}
             >
               <span>
-                {w.change} → {w.new_score.toFixed(1)} ({w.new_verdict})
+                {w.change} → {w.new_score !== null ? w.new_score.toFixed(1) : "N/A"} ({w.new_verdict})
               </span>
               {onApplyWhatIf && (
                 <button className="btn" onClick={() => onApplyWhatIf(idx)}>

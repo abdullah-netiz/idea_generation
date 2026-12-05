@@ -10,7 +10,7 @@ from typing import Any
 
 from common.app import create_app
 from common.cache import get_redis
-from contracts import StudentProfile, Verdict
+from contracts import StudentProfile, Verdict, VerdictRequest, WhatIfRequest
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
@@ -295,11 +295,8 @@ async def whatif_idea(idea_id: str, req: WhatIfIn) -> Verdict:
         latest = verdicts[-1]
         profile = await _load_profile(clients, req.user_id)
         changes = latest.get("what_would_make_go") or []
-        change_desc = (
-            changes[req.change_index]["change"]
-            if 0 <= req.change_index < len(changes)
-            else "Narrow target scope"
-        )
+        selected = changes[req.change_index] if 0 <= req.change_index < len(changes) else None
+        change_desc = selected["change"] if selected else "Narrow target scope"
         new_ver_num = int(latest.get("version", 1)) + 1
         try:
             await clients.profile.post_json(
@@ -312,16 +309,31 @@ async def whatif_idea(idea_id: str, req: WhatIfIn) -> Verdict:
         except Exception:
             pass
 
-        wreq = {
-            "idea_id": idea_id,
-            "version": new_ver_num,
-            "run_id": run_id,
-            "profile": profile.model_dump(mode="json"),
-            "scores": latest["scores"],
-            "n_sources": latest["n_sources"],
-            "n_platforms": latest["n_platforms"],
-            "change_index": req.change_index,
-        }
+        score_changes: dict[str, float] = {}
+        if selected and selected.get("dimension") and selected.get("delta") is not None:
+            dim = str(selected["dimension"])
+            delta = float(selected["delta"])
+            cur = next(
+                (
+                    float(s["score"])
+                    for s in latest["scores"]
+                    if s["dimension"] == dim and s.get("score") is not None
+                ),
+                0.0,
+            )
+            score_changes[dim] = round(min(5.0, max(0.0, cur + delta)), 2)
+
+        base_req = VerdictRequest(
+            idea_id=idea_id,
+            version=new_ver_num,
+            run_id=run_id,
+            profile=profile,
+            scores=latest["scores"],
+            n_sources=latest["n_sources"],
+            n_platforms=latest["n_platforms"],
+            rubrics_version=str(latest.get("versions", {}).get("rubrics", "r2")),
+        )
+        wreq = WhatIfRequest(base=base_req, score_changes=score_changes).model_dump(mode="json")
         v_raw = await clients.verdict.post_json("/whatif", wreq)
         v_obj = Verdict.model_validate(v_raw)
         try:

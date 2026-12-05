@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import httpx
 import pytest
 import respx
@@ -291,3 +293,167 @@ def test_budget_pause_and_approve_or_decline() -> None:
     asyncio.run(b.approve())
     u = asyncio.run(b.charge(cost=0.02))
     assert round(u.cost, 2) == 0.06
+
+
+@respx.mock
+def test_verdict_redis_cache_and_whatif_contract(monkeypatch: pytest.MonkeyPatch) -> None:
+    from contracts import WhatIfRequest
+
+    fake_redis = FakeRedis()
+    monkeypatch.setattr("src.main.get_redis", lambda *a, **kw: fake_redis)
+    monkeypatch.setenv("PROFILE_URL", "http://profile.test:8000")
+    monkeypatch.setenv("VALIDATORS_URL", "http://validators.test:8000")
+    monkeypatch.setenv("VERDICT_URL", "http://verdict.test:8000")
+    monkeypatch.setenv("IDEATION_URL", "http://ideation.test:8000")
+    monkeypatch.setenv("KB_URL", "http://kb.test:8000")
+
+    scores = [
+        {
+            "dimension": d,
+            "score": 3.0 if d == "competition" else 4.0,
+            "confidence": 0.85,
+            "evidence_ids": ["card_1#c0"],
+            "features": {},
+            "reason": "Solid",
+            "rubric_version": f"{d}@v1",
+            "model": "scorer-lora@v1",
+            "abstained": False,
+        }
+        for d in (
+            "demand_pain",
+            "competition",
+            "differentiation",
+            "feasibility",
+            "risk",
+            "learning",
+        )
+    ]
+    verdict_v1 = {
+        "idea_id": "idea_w1",
+        "version": 1,
+        "run_id": "r_c1",
+        "verdict": "PIVOT",
+        "stability": "BORDERLINE",
+        "score": 68.0,
+        "confidence": 0.85,
+        "gates": {
+            "evidence": "pass",
+            "feasibility": "pass",
+            "risk": "pass",
+            "duplicate": "pass",
+            "detail": {},
+        },
+        "weights": {
+            "demand_pain": 15,
+            "competition": 15,
+            "differentiation": 15,
+            "feasibility": 25,
+            "risk": 10,
+            "learning": 20,
+        },
+        "thresholds": {"T_go": 70.0, "T_no": 50.0, "floor": 1.5},
+        "scores": scores,
+        "weakest_dimension": "competition",
+        "reasons": ["Below T_go"],
+        "flips": [],
+        "what_would_make_go": [
+            {
+                "change": "Narrow segment",
+                "dimension": "competition",
+                "delta": 1.0,
+                "new_score": 74.0,
+                "new_verdict": "GO",
+                "stable": True,
+            }
+        ],
+        "sensitivity": {"runs": 14, "flipped": 1},
+        "versions": {"engine": "m11@v1", "rubrics": "r2", "profile_weights": "w1"},
+        "n_sources": 5,
+        "n_platforms": 3,
+    }
+    respx.post("http://profile.test:8000/runs").mock(
+        return_value=httpx.Response(
+            201,
+            json={
+                "run_id": "r_c1",
+                "kind": "validate",
+                "state": "s",
+                "status": "running",
+                "result": None,
+            },
+        )
+    )
+    respx.patch(url__regex=r"http://profile\.test:8000/runs/.*").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "run_id": "r_c1",
+                "kind": "validate",
+                "state": "s",
+                "status": "running",
+                "result": None,
+            },
+        )
+    )
+    respx.post("http://profile.test:8000/verdicts").mock(
+        return_value=httpx.Response(201, json={"id": "v1"})
+    )
+    val_route = respx.post("http://validators.test:8000/score-all").mock(
+        return_value=httpx.Response(
+            200,
+            json={"scores": scores, "n_sources": 5, "n_platforms": 3, "evidence": []},
+        )
+    )
+    respx.post("http://verdict.test:8000/verdict").mock(
+        return_value=httpx.Response(200, json=verdict_v1)
+    )
+
+    c = TestClient(app)
+    body = {
+        "run_id": "r_c1",
+        "user_id": "u1",
+        "idea_id": "idea_w1",
+        "idea": "Focused developer invoice reminder tool for freelance designers",
+        "profile": _profile().model_dump(mode="json"),
+    }
+    r1 = c.post("/runs/validate?sync=true", json=body)
+    assert r1.status_code == 200
+    assert val_route.call_count == 1
+
+    # Second call hits Redis cache keyed by profile_version + rubrics_version
+    body["run_id"] = "r_c2"
+    r2 = c.post("/runs/validate?sync=true", json=body)
+    assert r2.status_code == 200
+    assert r2.json()["cache_hit"] is True
+    assert val_route.call_count == 1
+
+    # Verify /ideas/{id}/whatif builds a strict WhatIfRequest accepted by M11
+    respx.get("http://profile.test:8000/ideas/idea_w1/verdicts").mock(
+        return_value=httpx.Response(200, json=[verdict_v1])
+    )
+    respx.get("http://profile.test:8000/profiles/u1").mock(
+        return_value=httpx.Response(200, json=_profile().model_dump(mode="json"))
+    )
+    respx.post("http://profile.test:8000/ideas/idea_w1/versions").mock(
+        return_value=httpx.Response(
+            201,
+            json={
+                "idea_id": "idea_w1",
+                "version": 2,
+                "text": "v2",
+                "created_at": "2026-12-05T00:00:00Z",
+            },
+        )
+    )
+
+    def _whatif_handler(req: httpx.Request) -> httpx.Response:
+        parsed = WhatIfRequest.model_validate(json.loads(req.content))
+        assert parsed.score_changes == {"competition": 4.0}
+        v2 = dict(verdict_v1, version=2, verdict="GO", score=74.0)
+        return httpx.Response(200, json=v2)
+
+    respx.post("http://verdict.test:8000/whatif").mock(side_effect=_whatif_handler)
+    w_resp = c.post("/ideas/idea_w1/whatif", json={"change_index": 0, "user_id": "u1"})
+    assert w_resp.status_code == 200
+    assert w_resp.json()["version"] == 2
+    assert w_resp.json()["verdict"] == "GO"

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ApprovalDialog } from "./components/ApprovalDialog";
@@ -147,18 +147,20 @@ describe("UI Components", () => {
     render(<RunLive runId="r_ui" />);
     await vi.waitFor(() => expect(instances.length).toBe(1));
 
-    instances[0].onmessage?.({
-      data: JSON.stringify({
-        run_id: "r_ui",
-        seq: 1,
-        type: "agent_started",
-        agent: "demand_scorer",
-        message: "scoring demand_pain",
-        data: {},
-        spend_usd: 0.0012,
-        ts: "2026-12-05T00:00:00Z",
-      }),
-    } as MessageEvent);
+    act(() => {
+      instances[0].onmessage?.({
+        data: JSON.stringify({
+          run_id: "r_ui",
+          seq: 1,
+          type: "agent_started",
+          agent: "demand_scorer",
+          message: "scoring demand_pain",
+          data: {},
+          spend_usd: 0.0012,
+          ts: "2026-12-05T00:00:00Z",
+        }),
+      } as MessageEvent);
+    });
 
     expect(await screen.findByText("demand_scorer")).toBeInTheDocument();
     expect(screen.getByText("$0.0012")).toBeInTheDocument();

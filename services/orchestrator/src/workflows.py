@@ -90,7 +90,7 @@ def build_validate_machine(clients: Clients, emitter: EventEmitter, persist_fn: 
             vkey = verdict_key(
                 ctx.idea_text,
                 ctx.profile.user_id,
-                ctx.profile.version,
+                ctx.profile.profile_version,
                 rubric_v,
                 engine_v,
                 weights_v,
@@ -301,7 +301,7 @@ def build_validate_machine(clients: Clients, emitter: EventEmitter, persist_fn: 
             vkey = verdict_key(
                 ctx.idea_text,
                 ctx.profile.user_id,
-                ctx.profile.version,
+                ctx.profile.profile_version,
                 rubric_v,
                 engine_v,
                 weights_v,

@@ -10,7 +10,7 @@ export interface StudentProfile {
   compute: "laptop" | "free_gpu" | "paid";
   goal: "startup" | "portfolio" | "course_project";
   interests: string[];
-  version?: number;
+  profile_version?: number;
 }
 
 export interface DimensionScore {
@@ -40,7 +40,7 @@ export interface WhatIfChange {
   change: string;
   dimension: string | null;
   delta: number | null;
-  new_score: number;
+  new_score: number | null;
   new_verdict: VerdictLabel;
   stable: boolean;
 }
