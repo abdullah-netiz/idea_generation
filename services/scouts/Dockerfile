@@ -11,7 +11,10 @@ RUN pip install --no-cache-dir --prefix=/install -r requirements.txt /libs/contr
 FROM python:3.12.8-slim
 ARG SERVICE=scouts
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 SERVICE_NAME=${SERVICE} DATA_DIR=/data
-RUN useradd --create-home --uid 10001 app
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --uid 10001 app
 WORKDIR /app
 COPY --from=build /install /usr/local
 COPY config/ ./config/

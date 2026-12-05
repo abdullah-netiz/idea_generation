@@ -15,7 +15,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 SERVICE_NAME=${SERVICE} \
     HF_HOME=/app/models-cache \
     SENTENCE_TRANSFORMERS_HOME=/app/models-cache \
     TOKENIZERS_PARALLELISM=false
-RUN useradd --create-home --uid 10001 app
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --uid 10001 app
 WORKDIR /app
 COPY --from=build /install /usr/local
 COPY config/ ./config/

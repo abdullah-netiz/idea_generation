@@ -13,7 +13,10 @@ ARG SERVICE=agentops
 ARG GIT_SHA=unknown
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 SERVICE_NAME=${SERVICE} GIT_SHA=${GIT_SHA} \
     TRACE_DIR=/data/traces
-RUN useradd --create-home --uid 10001 app \
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --uid 10001 app \
     && mkdir -p /data/traces /data/registry /data/drift \
     && chown -R 10001:10001 /data
 WORKDIR /app

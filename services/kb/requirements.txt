@@ -12,6 +12,6 @@ alembic==1.14.0
 psycopg[binary]==3.2.3
 pgvector==0.3.6
 numpy==2.2.1
-torch==2.5.1+cpu; sys_platform == "linux"
-torch==2.5.1; sys_platform != "linux"
-sentence-transformers==3.3.1
+torch==2.6.0+cpu; sys_platform == "linux"
+torch==2.6.0; sys_platform != "linux"
+sentence-transformers==5.6.0
