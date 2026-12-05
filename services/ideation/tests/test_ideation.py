@@ -1,0 +1,225 @@
+"""Unit tests for M8 ideation debate loop: round cap, evidence drop, critic filter, clones."""
+
+from __future__ import annotations
+
+import json
+
+import httpx
+import pytest
+import respx
+from common.settings import get_settings
+from contracts import StudentProfile
+from fastapi.testclient import TestClient
+from src.main import app
+
+
+@pytest.fixture(autouse=True)
+def _clear_settings():
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
+def _profile() -> dict:
+    return StudentProfile(
+        user_id="u1",
+        skills=["python", "react"],
+        hours_per_week=10,
+        weeks_available=12,
+        team_size=1,
+        compute="laptop",
+        goal="portfolio",
+        interests=["devtools"],
+    ).model_dump(mode="json")
+
+
+def _llm_body(obj: dict) -> dict:
+    return {
+        "status": 200,
+        "body": json.dumps(
+            {
+                "choices": [{"message": {"content": json.dumps(obj)}}],
+                "usage": {"prompt_tokens": 80, "completion_tokens": 40},
+            }
+        ),
+    }
+
+
+@respx.mock
+def test_debate_drops_no_evidence_clones_and_fatal_objections_and_caps_rounds(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("KB_URL", "http://kb.test:8000")
+    monkeypatch.setenv("ANALYST_URL", "http://analyst.test:8000")
+    monkeypatch.setenv("CRITIC_URL", "http://critic.test:8000")
+    monkeypatch.setenv("TOOLS_URL", "http://tools.test:8000")
+
+    respx.post("http://kb.test:8000/search").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "items": [
+                    {
+                        "evidence_id": "card_1#c0",
+                        "card_id": "card_1",
+                        "quote": "Manual invoice chasing is slow",
+                        "source": "hackernews",
+                        "url": "https://news.ycombinator.com/item?id=1",
+                        "retrieved_at": "2026-12-01T00:00:00Z",
+                    }
+                ],
+                "cache_hit": False,
+                "index_version": "v1",
+            },
+        )
+    )
+    respx.post("http://critic.test:8000/sanitize-check").mock(
+        side_effect=lambda req: httpx.Response(
+            200,
+            json={
+                "clean_texts": json.loads(req.content)["texts"],
+                "blocked_count": 0,
+                "flagged_indices": [],
+            },
+        )
+    )
+
+    def _analyst_features(req: httpx.Request) -> httpx.Response:
+        txt = json.loads(req.content)["idea_text"]
+        sim = 0.92 if "CloneApp" in txt else 0.35
+        return httpx.Response(
+            200,
+            json={
+                "features": {"max_similarity_to_existing": sim},
+                "most_similar_card": {"name": "Invoicely"} if sim > 0.85 else None,
+            },
+        )
+
+    respx.post("http://analyst.test:8000/features").mock(side_effect=_analyst_features)
+
+    # Sequence LLM replies across Ideator + up to 3 rounds of (Gap Analyst, Skeptic)
+    ideator_reply = _llm_body(
+        {
+            "ideas": [
+                {
+                    "title": "NoEvidenceIdea",
+                    "one_liner": "No proof",
+                    "target_user": "devs",
+                    "core_features": ["a", "b", "c"],
+                    "gap_evidence_ids": [],
+                    "estimated_hours": 40,
+                },
+                {
+                    "title": "CloneApp",
+                    "one_liner": "Exact duplicate",
+                    "target_user": "freelancers",
+                    "core_features": ["a", "b", "c"],
+                    "gap_evidence_ids": ["card_1#c0"],
+                    "estimated_hours": 40,
+                },
+                {
+                    "title": "FatalFlawIdea",
+                    "one_liner": "Has fatal supported flaw",
+                    "target_user": "freelancers",
+                    "core_features": ["a", "b", "c"],
+                    "gap_evidence_ids": ["card_1#c0"],
+                    "estimated_hours": 40,
+                },
+                {
+                    "title": "SurvivorIdea",
+                    "one_liner": "Solid focused tool",
+                    "target_user": "freelancers",
+                    "core_features": ["a", "b", "c"],
+                    "gap_evidence_ids": ["card_1#c0"],
+                    "estimated_hours": 50,
+                },
+            ]
+        }
+    )
+
+    llm_calls = {"n": 0}
+
+    def _tools_llm(req: httpx.Request) -> httpx.Response:
+        llm_calls["n"] += 1
+        idx = llm_calls["n"]
+        if idx == 1:
+            return httpx.Response(200, json=ideator_reply)
+        if idx % 2 == 0:
+            # Gap analyst enriches every round so loop keeps going up to cap=3
+            return httpx.Response(
+                200,
+                json=_llm_body(
+                    {
+                        "enrichments": [
+                            {
+                                "idea_title": "SurvivorIdea",
+                                "complaints": [
+                                    {"summary": f"Pain r{idx}", "evidence_id": "card_1#c0"}
+                                ],
+                                "missing_features": [],
+                            }
+                        ]
+                    }
+                ),
+            )
+        # Skeptic raises fatal objection on FatalFlawIdea + unsupported one on SurvivorIdea
+        objs = [
+            {
+                "idea_title": "SurvivorIdea",
+                "claim": "Unsupported claim",
+                "evidence_ids": ["fake#c0"],
+                "severity": "fatal",
+            }
+        ]
+        if idx == 3:
+            objs.append(
+                {
+                    "idea_title": "FatalFlawIdea",
+                    "claim": "Proven blocker",
+                    "evidence_ids": ["card_1#c0"],
+                    "severity": "fatal",
+                }
+            )
+        return httpx.Response(200, json=_llm_body({"objections": objs}))
+
+    respx.post("http://tools.test:8000/fetch").mock(side_effect=_tools_llm)
+
+    def _critic_check(req: httpx.Request) -> httpx.Response:
+        claims = json.loads(req.content)["claims"]
+        res = []
+        for c in claims:
+            if "card_1#c0" in c["evidence_ids"]:
+                res.append(
+                    {
+                        "text": c["text"],
+                        "status": "supported",
+                        "evidence_ids": ["card_1#c0"],
+                        "reason": "Supported",
+                    }
+                )
+            else:
+                res.append(
+                    {
+                        "text": c["text"],
+                        "status": "unsupported",
+                        "evidence_ids": [],
+                        "reason": "Missing",
+                    }
+                )
+        return httpx.Response(200, json={"results": res})
+
+    respx.post("http://critic.test:8000/check").mock(side_effect=_critic_check)
+
+    c = TestClient(app)
+    resp = c.post(
+        "/debate",
+        json={"run_id": "d1", "profile": _profile(), "niches": [], "gaps": [], "rounds_max": 10},
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["rounds_run"] == 3  # capped at 3 despite rounds_max=10
+    assert [s["title"] for s in data["survivors"]] == ["SurvivorIdea"]
+    dropped_reasons = {d["title"]: d["reason"] for d in data["dropped"]}
+    assert dropped_reasons["NoEvidenceIdea"] == "no_valid_gap_evidence"
+    assert dropped_reasons["CloneApp"].startswith("renamed_clone_similarity_")
+    assert dropped_reasons["FatalFlawIdea"] == "defeated_by_supported_fatal_objection"
