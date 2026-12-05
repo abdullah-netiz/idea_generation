@@ -24,18 +24,33 @@ Manifests are structured as `k8s/base` (StatefulSets for `postgres`, `kb-db`, `r
 - **GitHub Actions (`.github/workflows/pr-checks.yml`):** Protected `main` (`strict: true`) and `dev` (`strict: false`) enforce 1 approving review and 7 required checks: `lint`, `typecheck`, `unit-tests`, `ui-tests` (skips cleanly until `services/ui/package.json` exists in Part B), `retrieval-gate`, `docker-build-scan` (builds all 9 images + Trivy CRITICAL scan), and `k8s-validate` (`kustomize` + `kubeconform`). Run `47497423535` on PR `#1` passed all `17/17` jobs green after remediating Trivy CVEs; run `47493311920` captured the failing baseline prior to the Dockerfile/requirements fix.
 - **Jenkins (`Jenkinsfile`, `jenkins/`):** Parameterized delivery pipeline running lint → unit tests → Docker build → image load → K8s rollout & DB migrations → `smoke_test.sh` → `netpol_test.sh` → live evaluation regression gate (against `eval/results/baseline.json` once Orchestrator is deployed in Part B).
 
-## 4. Kubernetes Readiness & Resource Sizing (Part A Pre-Checks / Host RAM Constraint)
+## 4. Kubernetes Sizing, Load Test & Network Isolation (Part A + Part B)
 
-- **Manifest & secret readiness:** `bash scripts/sync_k8s_config.sh && kubectl kustomize k8s/overlays/local` and CI `kubeconform -strict` passed. Earlier `scripts/minikube_up.sh` created namespace `idea-validator` and `secret/app-secrets`, and after raising `fs.inotify.max_user_instances=512`, `calico-node`, `calico-kube-controllers`, `coredns`, `kube-proxy`, and `storage-provisioner` reached `Running`.
-- **Host capacity constraint:** Running Minikube (alongside pre-existing `rahbar` pods and the host `civicpulse-control-plane` Kind cluster) exceeded this laptop's `7.4 Gi` physical RAM (`~3.2 Gi` free), causing host freezes; Minikube was stopped and replaced in our workflow instructions with `kind` + Calico (`scripts/kind_up.sh`). Live pod deploy, `smoke_test.sh`, `netpol_test.sh`, rollout/rollback demo, and Jenkins runs are queued for Member B / a higher-RAM host.
+- **Host environment (`kind` + Calico `v3.33.1` + `metrics-server`):** Full 14-service + 3-DB stack (`17` running pods) deployed cleanly to `kind` cluster `idea-validator` (`614635f`) with Calico NetworkPolicies active and `metrics-server` (`--kubelet-insecure-tls`) providing live `kubectl top pods` and `gateway` HPA metrics.
+- **Load test (`N=20`, `C=5` concurrent `POST /validate` runs via `gateway` in `scripts/load.sh`):**
+  - `20 / 20` runs succeeded (`0` failed) under `SCORER_MODE=local` (`llama-server` CPU GGUF + Redis deterministic cache) with **`p50 = 43.495 s`**, **`p95 = 52.095 s`**, **`max = 52.095 s`** across `323` `kubectl top pods` samples (`10 s` interval, `eval/results/kubectl_top.csv`).
+  - **Bottleneck discovered & fixed during load testing:**
+    1. `kb` spiked above `2 Gi` and OOMKilled (`exit 137`) under 7 concurrent PyTorch CPU searches -> fixed by guarding `Embedder.encode` and `Reranker.score` with `self._lock`, serializing `kb_sem = asyncio.Semaphore(1)` in `validators`, setting `OMP_NUM_THREADS=2` / `MKL_NUM_THREADS=2`, and raising `kb` memory limit to `3 Gi`.
+    2. `orchestrator` reached `cpu_max = 499m` (`p50 = 461m`) against a `500m` limit -> raised to `requests.cpu = 250m`, `limits.cpu = 1000m`.
+    3. `scorer` (`llama-server` CPU) averaged `~35 s` on long uncached prompts vs `20 s` `budgets.yaml` timeout -> trimmed local prompt bloat (`compact=True` -> `ev[:4]`), enabled Redis deterministic score cache (`SCORER_CACHE=1`), and raised `timeouts_s.scorer` to `120 s`.
 
-| Service | `requests` (CPU / Mem) | `limits` (CPU / Mem) | Measured Minikube Peak (Part B fills) |
-|---|---|---|---|
-| `scouts`, `verdict` | `50m` / `128Mi` | `500m` / `384Mi` | _Part B (`kubectl top`)_ |
-| `agentops` | `50m` / `192Mi` | `500m` / `512Mi` | _Part B (`kubectl top`)_ |
-| `profile`, `tools` | `100m` / `192Mi` | `500m` / `512Mi` | _Part B (`kubectl top`)_ |
-| `analyst` | `100m` / `1Gi` | `1` / `1Gi` | _Part B (`kubectl top`)_ |
-| `kb` | `250m` / `1Gi` | `1500m` / `2Gi` | _Part B (`kubectl top`)_ |
-| `postgres` | `100m` / `256Mi` | `1` / `768Mi` | _Part B (`kubectl top`)_ |
-| `kb-db` | `100m` / `384Mi` | `1` / `1Gi` | _Part B (`kubectl top`)_ |
-| `redis` | `50m` / `64Mi` | `500m` / `256Mi` | _Part B (`kubectl top`)_ |
+| Service | `p50` (CPU / Mem) | Peak (CPU / Mem) | Tuned `requests` (CPU / Mem) | Tuned `limits` (CPU / Mem) |
+|---|---|---|---|---|
+| `scorer` (`llama-server` + wrapper) | `27m` / `1292Mi` | `3815m` / `1293Mi` | `300m` / `1120Mi` | `4500m` / `2304Mi` |
+| `kb` | `5m` / `542Mi` | `92m` / `626Mi` *(warm)* | `250m` / `1Gi` | `1500m` / `3Gi` |
+| `orchestrator` | `461m` / `101Mi` | `499m` / `103Mi` | `250m` / `128Mi` | `1000m` / `256Mi` |
+| `profile` | `127m` / `77Mi` | `259m` / `78Mi` | `100m` / `192Mi` | `500m` / `512Mi` |
+| `gateway` (HPA enabled) | `104m` / `61Mi` | `170m` / `62Mi` | `100m` / `96Mi` | `500m` / `256Mi` |
+| `agentops` | `77m` / `103Mi` | `192m` / `105Mi` | `50m` / `192Mi` | `500m` / `512Mi` |
+| `validators` | `48m` / `70Mi` | `165m` / `71Mi` | `50m` / `96Mi` | `500m` / `256Mi` |
+| `tools` | `3m` / `63Mi` | `77m` / `64Mi` | `100m` / `192Mi` | `500m` / `512Mi` |
+| `analyst` | `6m` / `81Mi` | `24m` / `82Mi` | `100m` / `1Gi` | `1` / `1Gi` |
+| `critic` | `5m` / `48Mi` | `9m` / `48Mi` | `25m` / `64Mi` | `500m` / `256Mi` |
+| `ideation` | `3m` / `47Mi` | `5m` / `47Mi` | `25m` / `64Mi` | `500m` / `256Mi` |
+| `scouts`, `verdict` | `3–4m` / `47Mi` | `5–7m` / `47Mi` | `50m` / `128Mi` | `500m` / `384Mi` |
+| `ui` (`nginx-unprivileged`) | `1m` / `7Mi` | `1m` / `7Mi` | `10m` / `32Mi` | `200m` / `128Mi` |
+| `kb-db` | `31m` / `79Mi` | `41m` / `81Mi` | `100m` / `384Mi` | `1` / `1Gi` |
+| `postgres` | `35m` / `62Mi` | `65m` / `62Mi` | `100m` / `256Mi` | `1` / `768Mi` |
+| `redis` | `24m` / `16Mi` | `35m` / `16Mi` | `50m` / `64Mi` | `500m` / `256Mi` |
+
+*Note: All Part A/B verification passes (`smoke_test.sh`, `netpol_test.sh` blocking `verdict -> example.com` while permitting `tools -> example.com` and `verdict -> tools:8000`, plus `http://localhost:8080/` Ingress HTTP `200`) were re-verified after tuning.*
