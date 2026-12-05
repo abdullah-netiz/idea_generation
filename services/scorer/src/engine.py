@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
 from typing import Any
 
 import httpx
+from common.cache import get_json, get_redis, normalise_idea, set_json
 from common.llm import JSON_RETRY_MSG, LLMClient, extract_json
 from common.metrics import FALLBACKS
 from common.tracing import Tracer
@@ -105,7 +107,7 @@ async def _call_llama(
         "model": local_model_tag(),
         "messages": messages,
         "temperature": 0.0,
-        "max_tokens": 350,
+        "max_tokens": 180,
         "response_format": {"type": "json_object"},
     }
     timeout = float(os.environ.get("LLAMA_TIMEOUT_S", "45"))
@@ -183,8 +185,22 @@ async def _score_hosted(
     )
 
 
+def _score_cache_key(req: ScoreRequest, mode: str) -> str:
+    payload = {
+        "mode": mode,
+        "tag": local_model_tag() if mode == "local" else "hosted",
+        "rubric": req.rubric_id,
+        "idea": normalise_idea(req.idea),
+        "ev": sorted(e.evidence_id for e in req.evidence),
+        "feats": req.features,
+    }
+    digest = hashlib.sha1(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()[:20]
+    return f"scorer:v1:{digest}"
+
+
 async def score_request(req: ScoreRequest, *, run_id: str | None = None) -> DimensionScore:
-    dim_str, system_msg, user_msg = render_prompts(req)
+    mode = scorer_mode()
+    dim_str, system_msg, user_msg = render_prompts(req, compact=(mode == "local"))
     dimension: Dimension = dim_str  # type: ignore[assignment]
 
     if not req.evidence:
@@ -196,15 +212,25 @@ async def score_request(req: ScoreRequest, *, run_id: str | None = None) -> Dime
             features=req.features,
             reason="No evidence items were provided for this dimension.",
             rubric_version=req.rubric_id,
-            model=local_model_tag() if scorer_mode() == "local" else "hosted:abstain",
+            model=local_model_tag() if mode == "local" else "hosted:abstain",
             abstained=True,
         )
+
+    cache_enabled = os.environ.get("SCORER_CACHE", "0") == "1"
+    ckey = _score_cache_key(req, mode) if cache_enabled else ""
+    if cache_enabled:
+        try:
+            cached = await get_json(get_redis(), ckey, "scorer")
+            if isinstance(cached, dict):
+                return DimensionScore.model_validate(cached)
+        except Exception as exc:
+            log.debug("scorer cache read skipped: %s", exc)
 
     tracer = Tracer(run_id, "scorer")
     async with tracer.step(
         "decision", tool="score", input=f"{req.rubric_id}:{req.idea[:120]}"
     ) as parent:
-        if scorer_mode() == "local":
+        if mode == "local":
             try:
                 out = await _score_local(
                     req,
@@ -216,11 +242,17 @@ async def score_request(req: ScoreRequest, *, run_id: str | None = None) -> Dime
                 )
                 parent.model = out.model
                 parent.output = out.model_dump_json()
+                if cache_enabled:
+                    try:
+                        await set_json(get_redis(), ckey, out.model_dump(mode="json"), 600)
+                    except Exception:
+                        pass
                 return out
             except Exception as exc:
                 reason = "invalid_json" if isinstance(exc, ValueError) else "llama_error"
                 FALLBACKS.labels(reason=reason).inc()
                 log.warning("local scorer failed (%s), falling back to hosted LLM", exc)
+                _, system_msg, user_msg = render_prompts(req, compact=False)
 
         out = await _score_hosted(
             req,
@@ -233,4 +265,9 @@ async def score_request(req: ScoreRequest, *, run_id: str | None = None) -> Dime
         )
         parent.model = out.model
         parent.output = out.model_dump_json()
+        if cache_enabled:
+            try:
+                await set_json(get_redis(), ckey, out.model_dump(mode="json"), 600)
+            except Exception:
+                pass
         return out

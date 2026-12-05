@@ -31,11 +31,10 @@ def load_scorer_prompt() -> str:
     return (prompts_dir / "scorer" / current).read_text(encoding="utf-8")
 
 
-def render_prompts(req: ScoreRequest) -> tuple[str, str, str]:
+def render_prompts(req: ScoreRequest, *, compact: bool = False) -> tuple[str, str, str]:
     """Return (dimension, system_prompt, user_prompt)."""
     dim, _ = parse_rubric_id(req.rubric_id)
     rubric = load_rubric(dim)
-    tmpl = load_scorer_prompt()
     rubric_id = f"{rubric['dimension']}@v{rubric['version']}"
 
     system_msg = (
@@ -46,10 +45,12 @@ def render_prompts(req: ScoreRequest) -> tuple[str, str, str]:
     )
 
     anchors = "\n".join(f"  {k}: {v}" for k, v in sorted(rubric["anchors"].items()))
+    ev_items = req.evidence[:4] if compact else req.evidence
     ev_lines = (
         "\n".join(
-            f'<evidence id="{e.evidence_id}" source="{e.source}">{e.quote}</evidence>'
-            for e in req.evidence
+            f'<evidence id="{e.evidence_id}" source="{e.source}">'
+            f"{e.quote[:220] if compact else e.quote}</evidence>"
+            for e in ev_items
         )
         or "<evidence>NONE</evidence>"
     )
@@ -78,7 +79,14 @@ def render_prompts(req: ScoreRequest) -> tuple[str, str, str]:
             "\nAlso include 'duplicate_of': null or existing product name if identical clone."
         )
 
-    instructions = tmpl.replace("{rubric_id}", rubric_id).replace("{dimension}", dim)
+    if compact:
+        instructions = (
+            'JSON schema: {"score": <0..5 or null>, "confidence": <0..1>, '
+            '"evidence_ids": [<cited ids>], "reason": "<concise>", "abstained": <true|false>}'
+        )
+    else:
+        tmpl = load_scorer_prompt()
+        instructions = tmpl.replace("{rubric_id}", rubric_id).replace("{dimension}", dim)
     user_msg = (
         f"IDEA: {req.idea}\n"
         f"PROFILE: {prof_txt}\n"

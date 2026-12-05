@@ -61,7 +61,7 @@ class Clients:
         self.kb = ServiceClient(s.kb_url, name="kb", timeout=20.0)
         self.analyst = ServiceClient(s.analyst_url, name="analyst", timeout=30.0)
         self.validators = ServiceClient(
-            s.validators_url, name="validators", timeout=180.0, retries=0
+            s.validators_url, name="validators", timeout=300.0, retries=0
         )
         self.ideation = ServiceClient(
             s.ideation_url, name="ideation", timeout=150.0, retries=0
