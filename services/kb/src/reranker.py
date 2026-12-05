@@ -44,7 +44,8 @@ class Reranker:
             raise RuntimeError("reranker not loaded")
         if not texts:
             return []
-        scores = self._model.predict(
-            [(query, t) for t in texts], batch_size=32, show_progress_bar=False
-        )
+        with self._lock:
+            scores = self._model.predict(
+                [(query, t) for t in texts], batch_size=32, show_progress_bar=False
+            )
         return [float(s) for s in scores]

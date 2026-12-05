@@ -179,15 +179,15 @@ async def score_all_dimensions(
     timeout_s = _scorer_timeout()
     tracer = Tracer(run_id, "validators")
 
-    kb = ServiceClient(s.kb_url, name="kb", timeout=timeout_s)
-    analyst = ServiceClient(s.analyst_url, name="analyst", timeout=timeout_s)
+    kb = ServiceClient(s.kb_url, name="kb", timeout=60.0)
+    analyst = ServiceClient(s.analyst_url, name="analyst", timeout=45.0)
     scorer = ServiceClient(s.scorer_url, name="scorer", timeout=timeout_s)
     critic = ServiceClient(s.critic_url, name="critic", timeout=timeout_s)
 
     try:
         async with tracer.step("decision", tool="score_all", input=idea[:160]) as parent:
-            # 1. Run 4 evidence retrievals in parallel (cap in-flight /search to 2 to avoid kb OOM)
-            kb_sem = asyncio.Semaphore(2)
+            # 1. Run 4 evidence groups (serialize /search to avoid CPU contention & kb OOM)
+            kb_sem = asyncio.Semaphore(1)
             demand_ev, comp_ev, feas_ev, risk_ev = await asyncio.gather(
                 retrieve_evidence(
                     kb,
