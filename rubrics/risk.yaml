@@ -1,0 +1,111 @@
+# Rubric: risk. Rubric id = "risk@v1".
+dimension: risk
+version: 1
+title: Legal, privacy, safety and platform risk
+question: >-
+  How free is this idea from legal/regulatory blockers, sensitive personal data hazards,
+  ToS/scraping violations, safety risks, or fragile single-platform dependency?
+scale:
+  min: 0
+  max: 5
+  step: 0.5
+  direction: higher_is_better  # higher = safer (fewer risks)
+
+anchors:
+  0: >-
+    Hard legal or safety blocker. Violates laws/ToS (e.g. unauthorized scraping/bypassing auth),
+    gives unregulated medical/financial/legal advice, or poses direct physical/safety harm.
+  1: >-
+    Severe risk. Handles regulated health/financial PII without compliance path, or depends
+    entirely on one undocumented/hostile platform API.
+  2: >-
+    Significant risk. Processes sensitive personal data (minors, health, credentials) or relies
+    heavily on a single third-party platform whose ToS or pricing changes could break the app.
+  3: >-
+    Moderate manageable risk. Standard user accounts/emails or single-ecosystem plugin (e.g.
+    Slack/GitHub app) with clear official APIs and standard privacy practices.
+  4: >-
+    Low risk. Minimal PII, official public APIs, self-hostable or multi-platform architecture.
+  5: >-
+    Negligible risk. Local-first or public-data tool with no sensitive PII, no regulated
+    domain claims, and no single-platform lock-in.
+
+examples:
+  - level: 0
+    idea: Automated bot that scrapes private LinkedIn profiles bypassing rate limits
+    evidence: "[card_5c1d2e3f#c0] violates platform ToS and unauthorized access rules."
+    score: 0
+    reason: Direct ToS/legal blocker.
+  - level: 1
+    idea: Unsupervised medical diagnosis app replacing clinical triage
+    evidence: "[card_feae549c#c0] regulated medical advice carries severe liability."
+    score: 1
+    reason: Regulated clinical domain without medical oversight.
+  - level: 2
+    idea: Browser extension scraping Amazon prices dependent on undocumented DOM
+    evidence: "[card_4e99202b#c0] single-platform dependency and fragile scraping."
+    score: 2
+    reason: Single-platform dependency and ToS fragility.
+  - level: 3
+    idea: Slack async standup bot storing team check-in summaries
+    evidence: "[card_3daa0239#c0] uses official Slack API with workspace OAuth."
+    score: 3
+    reason: Official API reduces ToS risk, though tied to Slack ecosystem.
+  - level: 4
+    idea: Team .env secret sharing CLI with client-side encryption
+    evidence: "[card_60abc08a#c0] open-source CLI/server using standard crypto."
+    score: 4
+    reason: No platform lock-in; security care needed for secrets.
+  - level: 5
+    idea: Local CLI diffing two Postgres schemas to emit SQL migrations
+    evidence: "[card_33fa54f6#c0] runs locally on developer schemas with no PII or external API."
+    score: 5
+    reason: No PII, no regulatory exposure, no platform dependency.
+
+features:
+  - privacy_flag
+  - regulated_domain_flag
+  - tos_scraping_flag
+  - single_platform_dependency
+
+feature_mapping:
+  combine: weighted_mean
+  round: 2
+  rules:
+    privacy_flag:
+      weight: 0.25
+      op: "<="
+      thresholds: [[0.0, 5], [0.5, 3], [1.0, 1]]
+      else: 0
+    regulated_domain_flag:
+      weight: 0.30
+      op: "<="
+      thresholds: [[0.0, 5], [0.5, 2], [1.0, 0]]
+      else: 0
+    tos_scraping_flag:
+      weight: 0.25
+      op: "<="
+      thresholds: [[0.0, 5], [0.5, 2], [1.0, 0]]
+      else: 0
+    single_platform_dependency:
+      weight: 0.20
+      op: "<="
+      thresholds: [[0.0, 5], [0.5, 3], [1.0, 2]]
+      else: 1
+
+alpha: 0.6
+
+abstain_when: >-
+  Evidence is insufficient to assess data handling, APIs, or domain regulations,
+  or every cited evidence id is not among the retrieved ids: return abstained=true, score=null.
+
+output_schema:
+  type: object
+  additionalProperties: false
+  required: [score, confidence, evidence_ids, reason, abstained]
+  properties:
+    score: {type: [number, "null"], minimum: 0, maximum: 5}
+    confidence: {type: number, minimum: 0, maximum: 1}
+    evidence_ids: {type: array, items: {type: string}}
+    reason: {type: string, maxLength: 600}
+    abstained: {type: boolean}
