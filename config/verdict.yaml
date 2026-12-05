@@ -10,7 +10,11 @@ presets:
   course_project: {demand_pain: 10, competition: 10, differentiation: 15, feasibility: 35, risk: 10, learning: 20}
 
 thresholds:
+
   T_go: 64
+
+
+
   T_no: 50
   floor: 1.5
 
