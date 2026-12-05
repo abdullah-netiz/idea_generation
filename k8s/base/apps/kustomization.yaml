@@ -11,3 +11,10 @@ resources:
   - agentops
   - scouts
   # ---- Part B services below ----
+  - scorer
+  - critic
+  - validators
+  - ideation
+  - orchestrator
+  - gateway
+  - ui
