@@ -63,8 +63,8 @@ def test_verdict_invariants(cfg, make_req, scores, confs, goal):
         assert 0 <= v.score <= 100
         assert v.weakest_dimension is not None
     if v.verdict == "GO":
-        assert v.score is not None and v.score >= 70.0 - 1e-6
-        assert all(s.score >= 1.5 for s in v.scores if s.dimension != "learning")
+        assert v.score is not None and v.score >= cfg.t_go - 1e-6
+        assert all(s.score >= cfg.floor for s in v.scores if s.dimension != "learning")
     if v.verdict in ("GO", "PIVOT", "NO-GO"):
         assert v.stability in ("STABLE", "BORDERLINE")
         assert v.sensitivity["runs"] == 14
@@ -134,13 +134,23 @@ def test_override_sum_tolerance():
         check_weights({**GOOD, "learning": 10 + 5e-6})
 
 
-def test_config_presets_valid(cfg):
+def test_config_presets_valid(live_cfg):
     for goal in ("startup", "portfolio", "course_project"):
-        assert sum(cfg.presets[goal].values()) == pytest.approx(100)
-    assert cfg.thresholds() == {"T_go": 70.0, "T_no": 50.0, "floor": 1.5}
-    assert cfg.max_suggestions == 3
-    assert cfg.scope_reductions == (0.9, 0.8, 0.7, 0.6, 0.5)
-    assert EngineConfig.from_dict(cfg.to_dict()) == cfg
+        assert sum(live_cfg.presets[goal].values()) == pytest.approx(100)
+    thr = live_cfg.thresholds()
+    assert set(thr) == {"T_go", "T_no", "floor"}
+    assert 0 <= thr["T_no"] <= thr["T_go"] <= 100
+    assert 0 <= thr["floor"] <= 5
+    assert live_cfg.max_suggestions == 3
+    assert live_cfg.scope_reductions == (0.9, 0.8, 0.7, 0.6, 0.5)
+    assert EngineConfig.from_dict(live_cfg.to_dict()) == live_cfg
+
+
+def test_live_config_determinism(live_cfg, make_req):
+    req = make_req()
+    a = decide(req, live_cfg).model_dump_json()
+    b = decide(req.model_copy(deep=True), live_cfg).model_dump_json()
+    assert a == b
 
 
 def test_bad_config_rejected(cfg):

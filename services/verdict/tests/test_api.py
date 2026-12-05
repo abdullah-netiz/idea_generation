@@ -3,12 +3,22 @@
 import pytest
 from contracts import Verdict
 from fastapi.testclient import TestClient
-from src.main import app
+from src.engine.decide import decide
+from src.main import app, get_engine_config
 
 
 @pytest.fixture(scope="module")
 def client() -> TestClient:
     return TestClient(app)
+
+
+@pytest.fixture
+def spec_client(cfg):
+    app.dependency_overrides[get_engine_config] = lambda: cfg
+    try:
+        yield TestClient(app)
+    finally:
+        app.dependency_overrides.pop(get_engine_config, None)
 
 
 def _body(req) -> dict:
@@ -21,8 +31,8 @@ def test_health_ready_metrics(client):
     assert client.get("/metrics").status_code == 200
 
 
-def test_post_verdict(client, make_req):
-    r = client.post("/verdict", json=_body(make_req()))
+def test_post_verdict(spec_client, make_req):
+    r = spec_client.post("/verdict", json=_body(make_req()))
     assert r.status_code == 200, r.text
     v = Verdict.model_validate(r.json())
     assert v.verdict == "GO"
@@ -32,13 +42,27 @@ def test_post_verdict(client, make_req):
     assert v.sensitivity == {"runs": 14, "flipped": len(v.flips)}
 
 
-def test_post_verdict_is_deterministic(client, make_req):
+def test_post_verdict_uses_live_config(client, live_cfg, make_req):
+    req = make_req()
+    r = client.post("/verdict", json=_body(req))
+    assert r.status_code == 200, r.text
+    v = Verdict.model_validate(r.json())
+    expected = decide(req, live_cfg)
+    assert v.thresholds == live_cfg.thresholds()
+    assert v.verdict == expected.verdict
+    assert v.score == expected.score
+
+
+def test_post_verdict_is_deterministic(spec_client, make_req):
     body = _body(make_req())
-    assert client.post("/verdict", json=body).json() == client.post("/verdict", json=body).json()
+    assert (
+        spec_client.post("/verdict", json=body).json()
+        == spec_client.post("/verdict", json=body).json()
+    )
 
 
-def test_post_whatif_search(client, make_req):
-    r = client.post("/whatif", json={"base": _body(make_req())})
+def test_post_whatif_search(spec_client, make_req):
+    r = spec_client.post("/whatif", json={"base": _body(make_req())})
     assert r.status_code == 200, r.text
     v = r.json()
     assert v["verdict"] == "GO"
@@ -47,8 +71,8 @@ def test_post_whatif_search(client, make_req):
     )
 
 
-def test_post_whatif_explicit(client, make_req):
-    r = client.post(
+def test_post_whatif_explicit(spec_client, make_req):
+    r = spec_client.post(
         "/whatif", json={"base": _body(make_req()), "score_changes": {"competition": 3.0}}
     )
     assert r.status_code == 200, r.text
@@ -56,8 +80,8 @@ def test_post_whatif_explicit(client, make_req):
     assert (v["verdict"], v["score"], v["stability"]) == ("GO", 73.5, "STABLE")
 
 
-def test_post_sensitivity(client, make_req):
-    r = client.post("/sensitivity", json=_body(make_req()))
+def test_post_sensitivity(spec_client, make_req):
+    r = spec_client.post("/sensitivity", json=_body(make_req()))
     assert r.status_code == 200, r.text
     body = r.json()
     assert set(body) == {"runs", "flipped", "flips"}
@@ -65,8 +89,8 @@ def test_post_sensitivity(client, make_req):
     assert body["flipped"] == len(body["flips"]) >= 1
 
 
-def test_post_challenge_apply(client, make_req):
-    r = client.post("/challenge-apply", json=_body(make_req(objections=[("competition", 3)])))
+def test_post_challenge_apply(spec_client, make_req):
+    r = spec_client.post("/challenge-apply", json=_body(make_req(objections=[("competition", 3)])))
     assert r.status_code == 200, r.text
     v = r.json()
     assert v["score"] == 67.5
@@ -75,13 +99,14 @@ def test_post_challenge_apply(client, make_req):
     assert comp["score"] == 1.0
 
 
-def test_get_config(client):
+def test_get_config(client, live_cfg):
     r = client.get("/config")
     assert r.status_code == 200
     c = r.json()
-    assert c["thresholds"] == {"T_go": 70.0, "T_no": 50.0, "floor": 1.5}
+    assert c == live_cfg.to_dict()
+    assert 0 <= c["thresholds"]["T_no"] <= c["thresholds"]["T_go"] <= 100
     assert c["presets"]["portfolio"]["feasibility"] == 25
-    assert c["engine_version"] == "m11@v1"
+    assert c["engine_version"].startswith("m11@")
 
 
 def test_invalid_weights_override_is_problem_json(client, make_req):

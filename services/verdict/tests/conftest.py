@@ -27,6 +27,50 @@ WORKED = {
     "learning": 4.5,
 }
 
+# Frozen Project §5.3/§5.4 specification ruleset for worked-example / gate unit tests.
+# Kept separate from config/verdict.yaml so threshold/weight tuning (e.g. chore/tune-tgo-*)
+# does not break mathematical regression checks while live_cfg still validates the YAML file.
+SPEC_VERDICT_DICT: dict[str, Any] = {
+    "engine_version": "m11@v1",
+    "weights_version": "w1",
+    "presets": {
+        "startup": {
+            "demand_pain": 25,
+            "competition": 20,
+            "differentiation": 20,
+            "feasibility": 15,
+            "risk": 15,
+            "learning": 5,
+        },
+        "portfolio": {
+            "demand_pain": 15,
+            "competition": 15,
+            "differentiation": 15,
+            "feasibility": 25,
+            "risk": 10,
+            "learning": 20,
+        },
+        "course_project": {
+            "demand_pain": 10,
+            "competition": 10,
+            "differentiation": 15,
+            "feasibility": 35,
+            "risk": 10,
+            "learning": 20,
+        },
+    },
+    "thresholds": {"T_go": 70, "T_no": 50, "floor": 1.5},
+    "confidence": {"min": 0.5, "w_mean_conf": 0.7, "w_sources": 0.3, "sources_saturation": 5},
+    "gates": {"min_sources": 3, "min_platforms": 2, "duplicate_min_differentiation": 3.0},
+    "challenge": {"penalty_per_objection": 0.5, "max_penalty": 1.0, "confidence_penalty": 0.1},
+    "sensitivity": {"weight_shift": 0.20, "score_shift": 1.0},
+    "whatif": {
+        "step": 0.5,
+        "max_suggestions": 3,
+        "scope_reductions": [0.9, 0.8, 0.7, 0.6, 0.5],
+    },
+}
+
 
 def build_request(
     scores: dict[str, float | None] | None = None,
@@ -93,6 +137,11 @@ def build_request(
 
 @pytest.fixture(scope="session")
 def cfg() -> EngineConfig:
+    return EngineConfig.from_dict(SPEC_VERDICT_DICT)
+
+
+@pytest.fixture(scope="session")
+def live_cfg() -> EngineConfig:
     return EngineConfig.from_dict(load_config("verdict"))
 
 
