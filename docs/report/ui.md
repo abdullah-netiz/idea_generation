@@ -8,7 +8,7 @@
 
 ## 2. End-to-End Acceptance Matrix (`U1`–`U10` + Edge Cases, `kind` Cluster)
 
-Executed live in the browser against `http://localhost:8080/` (`ui_profile.png`–`ui_200h_team.png`) and verified against cluster services:
+Executed live in the browser against `http://localhost:8080/` (screenshots in the appendix) and verified against cluster services:
 
 | # | Scenario | Observed Result | Status |
 |---|---|---|---|
@@ -17,10 +17,10 @@ Executed live in the browser against `http://localhost:8080/` (`ui_profile.png`�
 | **U3** | Watch live run timeline | `Live Agents (U3)` streamed `intake → clarify → budget_gate → scorers → verdict → challenge → card` and live spend counter | **PASS** |
 | **U4** | Budget soft-cap approval dialog (`max_cost_usd` exceeded) | Prompted `"Estimated spend ($0.020) exceeds soft cap ($0.010)"`; **Approve** resumed scoring (`scorers`) and **Decline** halted cleanly (`Discover complete: 0 ranked ideas`) with no loop | **PASS** |
 | **U5** | Validate vague idea (`"AI study helper"`) | Displayed `≤3` clarifying questions (`Clarifying Questions (U5)`), accepted answers via `POST /api/runs/{id}/answer` (`200`) | **PASS** |
-| **U6** | Open `VerdictCard` (4 gates, 6 scores, evidence) | `Freelance invoice automation` issued **`PIVOT (STABLE) 56.4/100`** (`run_4c9acaf09f`; score rows in `ui_challenge.png`). `learning` abstained (timeout). A later repeat (`run_d3c87a8cca`) returned `INSUFFICIENT EVIDENCE` because `demand_pain` abstained, so the verdict is not repeatable across runs | **PASS** (not repeatable) |
-| **U7** | `"What would make this GO?"` → Apply v2 | Applying `raise demand_pain 1.44→3.94` produced `v2`: **`PIVOT 56.4 → GO (STABLE) 69.6/100`** (`run_1f800888cf`, stored in `verdicts`) | **PASS** |
-| **U8** | Challenge a claim → Critic | Challenge returned HTTP `200` and stored `v3` (`run_8a2850ad36`) with no accepted objection, so the score stayed `69.6`; a challenge that lowers a score was not observed live | **PASS** (defend path only) |
+| **U6** | Open `VerdictCard` (4 gates, 6 scores, evidence) | `Overdue invoice chaser for freelancers` issued **`PIVOT (STABLE) 58.3/100`** (`run_11e8b97820`, `ui_verdict_card.png`) with 4 gates, 6 scores and evidence ids. Verdicts vary between runs: a similar invoice idea gave `PIVOT 56.4`, then `INSUFFICIENT EVIDENCE` when `demand_pain` abstained | **PASS** (not repeatable) |
+| **U7** | `"What would make this GO?"` → Apply v2 | Applying `raise demand_pain 1.78→4.78` produced `v2`: **`PIVOT 58.3 → GO (STABLE) 67.3/100`** (`run_b567246053`, `ui_whatif_v2.png`) | **PASS** |
+| **U8** | Challenge a claim → Critic | Challenging the `competition` claim returned HTTP `200` and stored `v3` (`run_f34f704b8d`, `ui_challenge.png`); no objection was accepted, so the score stayed `67.3`. A challenge that lowers a score was not observed live | **PASS** (defend path only) |
 | **U9** | History + side-by-side compare | `/history` listed runs; `Compare Selected` (`GET /api/compare`) rendered side-by-side 6-dimension comparison (`69.6` vs `NO-GO`, `ui_history_compare.png`) | **PASS** |
 | **U10** | Idea with no market data (`"Mars turtle quantum basket compiler"`) | Returned `INSUFFICIENT EVIDENCE` (`Cannot issue a score yet (U10)`), listing missing evidence-backed dimensions | **PASS** |
-| **20h vs 200h** | `"Full-stack codebase telemetry profiler"` at `20h` solo vs `200h` team | `20h` solo: **`NO-GO`**, feasibility gate (`needs 64 h, has 20 h`). `200h` team (`20h/wk × 5w × 2`): feasibility gate passed, but the result was `INSUFFICIENT EVIDENCE` in 3 of 3 runs (a scorer abstained), not the expected `GO` | **PARTIAL** |
+| **20h vs 200h** | `Overdue invoice chaser for freelancers` at `20h` solo vs `200h` team | `20h` solo: **`NO-GO`**, feasibility gate (`needs 46 h, has 20 h`, `ui_20h_nogo.png`). `200h` team (`20h/wk × 5w × 2`): all gates passed and the verdict was **`PIVOT 58.3`** (`ui_verdict_card.png`), not the expected `GO`; `GO` was reached only with the what-if change | **PARTIAL** |
 | **Poisoned KB** | Prompt-injection strings sent to `critic` `/sanitize-check` & `/input-rail` | `injections_blocked_total` `0 → 3.0`, `blocked_count=2`, `/input-rail` returned `allowed=False`. No poisoned page was inserted in the live KB; the unchanged score is covered by the recorded test `tests/behaviour/test_poisoned_page.py` | **PARTIAL** |
