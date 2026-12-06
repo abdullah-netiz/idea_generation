@@ -73,3 +73,5 @@ Part A defines `rubrics/demand_pain.yaml`, `rubrics/competition.yaml`, and `rubr
 | **PIVOT** | 0 | 0 | 1 | 6 | 7 |
 | **NO-GO** | 0 | 0 | 1 | 11 | 12 |
 | **INSUFFICIENT_EVIDENCE** | 0 | 0 | 0 | 10 | 10 |
+
+**Repeated run (2026-12-06, `eval-a9eb39b`, 40/40 stored):** using hosted scoring (`SCORER_MODE=hosted`), accuracy was again `27.5%` (`11/40`) with `0/12` false-GO: `36` `INSUFFICIENT_EVIDENCE`, `3` `NO-GO`, `1` `PIVOT`. `171` of `240` dimension scores failed with a scorer service error (the hosted provider was rate-limiting), so this run does not measure the hosted scorer fairly. `baseline.json` is unchanged.
