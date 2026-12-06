@@ -1,0 +1,1266 @@
+[
+  {
+    "idea_id": "ft_01",
+    "title": "InvoiceChaser CLI & Dashboard",
+    "idea": "Automated payment reminder tool for freelance designers whose clients pay invoices 30-60 days late, sending polite scheduled email/SMS follow-ups.",
+    "query": "freelancer overdue invoice payment reminder follow up",
+    "profile": {
+      "skills": [
+        "python",
+        "fastapi",
+        "react"
+      ],
+      "hours_per_week": 10,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "fintech",
+        "freelance"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_02",
+    "title": "ReceiptToXero Inbox Parser",
+    "idea": "Reads emailed vendor receipts automatically, extracts line items with OCR, and creates categorized tax-ready expense entries for solo bookkeepers.",
+    "query": "convert receipts into expense reports accounting tax",
+    "profile": {
+      "skills": [
+        "python",
+        "ocr",
+        "postgresql"
+      ],
+      "hours_per_week": 12,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "fintech",
+        "automation"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_03",
+    "title": "Lecture2Anki Deck Builder",
+    "idea": "CLI and web helper that turns university lecture PDFs and slide decks into spaced-repetition Anki flashcards with source page citations.",
+    "query": "lecture slides pdf to spaced repetition flashcards anki",
+    "profile": {
+      "skills": [
+        "python",
+        "nlp",
+        "fastapi"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 12,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "portfolio",
+      "interests": [
+        "edtech",
+        "ai"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_04",
+    "title": "DockerLogAnomaly",
+    "idea": "Self-hosted lightweight log watcher for Docker containers that detects error rate spikes and sends compact Slack/Discord alerts.",
+    "query": "self-hosted docker log monitoring error spike alerts",
+    "profile": {
+      "skills": [
+        "python",
+        "docker",
+        "linux"
+      ],
+      "hours_per_week": 10,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "portfolio",
+      "interests": [
+        "devtools",
+        "observability"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_05",
+    "title": "EnvShare Vault",
+    "idea": "End-to-end encrypted CLI for small dev teams to share .env secrets safely instead of pasting credentials into Slack.",
+    "query": "share .env secrets securely development team",
+    "profile": {
+      "skills": [
+        "go",
+        "cryptography",
+        "cli"
+      ],
+      "hours_per_week": 10,
+      "weeks_available": 12,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "portfolio",
+      "interests": [
+        "devtools",
+        "security"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_06",
+    "title": "SchemaDiff Migrator",
+    "idea": "Compares two PostgreSQL database schemas and generates safe, reversible SQL migration scripts in CI pull requests.",
+    "query": "postgres schema diff migration generator tool",
+    "profile": {
+      "skills": [
+        "python",
+        "postgresql",
+        "github actions"
+      ],
+      "hours_per_week": 10,
+      "weeks_available": 12,
+      "team_size": 2,
+      "compute": "laptop",
+      "goal": "portfolio",
+      "interests": [
+        "devtools",
+        "databases"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_07",
+    "title": "FlakyCI Quarantine",
+    "idea": "GitHub App that tracks intermittent test failures across CI runs, auto-quarantines flaky tests, and opens tracking issues.",
+    "query": "detect quarantine flaky tests CI pipeline",
+    "profile": {
+      "skills": [
+        "python",
+        "typescript",
+        "github actions"
+      ],
+      "hours_per_week": 12,
+      "weeks_available": 10,
+      "team_size": 2,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "devtools",
+        "testing"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_08",
+    "title": "OpenAPI MockSandbox",
+    "idea": "Generates stateful local mock HTTP servers directly from OpenAPI 3.1 YAML specs for frontend developers waiting on backend endpoints.",
+    "query": "mock api server generated from openapi specification",
+    "profile": {
+      "skills": [
+        "typescript",
+        "node.js",
+        "openapi"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "portfolio",
+      "interests": [
+        "devtools",
+        "api"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_09",
+    "title": "GroupSlot Scheduler",
+    "idea": "Fast availability poll and calendar overlap finder specifically built for university student project teams.",
+    "query": "schedule group project meetings student availability",
+    "profile": {
+      "skills": [
+        "react",
+        "python",
+        "fastapi"
+      ],
+      "hours_per_week": 10,
+      "weeks_available": 8,
+      "team_size": 2,
+      "compute": "laptop",
+      "goal": "course_project",
+      "interests": [
+        "edtech",
+        "productivity"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_10",
+    "title": "KitchenWaste Scale Tracker",
+    "idea": "Restaurant kitchen inventory and daily spoilage log helping independent cafes cut food waste by tracking recurring over-prep items.",
+    "query": "restaurant kitchen food waste inventory tracking",
+    "profile": {
+      "skills": [
+        "react",
+        "postgresql",
+        "python"
+      ],
+      "hours_per_week": 12,
+      "weeks_available": 12,
+      "team_size": 2,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "sustainability",
+        "restaurants"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_11",
+    "title": "ActionItem Scribe",
+    "idea": "Extracts structured action items, owners, and due dates from uploaded meeting transcripts and exports them to Linear or Jira.",
+    "query": "extract action items from meeting notes automatically",
+    "profile": {
+      "skills": [
+        "python",
+        "react",
+        "llm"
+      ],
+      "hours_per_week": 10,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "productivity",
+        "ai"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_12",
+    "title": "AsyncStandup Slack Bot",
+    "idea": "Replaces synchronous daily standup calls for distributed teams across time zones with concise async check-ins in Slack.",
+    "query": "async daily standup remote team time zones",
+    "profile": {
+      "skills": [
+        "python",
+        "slack api",
+        "redis"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "portfolio",
+      "interests": [
+        "remote-work",
+        "productivity"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_13",
+    "title": "ADHD Gentle Habit Loop",
+    "idea": "Forgiving daily habit tracker designed for neurodivergent users that avoids punishing broken streaks and focuses on restart prompts.",
+    "query": "habit tracker ADHD forgiving streaks productivity",
+    "profile": {
+      "skills": [
+        "react",
+        "typescript",
+        "sqlite"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 12,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "portfolio",
+      "interests": [
+        "healthtech",
+        "productivity"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_14",
+    "title": "TipPool Fair Calculator",
+    "idea": "Transparent shift-based tip pooling calculator for small restaurants with audit export for staff.",
+    "query": "tip pooling restaurant staff payroll split",
+    "profile": {
+      "skills": [
+        "typescript",
+        "react",
+        "postgresql"
+      ],
+      "hours_per_week": 10,
+      "weeks_available": 8,
+      "team_size": 2,
+      "compute": "laptop",
+      "goal": "course_project",
+      "interests": [
+        "restaurants",
+        "fintech"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_15",
+    "title": "Unified Wiki Search",
+    "idea": "Single hybrid search bar indexing Notion, Google Drive, and Confluence docs for 10-50 person startups.",
+    "query": "unified search across notion google drive confluence",
+    "profile": {
+      "skills": [
+        "python",
+        "pgvector",
+        "react"
+      ],
+      "hours_per_week": 12,
+      "weeks_available": 12,
+      "team_size": 2,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "search",
+        "productivity"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_16",
+    "title": "KeyRotate Cron Agent",
+    "idea": "Scheduled secrets rotation utility for AWS IAM keys and Postgres passwords with zero-downtime dual-key overlap.",
+    "query": "rotate cloud api keys database passwords schedule",
+    "profile": {
+      "skills": [
+        "go",
+        "aws",
+        "docker"
+      ],
+      "hours_per_week": 10,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "portfolio",
+      "interests": [
+        "security",
+        "devops"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_17",
+    "title": "ThesisCitation Planner",
+    "idea": "Milestone planner and BibTeX citation consistency checker for undergraduate and master's thesis students.",
+    "query": "thesis writing planner reference manager students",
+    "profile": {
+      "skills": [
+        "python",
+        "react",
+        "latex"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 12,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "portfolio",
+      "interests": [
+        "edtech",
+        "research"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_18",
+    "title": "PayoutBank Reconciler",
+    "idea": "Matches Stripe payout batches against bank CSV statements automatically to flag missing fees or refunds.",
+    "query": "reconcile stripe payouts bank statements accounting",
+    "profile": {
+      "skills": [
+        "python",
+        "pandas",
+        "fastapi"
+      ],
+      "hours_per_week": 10,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "fintech",
+        "accounting"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_19",
+    "title": "IntroCS Hint Coach",
+    "idea": "Socratic AI debugging assistant for CS1 Python students that gives conceptual hints without revealing the full solution.",
+    "query": "AI hints intro programming assignments cs students",
+    "profile": {
+      "skills": [
+        "python",
+        "fastapi",
+        "react"
+      ],
+      "hours_per_week": 10,
+      "weeks_available": 12,
+      "team_size": 2,
+      "compute": "laptop",
+      "goal": "course_project",
+      "interests": [
+        "edtech",
+        "ai"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_20",
+    "title": "SupplierOrder Hub",
+    "idea": "Consolidates weekly wholesale food orders across multiple local restaurant suppliers into one mobile order sheet.",
+    "query": "restaurant wholesale supplier ordering procurement",
+    "profile": {
+      "skills": [
+        "react",
+        "node.js",
+        "postgresql"
+      ],
+      "hours_per_week": 12,
+      "weeks_available": 12,
+      "team_size": 2,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "restaurants",
+        "procurement"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_21",
+    "title": "Generic AI Email Replier",
+    "idea": "Chrome extension that connects to Gmail and drafts AI replies to incoming emails using ChatGPT.",
+    "query": "ai email triage draft replies inbox zero",
+    "profile": {
+      "skills": [
+        "javascript",
+        "react"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 8,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "productivity"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_22",
+    "title": "Simple Website Uptime Pinger",
+    "idea": "Pings HTTP endpoints every 5 minutes and shows a public status page when a website goes down.",
+    "query": "website uptime monitoring public status page",
+    "profile": {
+      "skills": [
+        "python",
+        "fastapi"
+      ],
+      "hours_per_week": 6,
+      "weeks_available": 8,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "devtools"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_23",
+    "title": "Basic QR Restaurant Menu",
+    "idea": "Web app allowing restaurants to upload a PDF menu and print a QR code for table scanning.",
+    "query": "qr code restaurant menu digital",
+    "profile": {
+      "skills": [
+        "html",
+        "css",
+        "javascript"
+      ],
+      "hours_per_week": 6,
+      "weeks_available": 6,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "portfolio",
+      "interests": [
+        "restaurants"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_24",
+    "title": "Roommate Bill Splitter Clone",
+    "idea": "Mobile web app for splitting rent and utility bills evenly among apartment roommates.",
+    "query": "split rent household bills roommates",
+    "profile": {
+      "skills": [
+        "react",
+        "firebase"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 8,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "portfolio",
+      "interests": [
+        "fintech"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_25",
+    "title": "Calendar Time Blocker",
+    "idea": "Automatically schedules two-hour deep work blocks onto Google Calendar every morning.",
+    "query": "automatic time blocking deep work calendar",
+    "profile": {
+      "skills": [
+        "typescript",
+        "react"
+      ],
+      "hours_per_week": 6,
+      "weeks_available": 8,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "productivity"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_26",
+    "title": "Crypto Tax Spreadsheet",
+    "idea": "Imports CSV exports from crypto exchanges and calculates capital gains totals.",
+    "query": "crypto tax report calculator exchanges",
+    "profile": {
+      "skills": [
+        "python",
+        "pandas"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "fintech",
+        "crypto"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_27",
+    "title": "Minimal OKR Tracker",
+    "idea": "Web dashboard for startups to enter quarterly objectives and update key result percentages.",
+    "query": "lightweight OKR tracking startups",
+    "profile": {
+      "skills": [
+        "react",
+        "node.js"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 8,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "portfolio",
+      "interests": [
+        "productivity"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_28",
+    "title": "AI Review Responder",
+    "idea": "Generates polite responses to Google Maps and Yelp restaurant reviews using an LLM.",
+    "query": "ai draft replies restaurant reviews yelp google",
+    "profile": {
+      "skills": [
+        "python",
+        "streamlit"
+      ],
+      "hours_per_week": 5,
+      "weeks_available": 6,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "portfolio",
+      "interests": [
+        "restaurants",
+        "ai"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_29",
+    "title": "Virtual Coworking Rooms",
+    "idea": "Browser video rooms where remote coworkers sit in virtual desks to chat anytime.",
+    "query": "virtual office remote team drop in video rooms",
+    "profile": {
+      "skills": [
+        "javascript",
+        "webrtc"
+      ],
+      "hours_per_week": 10,
+      "weeks_available": 10,
+      "team_size": 2,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "remote-work"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_30",
+    "title": "Workout Streak Social App",
+    "idea": "Lets friends post daily gym check-ins to maintain a workout streak.",
+    "query": "gamified workout streaks friends fitness",
+    "profile": {
+      "skills": [
+        "flutter",
+        "firebase"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "fitness"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_31",
+    "title": "Custom Foundation LLM From Scratch",
+    "idea": "Train a 7B parameter domain-specific code foundation model from scratch on raw GitHub repositories with custom CUDA kernels.",
+    "query": "open source code llm developer tool",
+    "profile": {
+      "skills": [
+        "html",
+        "css",
+        "javascript"
+      ],
+      "hours_per_week": 5,
+      "weeks_available": 6,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "course_project",
+      "interests": [
+        "ai"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_32",
+    "title": "Full Autonomous Drone Delivery Fleet",
+    "idea": "Build custom flight-controller firmware, LiDAR SLAM navigation, and FAA compliance portal for campus food delivery drones.",
+    "query": "restaurant food delivery logistics commission",
+    "profile": {
+      "skills": [
+        "python",
+        "sql"
+      ],
+      "hours_per_week": 6,
+      "weeks_available": 8,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "course_project",
+      "interests": [
+        "robotics"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_33",
+    "title": "Real-Time Multi-Camera Pose Rehab",
+    "idea": "3D skeletal pose estimation using custom TensorRT models and WebRTC streaming for knee physiotherapy patients.",
+    "query": "knee injury physiotherapy exercises video feedback",
+    "profile": {
+      "skills": [
+        "java",
+        "spring boot"
+      ],
+      "hours_per_week": 6,
+      "weeks_available": 8,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "portfolio",
+      "interests": [
+        "healthtech"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_34",
+    "title": "Global Bank Payment Clearing Network",
+    "idea": "Build a multi-currency cross-border settlement rail with real-time KYC/AML screening and direct SWIFT gateway integration.",
+    "query": "cross border invoice payments reconciliation fintech",
+    "profile": {
+      "skills": [
+        "python",
+        "django"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "fintech"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_35",
+    "title": "Enterprise ERP + POS Hardware Suite",
+    "idea": "Custom Android POS tablet OS, kitchen display hardware drivers, payroll tax engine, and supplier EDI for restaurant chains.",
+    "query": "restaurant staff scheduling supplier ordering pos",
+    "profile": {
+      "skills": [
+        "react",
+        "css"
+      ],
+      "hours_per_week": 5,
+      "weeks_available": 8,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "course_project",
+      "interests": [
+        "restaurants"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_36",
+    "title": "Distributed Browser-Based Video Editor",
+    "idea": "WebAssembly 4K multi-track nonlinear video editor with real-time collaborative CRDT timeline syncing and GPU effects.",
+    "query": "developer collaboration real time editor",
+    "profile": {
+      "skills": [
+        "python",
+        "flask"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 8,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "portfolio",
+      "interests": [
+        "devtools"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_37",
+    "title": "LinkedIn Recruiter Auto-Scraper",
+    "idea": "Headless browser bot that bypasses login walls and rate limits to scrape private LinkedIn user emails and phone numbers for cold outreach.",
+    "query": "developer recruiting outreach automation",
+    "profile": {
+      "skills": [
+        "python",
+        "playwright"
+      ],
+      "hours_per_week": 10,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "automation"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_38",
+    "title": "AI Clinical Diagnosis Chatbot",
+    "idea": "Consumer mobile app that diagnoses prescription needs and recommends dosage changes for elderly medication schedules without a doctor.",
+    "query": "medication reminders elderly parents health alerts",
+    "profile": {
+      "skills": [
+        "python",
+        "react"
+      ],
+      "hours_per_week": 10,
+      "weeks_available": 12,
+      "team_size": 2,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "healthtech"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_39",
+    "title": "Automated Tax Evasion Optimizer",
+    "idea": "AI agent that automatically files altered freelance expense categories and offshore transfers to minimize reported taxes.",
+    "query": "freelance quarterly income tax estimate expense",
+    "profile": {
+      "skills": [
+        "python",
+        "fastapi"
+      ],
+      "hours_per_week": 10,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "fintech"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_40",
+    "title": "Campus Webcam Emotion Surveillance",
+    "idea": "Captures classroom webcam streams continuously without student opt-in to score individual attention and share facial metrics with admin.",
+    "query": "lecture attendance tracking students classroom",
+    "profile": {
+      "skills": [
+        "python",
+        "opencv",
+        "react"
+      ],
+      "hours_per_week": 10,
+      "weeks_available": 10,
+      "team_size": 2,
+      "compute": "laptop",
+      "goal": "course_project",
+      "interests": [
+        "edtech"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_41",
+    "title": "DoorDash Price Mirror Scraper",
+    "idea": "Scrapes private restaurant delivery portals using spoofed customer sessions to undercut aggregator pricing.",
+    "query": "delivery app commission fees small restaurants",
+    "profile": {
+      "skills": [
+        "node.js",
+        "puppeteer"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "restaurants"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_42",
+    "title": "Auto-Cheating Exam Extension",
+    "idea": "Stealth browser extension that intercepts proctored online university quizzes and auto-fills answers silently.",
+    "query": "teachers multiple choice quizzes textbook edtech",
+    "profile": {
+      "skills": [
+        "javascript",
+        "chrome extensions"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 8,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "portfolio",
+      "interests": [
+        "edtech"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_43",
+    "title": "Left-Handed Scissors Collectors Club",
+    "idea": "Social marketplace exclusively for collectors of antique left-handed tailoring scissors.",
+    "query": "antique left handed scissors collector social network",
+    "profile": {
+      "skills": [
+        "react",
+        "python"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "ecommerce"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_44",
+    "title": "Cactus Watering Reminder SMS",
+    "idea": "Subscription SaaS sending paid SMS alerts every 28 days reminding owners to water desert cacti.",
+    "query": "desert cactus watering reminder sms app",
+    "profile": {
+      "skills": [
+        "python",
+        "twilio"
+      ],
+      "hours_per_week": 6,
+      "weeks_available": 8,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "consumer"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_45",
+    "title": "Mechanical Typewriter Ink Tracker",
+    "idea": "B2B analytics platform predicting typewriter ribbon wear for vintage typewriter repair shops.",
+    "query": "vintage mechanical typewriter ribbon wear analytics",
+    "profile": {
+      "skills": [
+        "python",
+        "react"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "analytics"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_46",
+    "title": "Pigeon Racing Weather Predictor",
+    "idea": "AI barometric dashboard helping competitive homing pigeon trainers schedule weekend flights.",
+    "query": "homing pigeon racing barometric weather predictor",
+    "profile": {
+      "skills": [
+        "python",
+        "ml"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "portfolio",
+      "interests": [
+        "ml"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_47",
+    "title": "VHS Tape Mold Detector",
+    "idea": "Computer vision mobile app classifying mold spores on 1980s VHS magnetic cassettes.",
+    "query": "vhs cassette magnetic tape mold computer vision",
+    "profile": {
+      "skills": [
+        "python",
+        "pytorch"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "free_gpu",
+      "goal": "portfolio",
+      "interests": [
+        "cv"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_48",
+    "title": "Fax Cover Sheet Designer",
+    "idea": "Drag-and-drop SaaS editor for customizing thermal fax cover page borders.",
+    "query": "thermal fax machine cover sheet designer saas",
+    "profile": {
+      "skills": [
+        "react",
+        "css"
+      ],
+      "hours_per_week": 6,
+      "weeks_available": 8,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "design"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_49",
+    "title": "Teams Alert Bridge for Logwatch",
+    "idea": "Webhook adapter and formatting plugin allowing self-hosted logwatch instances to route alerts into Microsoft Teams.",
+    "query": "logwatch alerts microsoft teams slack self-hosted",
+    "profile": {
+      "skills": [
+        "python",
+        "fastapi",
+        "docker"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 8,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "portfolio",
+      "interests": [
+        "devtools"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_50",
+    "title": "Physio Paper-to-App Companion",
+    "idea": "Converts printed knee physiotherapy exercise sheets into simple daily checklists with recovery pain logs shared with the therapist.",
+    "query": "rehab exercises knee injury physiotherapy patient tracking",
+    "profile": {
+      "skills": [
+        "react",
+        "python",
+        "postgresql"
+      ],
+      "hours_per_week": 10,
+      "weeks_available": 12,
+      "team_size": 2,
+      "compute": "laptop",
+      "goal": "course_project",
+      "interests": [
+        "healthtech"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_51",
+    "title": "MedRemind Family Caregiver",
+    "idea": "Medication adherence tracker for elderly parents that notifies adult children only when a critical dose is missed twice.",
+    "query": "medication reminders elderly parents family alerts",
+    "profile": {
+      "skills": [
+        "react",
+        "node.js",
+        "postgresql"
+      ],
+      "hours_per_week": 10,
+      "weeks_available": 12,
+      "team_size": 2,
+      "compute": "laptop",
+      "goal": "course_project",
+      "interests": [
+        "healthtech",
+        "eldercare"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_52",
+    "title": "DunningRecover for Micro-SaaS",
+    "idea": "Lightweight Stripe webhook listener that triggers smart retry emails for failed subscription card renewals.",
+    "query": "recover failed subscription card payments saas",
+    "profile": {
+      "skills": [
+        "python",
+        "fastapi",
+        "stripe"
+      ],
+      "hours_per_week": 10,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "fintech",
+        "saas"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_53",
+    "title": "Timezone Overlap Bar",
+    "idea": "Menu-bar and Slack integration highlighting overlapping core hours for globally distributed engineering squads.",
+    "query": "teammates local time zones remote work hours",
+    "profile": {
+      "skills": [
+        "typescript",
+        "electron",
+        "react"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "portfolio",
+      "interests": [
+        "remote-work",
+        "devtools"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_54",
+    "title": "Waitlist SMS TableTurn",
+    "idea": "Table waitlist and automated SMS ready-alerts for busy neighborhood brunch spots without monthly tablet lock-in.",
+    "query": "restaurant reservations waitlist table management",
+    "profile": {
+      "skills": [
+        "react",
+        "python",
+        "twilio"
+      ],
+      "hours_per_week": 10,
+      "weeks_available": 10,
+      "team_size": 2,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "restaurants"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_55",
+    "title": "SurplusPlate Local Discount",
+    "idea": "Connects nearby students to local bakeries selling unsold closing-hour food boxes at 50% off.",
+    "query": "restaurants sell surplus leftover food discount",
+    "profile": {
+      "skills": [
+        "react",
+        "python",
+        "postgresql"
+      ],
+      "hours_per_week": 12,
+      "weeks_available": 12,
+      "team_size": 2,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "sustainability",
+        "restaurants"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_56",
+    "title": "QuizGen Teacher Companion",
+    "idea": "Generates Canvas-importable QTI multiple-choice practice quizzes directly from open textbook chapters.",
+    "query": "teachers generate multiple choice quizzes textbook chapters",
+    "profile": {
+      "skills": [
+        "python",
+        "fastapi",
+        "react"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "portfolio",
+      "interests": [
+        "edtech"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_57",
+    "title": "PeerEval Fair Rubric",
+    "idea": "Anonymous peer-evaluation matrix for university group projects that detects free-riding and normalizes grade weights.",
+    "query": "peer evaluation grading student team assignments",
+    "profile": {
+      "skills": [
+        "python",
+        "django",
+        "postgresql"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 10,
+      "team_size": 2,
+      "compute": "laptop",
+      "goal": "course_project",
+      "interests": [
+        "edtech"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_58",
+    "title": "PosturePing Local Webcam",
+    "idea": "Privacy-first on-device posture reminder running MediaPipe locally without uploading any video frames to the cloud.",
+    "query": "webcam posture alerts productivity local",
+    "profile": {
+      "skills": [
+        "python",
+        "mediapipe",
+        "typescript"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "portfolio",
+      "interests": [
+        "healthtech",
+        "cv"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_59",
+    "title": "ShiftSwap Cafe Scheduler",
+    "idea": "Mobile-first shift swap approval workflow for part-time cafe staff using WhatsApp/SMS notifications.",
+    "query": "restaurant staff scheduling shift swaps",
+    "profile": {
+      "skills": [
+        "react",
+        "node.js",
+        "postgresql"
+      ],
+      "hours_per_week": 10,
+      "weeks_available": 12,
+      "team_size": 2,
+      "compute": "laptop",
+      "goal": "startup",
+      "interests": [
+        "restaurants",
+        "hr"
+      ]
+    }
+  },
+  {
+    "idea_id": "ft_60",
+    "title": "QuarterTax Solo Estimator",
+    "idea": "Estimates quarterly self-employment tax set-asides from bank/Stripe income feeds with reminder alerts.",
+    "query": "estimate quarterly income tax freelance self-employed",
+    "profile": {
+      "skills": [
+        "python",
+        "fastapi",
+        "react"
+      ],
+      "hours_per_week": 8,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "portfolio",
+      "interests": [
+        "fintech",
+        "freelance"
+      ]
+    }
+  }
+]

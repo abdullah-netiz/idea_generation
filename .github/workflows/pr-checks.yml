@@ -69,6 +69,7 @@ jobs:
           for d in services/*/ jobs/*/; do
             d="${d%/}"
             [ -d "$d/src" ] || continue
+            [ -n "$(find "$d/src" -name '*.py' -print -quit)" ] || continue
             echo "::group::mypy $d"
             (cd "$d" && mypy --config-file "$GITHUB_WORKSPACE/pyproject.toml" src) || rc=1
             echo "::endgroup::"

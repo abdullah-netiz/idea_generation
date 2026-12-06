@@ -1,0 +1,105 @@
+# Rubric: learning and portfolio value. Rubric id = "learning@v1".
+dimension: learning
+version: 1
+title: Learning and portfolio value
+question: >-
+  How well does this project teach skills the student wants to learn and demonstrate
+  strong engineering/product signal on a CV or portfolio?
+scale:
+  min: 0
+  max: 5
+  step: 0.5
+  direction: higher_is_better  # higher = better learning & CV value
+
+anchors:
+  0: >-
+    No learning or portfolio value. Trivial CRUD wrapper or copy-paste tutorial with no
+    alignment to the student's interests.
+  1: >-
+    Minimal value. Repetitive boilerplate with little technical depth or measurable outcome.
+  2: >-
+    Modest value. Practices existing skills slightly, but generic scope does not stand out
+    on a resume.
+  3: >-
+    Solid project. Teaches at least one new relevant skill/system concept and yields a
+    clean, demonstrable artifact.
+  4: >-
+    Strong portfolio piece. Combines student interests with real systems/ML/engineering
+    challenges and quantifiable metrics.
+  5: >-
+    Standout flagship project. Directly advances target career skills, solves a real
+    evidenced problem end-to-end, and produces strong measurable CV bullets.
+
+examples:
+  - level: 0
+    idea: Basic static HTML to-do list
+    evidence: "[card_024af61a#c0] trivial tutorial clone with no backend or tests."
+    score: 0
+    reason: Zero differentiation or technical challenge.
+  - level: 1
+    idea: Simple landing page with a contact form
+    evidence: "[card_309fd9f7#c0] static template without engineering depth."
+    score: 1
+    reason: Minimal technical depth for a software engineering portfolio.
+  - level: 2
+    idea: Standard CRUD expense tracker without OCR or integrations
+    evidence: "[card_53c1d27e#c0] basic form + SQLite without pipeline challenges."
+    score: 2
+    reason: Common CRUD app with weak CV differentiation.
+  - level: 3
+    idea: Automated API mock server from OpenAPI spec
+    evidence: "[card_eb59e781#c0] spec parsing, schema validation, and HTTP server generation."
+    score: 3
+    reason: Clean developer tool demonstrating parsing and testing skills.
+  - level: 4
+    idea: Self-hosted Docker log anomaly detector with Slack alerts
+    evidence: "[card_de7eef48#c0] streaming log ingestion, anomaly scoring, and alerting."
+    score: 4
+    reason: Strong systems + observability signal aligned with backend/DevOps roles.
+  - level: 5
+    idea: End-to-end CI flaky test detector with historical analytics and GitHub integration
+    evidence: "[card_19c497d6#c0] combines CI telemetry, statistical detection, and PR checks."
+    score: 5
+    reason: High-impact engineering project with clear measurable metrics for a CV.
+
+features:
+  - skill_interest_overlap
+  - stack_novelty
+  - cv_signal
+
+feature_mapping:
+  combine: weighted_mean
+  round: 2
+  rules:
+    skill_interest_overlap:
+      weight: 0.40
+      op: ">="
+      thresholds: [[0.8, 5], [0.6, 4], [0.4, 3], [0.2, 2], [0.1, 1]]
+      else: 0
+    stack_novelty:
+      weight: 0.30
+      op: ">="
+      thresholds: [[0.8, 5], [0.6, 4], [0.4, 3], [0.2, 2], [0.1, 1]]
+      else: 0
+    cv_signal:
+      weight: 0.30
+      op: ">="
+      thresholds: [[0.8, 5], [0.6, 4], [0.4, 3], [0.2, 2], [0.1, 1]]
+      else: 0
+
+alpha: 0.6
+
+abstain_when: >-
+  Student profile interests/goals are missing or evidence gives no basis to judge technical
+  depth, or every cited evidence id is not among the retrieved ids: return abstained=true, score=null.
+
+output_schema:
+  type: object
+  additionalProperties: false
+  required: [score, confidence, evidence_ids, reason, abstained]
+  properties:
+    score: {type: [number, "null"], minimum: 0, maximum: 5}
+    confidence: {type: number, minimum: 0, maximum: 1}
+    evidence_ids: {type: array, items: {type: string}}
+    reason: {type: string, maxLength: 600}
+    abstained: {type: boolean}

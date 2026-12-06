@@ -7,8 +7,8 @@ resources:
   - ../../base
 
 # Part B: enable the gateway HPA once deploy/gateway exists.
-# components:
-#   - ../../components/gateway-hpa
+components:
+  - ../../components/gateway-hpa
 
 # Entries for images that are not used yet are ignored by kustomize.
 images:

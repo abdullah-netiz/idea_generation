@@ -71,11 +71,12 @@ class Embedder:
         if self._model is None:
             raise RuntimeError("embedding model not loaded")
         inputs = [self.query_prefix + t for t in texts] if kind == "query" else list(texts)
-        vecs = self._model.encode(
-            inputs,
-            batch_size=self.batch_size,
-            normalize_embeddings=True,
-            convert_to_numpy=True,
-            show_progress_bar=False,
-        )
+        with self._lock:
+            vecs = self._model.encode(
+                inputs,
+                batch_size=self.batch_size,
+                normalize_embeddings=True,
+                convert_to_numpy=True,
+                show_progress_bar=False,
+            )
         return np.asarray(vecs, dtype=np.float32)

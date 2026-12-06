@@ -16,4 +16,4 @@ retries:
 timeouts_s:
   llm: 30
   tool: 15
-  scorer: 20
+  scorer: 120

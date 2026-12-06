@@ -39,7 +39,7 @@ spec:
               set -eu
               cfg=/config/models.yaml
               val() {
-                grep -E "^[[:space:]]+$1:" "$cfg" | head -n 1 \
+                grep -E "^[[:space:]]+$1:" "$cfg" | head -n 1 | tr -d '\r' \
                   | sed -E -e 's/^[^:]+:[[:space:]]*//' -e 's/[[:space:]]+#.*$//' -e 's/^"//' -e 's/"$//'
               }
               url="`val gguf_url`"

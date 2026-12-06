@@ -228,6 +228,86 @@ services:
       kb: {condition: service_healthy}
 
   # ---- Part B services below ----
+  scorer:
+    <<: *app
+    build: {context: ., dockerfile: services/scorer/Dockerfile, args: {SERVICE: scorer}}
+    image: idea-gen-scorer:dev
+    environment:
+      SCORER_MODE: hosted
+    ports: ["8110:8000"]
+    volumes:
+      - ./config:/app/config:ro,z
+    depends_on:
+      tools: {condition: service_healthy}
+
+  critic:
+    <<: *app
+    build: {context: ., dockerfile: services/critic/Dockerfile, args: {SERVICE: critic}}
+    image: idea-gen-critic:dev
+    ports: ["8112:8000"]
+    volumes:
+      - ./config:/app/config:ro,z
+    depends_on:
+      kb: {condition: service_healthy}
+      tools: {condition: service_healthy}
+
+  validators:
+    <<: *app
+    build: {context: ., dockerfile: services/validators/Dockerfile, args: {SERVICE: validators}}
+    image: idea-gen-validators:dev
+    ports: ["8109:8000"]
+    volumes:
+      - ./config:/app/config:ro,z
+    depends_on:
+      kb: {condition: service_healthy}
+      analyst: {condition: service_healthy}
+      scorer: {condition: service_healthy}
+      critic: {condition: service_healthy}
+
+  ideation:
+    <<: *app
+    build: {context: ., dockerfile: services/ideation/Dockerfile, args: {SERVICE: ideation}}
+    image: idea-gen-ideation:dev
+    ports: ["8108:8000"]
+    volumes:
+      - ./config:/app/config:ro,z
+    depends_on:
+      kb: {condition: service_healthy}
+      analyst: {condition: service_healthy}
+      critic: {condition: service_healthy}
+      tools: {condition: service_healthy}
+
+  orchestrator:
+    <<: *app
+    build: {context: ., dockerfile: services/orchestrator/Dockerfile, args: {SERVICE: orchestrator}}
+    image: idea-gen-orchestrator:dev
+    ports: ["8103:8000"]
+    volumes:
+      - ./config:/app/config:ro,z
+    depends_on:
+      redis: {condition: service_healthy}
+      profile: {condition: service_healthy}
+      validators: {condition: service_healthy}
+      ideation: {condition: service_healthy}
+      verdict: {condition: service_healthy}
+
+  gateway:
+    <<: *app
+    build: {context: ., dockerfile: services/gateway/Dockerfile, args: {SERVICE: gateway}}
+    image: idea-gen-gateway:dev
+    ports: ["8101:8000"]
+    depends_on:
+      redis: {condition: service_healthy}
+      profile: {condition: service_healthy}
+      orchestrator: {condition: service_healthy}
+      critic: {condition: service_healthy}
+
+  ui:
+    build: {context: ., dockerfile: services/ui/Dockerfile}
+    image: idea-gen-ui:dev
+    ports: ["8088:8080"]
+    depends_on:
+      gateway: {condition: service_healthy}
 
 volumes:
   postgres-data:

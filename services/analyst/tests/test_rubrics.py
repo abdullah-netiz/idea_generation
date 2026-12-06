@@ -49,7 +49,7 @@ def test_rubric_format(name):
 
 
 def test_version_file():
-    assert (find_dir("rubrics", marker="demand_pain.yaml") / "VERSION").read_text().strip() == "r1"
+    assert (find_dir("rubrics", marker="demand_pain.yaml") / "VERSION").read_text().strip() == "r2"
 
 
 def test_competition_is_inverted():

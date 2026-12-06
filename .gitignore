@@ -19,6 +19,7 @@ htmlcov/
 # node
 node_modules/
 dist/
+*.tsbuildinfo
 
 # models and data (published as release assets, never committed)
 *.gguf
