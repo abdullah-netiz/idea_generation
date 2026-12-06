@@ -8,8 +8,10 @@ The provider must expose an OpenAI-compatible /chat/completions endpoint (OpenAI
 Gemini's OpenAI-compatible endpoint, OpenRouter, ...). M5 attaches the API key.
 """
 
+import asyncio
 import json
 import logging
+import re
 from dataclasses import dataclass
 from typing import Any
 
@@ -151,18 +153,33 @@ class LLMClient:
             }
             if want_json:
                 payload["response_format"] = {"type": "json_object"}
-            resp = await self.tools.post_json(
-                "/fetch",
-                {
-                    "url": f"{self.base_url}/chat/completions",
-                    "kind": "llm",
-                    "run_id": self.run_id,
-                    "agent": self.agent,
-                    "llm_payload": payload,
-                },
-            )
-            if resp.get("status", 200) >= 400:
-                msg = f"provider returned {resp.get('status')}: {resp.get('body')!r}"
+            for tpm_attempt in range(3):
+                resp = await self.tools.post_json(
+                    "/fetch",
+                    {
+                        "url": f"{self.base_url}/chat/completions",
+                        "kind": "llm",
+                        "run_id": self.run_id,
+                        "agent": self.agent,
+                        "llm_payload": payload,
+                    },
+                )
+                status = resp.get("status", 200)
+                if status == 429 and tpm_attempt < 2:
+                    body_str = str(resp.get("body") or "")
+                    # Retry only short per-minute TPM resets (ms or <=35s), never daily TPD (m/h)
+                    m = re.search(r"try again in (\d+(?:\.\d+)?)(ms|s)\b", body_str)
+                    if m:
+                        raw_s = float(m.group(1)) / (1000.0 if m.group(2) == "ms" else 1.0)
+                        wait_s = min(raw_s + 1.0, 35.0)
+                        log.warning(
+                            "429 TPM limit on %s, sleeping %.1fs before retry", self.model, wait_s
+                        )
+                        await asyncio.sleep(wait_s)
+                        continue
+                break
+            if status >= 400:
+                msg = f"provider returned {status}: {resp.get('body')!r}"
                 raise LLMError(msg[:500])
             body = json.loads(resp["body"]) if isinstance(resp["body"], str) else resp["body"]
             text = body["choices"][0]["message"]["content"] or ""

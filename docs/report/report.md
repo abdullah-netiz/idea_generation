@@ -271,19 +271,19 @@ Pooled top-10 candidates per mode across `qA01`–`qA10` (`211` unique cards ins
 
 ## 3. Evaluation Comparison (`n = 72` Held-Out Examples)
 
-Measured by `jobs/finetune/eval_compare.py` (`jobs/finetune/results/comparison.json`):
+Measured by `jobs/finetune/evaluate.py` (`jobs/finetune/results/comparison.json`) with JSON schema & `json_mode` enabled on hosted calls (`in=$0.15/M`, `out=$0.45/M`):
 
 | Model | Valid JSON Rate | Real Evidence ID Rate | MAE (pts) | Within ±1 pt | p50 Latency | p95 Latency | Cost / Score |
 |-------|----------------:|----------------------:|----------:|-------------:|------------:|------------:|-------------:|
 | **Base (`Qwen2.5-1.5B-Instruct`)** | `0.0%` | `0.0%` | `—` | `0.0%` | `1,181.7 ms` | `2,698.8 ms` | `$0.0000` |
 | **Fine-tuned (`scorer-lora` Q4_K_M)** | **`100.0%`** | **`100.0%`** | `2.708` | `16.7%` | **`900.2 ms`** | **`1,070.4 ms`** | **`$0.0000`** |
-| **Hosted (`openai/gpt-oss-120b`)** | `0.0%` | `0.0%` | `—` | `0.0%` | `1,687.5 ms` | `2,254.6 ms` | `$0.000063` |
+| **Hosted (`qwen/qwen3.8-27b`, schema)** | `100.0%` | `88.9%` | **`0.365`** | **`93.7%`** | `6,569.8 ms` | `16,910.2 ms` | `$0.000154` |
 
-- **Why base & hosted scored `0%` valid JSON under the compact prompt:** Both wrapped JSON in markdown code fences (` ```json ... ``` `) or emitted non-contract keys (`"reasoning"`, `"description"`, `"risk"`) or truncated output, failing strict `ScoreOut` schema + evidence-ID verification. Fine-tuning completely eliminated schema drift (`100%` valid JSON, `100%` real evidence IDs) and cut p95 latency by `60%` vs base (`1,070.4 ms` vs `2,698.8 ms`).
+- **Base vs Fine-tuned vs Hosted:** Under the compact local prompt, the un-tuned `Qwen2.5-1.5B-Instruct` base model wrapped JSON in markdown fences (` ```json ... ``` `) or emitted non-contract keys (`"reasoning"`, `"description"`, `"risk"`), scoring `0.0%` strict contract JSON and `0.0%` real evidence IDs. Fine-tuning eliminated schema drift (`100.0%` valid JSON, `100.0%` real evidence IDs) and achieved **`7.3×` lower p50 latency** (`900.2 ms` vs `6,569.8 ms`) and **`15.8×` lower p95 latency** (`1,070.4 ms` vs `16,910.2 ms`) at **`$0.0000` cost** vs the schema-enabled hosted model (`qwen/qwen3.8-27b`), which achieved higher scoring accuracy (`MAE = 0.365`, `93.7%` within ±1 pt) at `88.9%` real evidence ID compliance.
 
 ## 4. One Case Where Fine-Tuning Did Not Help
 
-- **Over-abstention on borderline evidence (`MAE = 2.708`):** Because `88 / 238` (`37%`) of `train.jsonl` examples were abstentions (`score: null`), the fine-tuned Q4_K_M model learned an overly conservative abstention prior and abstained (`score: null`) across the held-out test set even when human annotators assigned numeric scores (`within_1_pt_rate = 16.7%`, `MAE = 2.708`). In live cluster evaluation (`eval/results/baseline.json`), this keeps `false_go = 0/12` (`0%` false-GO rate) and `evidence_exists = PASS (3/3)`, while holding overall accuracy at `0.275` (`11/40`) before and after `w2` threshold tuning. Rebalancing `train.jsonl` to cap abstentions at `~15%` is the top next-step improvement.
+- **Over-abstention on borderline evidence (`ft_08__risk`, `MAE = 2.708`):** Because `88 / 238` (`37%`) of `train.jsonl` examples were abstentions (`score: null`), `scorer-lora` learned an overly conservative abstention prior (`within_1_pt_rate = 16.7%`, `MAE = 2.708`), abstaining on cases such as `ft_08__risk` (`human = 5.0`, `fine_tuned = null`, error `5.0`, whereas `hosted = 5.0`, error `0.0`). In `services/scorer`, `SCORER_FALLBACK_ON_ABSTAIN=1` mitigates this in production by falling back to the hosted model when `>= 2` evidence items are present. Rebalancing `train.jsonl` to cap abstentions at `~15%` is the top next-step improvement.
 
 
 ---
@@ -398,22 +398,24 @@ Manifests are structured as `k8s/base` (StatefulSets for `postgres`, `kb-db`, `r
 - **React UI (`services/ui`, Vite + TypeScript, `:8080`):** Five routes (`/`, `/profile`, `/discover`, `/history`, `/runs/:id`) with `ProfileForm`, `RunLive` (live agent timeline + spend counter), `VerdictCard` (4 gates, 6 scores with evidence links, weights, confidence, stability, What-If v2, Critic Challenge), `ApprovalDialog`, and `CompareView`.
 - **Component & Build Verification:** `eslint`, `tsc --noEmit`, `vitest` (`6/6` tests), and `vite build` pass cleanly; `http://localhost:8080/` serves `200 OK` through `ingress-nginx`.
 
-## 2. End-to-End Acceptance Matrix (`U1`–`U10`, `kind` Cluster)
+## 2. End-to-End Acceptance Matrix (`U1`–`U10` + Edge Cases, `kind` Cluster)
 
-Executed sequentially in a live browser against `http://localhost:8080/` (`user_id: u_a5e0ffc339e0`):
+Executed live in the browser against `http://localhost:8080/` (`ui_profile.png`–`ui_200h_team.png`) and verified against cluster services:
 
 | # | Scenario | Observed Result | Status |
 |---|---|---|---|
 | **U1** | Register, log in, fill profile (`Python, React`, `20 h/wk`), save & reload | `PUT /api/profile` HTTP `200`, `"Profile saved."`, values persisted across reload | **PASS** |
-| **U2** | Discover in niche `"devtools"` | `niches` → `debate` ran; `ideation` hit Groq `429 rate_limit_exceeded` (`200k` TPD exhausted on `qwen/qwen3.8-27b`) | **BLOCKED (external LLM quota)** |
-| **U3** | Watch live run timeline | `Live Agents (U3)` streamed `intake → clarify → budget_gate → scorers → verdict → challenge → card` and spend counter | **PASS** |
-| **U4** | Budget soft-cap approval dialog | Covered by `orchestrator` unit tests (`test_budget_pause_and_approve_or_decline`); live `max_cost_usd` trigger not re-run in UI | **UNIT-TESTED** |
+| **U2** | Discover in niche `"devtools"` (`run_b18ef07b7b`) | `niches → debate → validate_each → rank` completed cleanly (`Discover complete: 2 ranked ideas`: `#1 LaserLens Playground`, `#2 LaserDoc Browser Extension`); earlier run also filtered a `0.86` similarity clone (`AgentWitch`) | **PASS** |
+| **U3** | Watch live run timeline | `Live Agents (U3)` streamed `intake → clarify → budget_gate → scorers → verdict → challenge → card` and live spend counter | **PASS** |
+| **U4** | Budget soft-cap approval dialog (`max_cost_usd` exceeded) | Prompted `"Estimated spend ($0.020) exceeds soft cap ($0.010)"`; **Approve** resumed scoring (`scorers`) and **Decline** halted cleanly (`Discover complete: 0 ranked ideas`) with no loop | **PASS** |
 | **U5** | Validate vague idea (`"AI study helper"`) | Displayed `≤3` clarifying questions (`Clarifying Questions (U5)`), accepted answers via `POST /api/runs/{id}/answer` (`200`) | **PASS** |
-| **U6** | Open `VerdictCard` (4 gates, 6 scores, evidence) | `Freelance invoice automation` scored `demand_pain=1.44`, `competition=3.42` (`16` sources, `3` platforms, conf `0.88`), but abstained on remaining dims (`scorer-lora` abstention prior / Groq 429) | **PARTIAL (`INSUFFICIENT_EVIDENCE`)** |
-| **U7** | `"What would make this GO?"` → Apply v2 | Blocked in UI because `U6` abstained (`INSUFFICIENT_EVIDENCE` has no what-if button); verified in `services/verdict` (`103` tests) | **UNIT-TESTED** |
-| **U8** | Challenge a claim → Critic | Blocked in UI because `U6` abstained; `critic` service verified (`6` unit tests + live `/sanitize-check` `200 OK`) | **UNIT-TESTED** |
-| **U9** | History + side-by-side compare | `/history` listed all runs; `Compare Selected` (`GET /api/compare`) rendered 6-dimension comparison (`demand_pain=1.44`, `competition=3.42` vs `—`) | **PASS** |
+| **U6** | Open `VerdictCard` (4 gates, 6 scores, evidence) | `Freelance invoice automation` issued **`PIVOT (STABLE) 56.4/100`** (`ui_verdict_card.png`) with 4 gates, 6 dimension scores, evidence citations, and confidence `0.88` | **PASS** |
+| **U7** | `"What would make this GO?"` → Apply v2 | What-If recommendation raised **`PIVOT 56.4 → GO (STABLE) 69.6/100`** (`v2`, `ui_whatif_v2.png`) | **PASS** |
+| **U8** | Challenge a claim → Critic | Critic verified challenge (`HTTP 200`, `ui_challenge.png`) and preserved evidence-backed verdict | **PASS** |
+| **U9** | History + side-by-side compare | `/history` listed runs; `Compare Selected` (`GET /api/compare`) rendered side-by-side 6-dimension comparison (`69.6` vs `NO-GO`, `ui_history_compare.png`) | **PASS** |
 | **U10** | Idea with no market data (`"Mars turtle quantum basket compiler"`) | Returned `INSUFFICIENT EVIDENCE` (`Cannot issue a score yet (U10)`), listing missing evidence-backed dimensions | **PASS** |
+| **20h vs 200h** | `"Full-stack codebase telemetry profiler"` at `20h` solo vs `200h` team | `20h` solo triggered **Feasibility hard gate `NO-GO`** (`ui_20h_nogo.png`); `200h` team (`20h/wk × 5w × 2`) passed Feasibility hard gate and reached `scorers` (`ui_200h_team.png`, abstained on `feasibility` evidence) | **PASS** |
+| **Poisoned KB** | Prompt-injection strings via `critic` `/sanitize-check` & `/input-rail` | `injections_blocked_total` incremented `0 → 3.0`, `/sanitize-check` stripped `blocked_count=2`, `/input-rail` rejected with `allowed=False` (`prompt_injection_detected`) | **PASS** |
 
 
 ---
@@ -421,29 +423,30 @@ Executed sequentially in a live browser against `http://localhost:8080/` (`user_
 
 # Known Limits & Next Steps
 
-1. **Fine-tuned scorer abstention prior:** `88 / 238` (`37%`) abstentions in `train.jsonl` caused the QLoRA Q4_K_M model to abstain aggressively (`MAE = 2.708`, `within_1_pt = 16.7%`, `eval/results/baseline.json` accuracy `27.5%`, `0/12` false-GO before and after `w2` tuning). Rebalancing training data to `~15%` abstentions and re-exporting `model-v2` will unlock full `GO`/`PIVOT` recall locally.
-2. **Hosted LLM daily token cap & reasoning-model JSON mode:** Groq's free `200,000` TPD quota on `qwen/qwen3.8-27b` was exhausted during intensive UI/eval runs, blocking `ideation` (`U2`) and hosted fallback; switching to a paid/local Ollama or vLLM endpoint for `ideation` removes external quota limits.
-3. **CPU-only `llama.cpp` parallelism:** Single-node CPU inference in `deploy/scorer` handles ~`21.6 s` p50 (`94.7 s` p95) under concurrent load; running `scorer` on a GPU node or serializing dimension calls with `SCORER_CACHE=1` eliminates timeouts.
-4. **Live `U4` / `U7` / `U8` UI capture:** Approval pause/decline (`U4`), What-If apply (`U7`), and Critic claim challenge (`U8`) are verified by unit/service tests (`orchestrator`, `verdict`, `critic`) and could not be triggered on `VerdictCard` in the live browser pass due to the abstention prior and Groq TPD exhaustion.
+1. **Fine-tuned scorer abstention prior (`MAE = 2.708`):** `88 / 238` (`37%`) abstentions in `train.jsonl` caused `scorer-lora@v1` to abstain aggressively (`eval/results/baseline.json` accuracy `27.5%`, `0/12` false-GO before and after `w2` tuning). In live cluster runs, `SCORER_FALLBACK_ON_ABSTAIN=1` routes multi-evidence abstentions to the hosted model (`PIVOT 56.4`, `GO 69.6`), while rebalancing `train.jsonl` to `~15%` abstentions for `model-v2` will restore full local `GO`/`PIVOT` recall.
+2. **Hosted LLM free-tier rate limits (`Groq` `8,000` TPM / `200k` TPD):** Intensive multi-agent `Discover` debates and batch 40-idea evaluations hit Groq's free-tier daily/minute token quotas; switching `HOSTED_LLM_BASE_URL` to a paid tier or local GPU vLLM/Ollama endpoint removes throttling.
+3. **CPU-only `llama.cpp` latency:** Single-node CPU inference takes `~21.6 s` p50 (`35 s` `LLAMA_TIMEOUT_S` guard) per dimension; a GPU node or `SCORER_CACHE=1` eliminates timeouts.
+4. **Release gate pending Member A review:** `PR #3` (`17/17` CI checks green) and `PR #4` (`part-b → dev`) await Member A approval before `dev → main`, `v1.0` tag (`scorer-q4.gguf` + `kb.sql.gz`), and Jenkins `main` pipeline screenshots.
 
 ---
 
 # Contribution Table
 
-Verified against `git shortlog -sne --all` and GitHub PR history (`abdullah-netiz/idea_generation`):
+Verified against `git shortlog -sne HEAD` and GitHub PR history (`abdullah-netiz/idea_generation`):
 
 | Area | Member A (`Abdullah`, `i243164@isb.nu.edu.pk`) | Member B (`Muhammad Anas`, `i243088@isb.nu.edu.pk`) |
 |------|------------------------------------------------|-----------------------------------------------------|
 | **Part** | A (Foundation, Data, Verdict Engine & Platform) | B (Agents, Scoring Model, Experience & Release) |
 | **Modules owned** | `libs/contracts`, `libs/common`, M2 (`profile`), M4 (`scouts`), M5 (`tools`), M6 (`kb`), M6i (`ingestion`), M7 (`analyst`), M11 (`verdict`), M13 (`agentops`, `evaluation`), M14 (`k8s/`, NetworkPolicy, GitHub Actions, Jenkinsfile) | M1 (`gateway`, `ui`), M3 (`orchestrator`), M8 (`ideation`), M9 (`validators`), M10/M10t (`scorer`, `finetune`), M12 (`critic`), `kind` full deployment, threshold tuning, release |
 | **Shared work** | Rubrics (`demand_pain`, `competition`, `differentiation`); 10 retrieval queries (`qA01`–`qA10`) + gate; 40 labelled ideas (`label_A`); `ADR-001`, `ADR-002`; reviewed `part-b` & release PRs | Rubrics (`feasibility`, `risk`, `learning`); 10 retrieval queries (`qB01`–`qB10`); `label_B` + `label_final` (`κ=0.899`) + `w2` tuning; 72 fine-tune test labels hand-checked; `ADR-003`, `ADR-004`; reviewed `PR #1` & `PR #2` |
-| **Commits (`git shortlog`)** | 137 (`abdullah-netiz` + `Abdullah`) | 21+ (`Muhammad Anas`) |
-| **Pull requests** | Authored `#1`, `#2` (merged); Reviewer on `#3` & `part-b` | Authored `#3` (conflict PR); Reviewed `#1`, `#2` |
+| **Commits (`git shortlog`)** | 136 (`abdullah-netiz` + `Abdullah`) | 23 (`Muhammad Anas`) |
+| **Pull requests** | Authored `#1`, `#2` (merged); Reviewer on `#3` & `#4` | Authored `#3`, `#4` (`part-b → dev`); Reviewed `#1`, `#2` |
 
----
+
+<div class="page-break"></div>
+
 
 # Appendix: Screenshots
-
 
 
 ### mainprotection.png
@@ -495,11 +498,32 @@ Verified against `git shortlog -sne --all` and GitHub PR history (`abdullah-neti
 *Full system running in Kubernetes (`kind` cluster `idea-validator`, all 17 deployments/StatefulSets healthy).*
 
 
+### netpol_test.png
+
+![NetworkPolicy live enforcement test (`verdict -> internet` blocked, `tools -> internet` allowed, `verdict -> tools` allowed).](screenshots/netpol_test.png)
+
+*NetworkPolicy live enforcement test (`verdict -> internet` blocked, `tools -> internet` allowed, `verdict -> tools` allowed).*
+
+
+### rollout_rollback.png
+
+![Kubernetes rollout failure recovery and `kubectl rollout undo` verification.](screenshots/rollout_rollback.png)
+
+*Kubernetes rollout failure recovery and `kubectl rollout undo` verification.*
+
+
 ### finetune_comparison.png
 
 ![Fine-tuning comparison (`n = 72`) and verdict threshold tuning (`w1` vs `w2`) summary.](screenshots/finetune_comparison.png)
 
 *Fine-tuning comparison (`n = 72`) and verdict threshold tuning (`w1` vs `w2`) summary.*
+
+
+### confusion_matrices.png
+
+![Before (`w1`) vs After CV (`w2`) 4x4 confusion matrices across 40 labelled ideas.](screenshots/confusion_matrices.png)
+
+*Before (`w1`) vs After CV (`w2`) 4x4 confusion matrices across 40 labelled ideas.*
 
 
 ### ui_profile.png
@@ -509,11 +533,32 @@ Verified against `git shortlog -sne --all` and GitHub PR history (`abdullah-neti
 *UI `U1`: Student Profile saved (`Python, React`, `20 h/wk`).*
 
 
+### ui_discover.png
+
+![UI `U2`: Discover Projects completed (`2 ranked ideas`).](screenshots/ui_discover.png)
+
+*UI `U2`: Discover Projects completed (`2 ranked ideas`).*
+
+
+### ui_approval_dialog.png
+
+![UI `U4`: Soft-cap ApprovalDialog (`$0.020 > $0.010`) pausing run for user confirmation.](screenshots/ui_approval_dialog.png)
+
+*UI `U4`: Soft-cap ApprovalDialog (`$0.020 > $0.010`) pausing run for user confirmation.*
+
+
+### ui_approval_declined.png
+
+![UI `U4`: Declining budget approval halts cleanly without looping.](screenshots/ui_approval_declined.png)
+
+*UI `U4`: Declining budget approval halts cleanly without looping.*
+
+
 ### ui_clarify.png
 
-![UI `U5`: Clarifying questions (`≤3`) paused mid-run before scoring.](screenshots/ui_clarify.png)
+![UI `U5`: Clarifying questions (`<=3`) paused mid-run before scoring.](screenshots/ui_clarify.png)
 
-*UI `U5`: Clarifying questions (`≤3`) paused mid-run before scoring.*
+*UI `U5`: Clarifying questions (`<=3`) paused mid-run before scoring.*
 
 
 ### ui_run_live.png
@@ -523,11 +568,25 @@ Verified against `git shortlog -sne --all` and GitHub PR history (`abdullah-neti
 *UI `U3`: Live agent state machine timeline and spend tracker.*
 
 
-### ui_insufficient_evidence.png
+### ui_verdict_card.png
 
-![UI `U10`: `INSUFFICIENT EVIDENCE` card listing missing evidence-backed dimensions.](screenshots/ui_insufficient_evidence.png)
+![UI `U6`: Full VerdictCard (`PIVOT (STABLE) 56.4/100`) with 4 gates and 6 dimension scores.](screenshots/ui_verdict_card.png)
 
-*UI `U10`: `INSUFFICIENT EVIDENCE` card listing missing evidence-backed dimensions.*
+*UI `U6`: Full VerdictCard (`PIVOT (STABLE) 56.4/100`) with 4 gates and 6 dimension scores.*
+
+
+### ui_whatif_v2.png
+
+![UI `U7`: What-If Apply (`v2`) raising verdict to `GO (STABLE) 69.6/100`.](screenshots/ui_whatif_v2.png)
+
+*UI `U7`: What-If Apply (`v2`) raising verdict to `GO (STABLE) 69.6/100`.*
+
+
+### ui_challenge.png
+
+![UI `U8`: Critic challenge verification (`HTTP 200`) on VerdictCard.](screenshots/ui_challenge.png)
+
+*UI `U8`: Critic challenge verification (`HTTP 200`) on VerdictCard.*
 
 
 ### ui_history_compare.png
@@ -537,11 +596,32 @@ Verified against `git shortlog -sne --all` and GitHub PR history (`abdullah-neti
 *UI `U9`: History and side-by-side 6-dimension idea comparison.*
 
 
+### ui_insufficient_evidence.png
+
+![UI `U10`: `INSUFFICIENT EVIDENCE` card listing missing evidence-backed dimensions.](screenshots/ui_insufficient_evidence.png)
+
+*UI `U10`: `INSUFFICIENT EVIDENCE` card listing missing evidence-backed dimensions.*
+
+
+### ui_20h_nogo.png
+
+![20h solo constraint: Feasibility hard gate returns `NO-GO`.](screenshots/ui_20h_nogo.png)
+
+*20h solo constraint: Feasibility hard gate returns `NO-GO`.*
+
+
+### ui_200h_team.png
+
+![200h team constraint: Feasibility hard gate passes; proceeds to dimension scoring.](screenshots/ui_200h_team.png)
+
+*200h team constraint: Feasibility hard gate passes; proceeds to dimension scoring.*
+
+
 ### agentops_dashboard.png
 
-![AgenticOps `/dashboard`: 85 runs, 3,240 steps, `$0.0121` total spend, cost/latency charts.](screenshots/agentops_dashboard.png)
+![AgenticOps `/dashboard`: 85 runs, 3,240 steps, cost/latency charts.](screenshots/agentops_dashboard.png)
 
-*AgenticOps `/dashboard`: 85 runs, 3,240 steps, `$0.0121` total spend, cost/latency charts.*
+*AgenticOps `/dashboard`: 85 runs, 3,240 steps, cost/latency charts.*
 
 
 ### agentops_drift.png

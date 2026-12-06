@@ -263,3 +263,81 @@ def test_local_null_confidence_abstention(monkeypatch: pytest.MonkeyPatch) -> No
     assert data["model"] == "scorer-lora@v1"
     assert data["abstained"] is True
     assert data["confidence"] == 0.2
+
+
+@respx.mock
+def test_local_abstain_with_rich_evidence_falls_back_to_hosted(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("SCORER_MODE", "local")
+    monkeypatch.setenv("LLAMA_URL", "http://llama.test:8081")
+    monkeypatch.setenv("TOOLS_URL", "http://tools.test:8000")
+    monkeypatch.setenv("HOSTED_LLM_MODEL", "qwen/qwen3.8-27b")
+
+    respx.post("http://llama.test:8081/v1/chat/completions").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(
+                                {
+                                    "score": None,
+                                    "confidence": 0.4,
+                                    "evidence_ids": [],
+                                    "reason": "Too uncertain locally.",
+                                    "abstained": True,
+                                }
+                            )
+                        }
+                    }
+                ]
+            },
+        )
+    )
+    respx.post("http://tools.test:8000/fetch").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "status": 200,
+                "body": json.dumps(
+                    {
+                        "choices": [
+                            {
+                                "message": {
+                                    "content": json.dumps(
+                                        {
+                                            "score": 4.0,
+                                            "confidence": 0.85,
+                                            "evidence_ids": ["card_1#c0", "card_2#c0"],
+                                            "reason": "Clear evidence across HN and GitHub.",
+                                            "abstained": False,
+                                        }
+                                    )
+                                }
+                            }
+                        ]
+                    }
+                ),
+            },
+        )
+    )
+    req = _sample_request()
+    req["evidence"].append(
+        {
+            "evidence_id": "card_2#c0",
+            "card_id": "card_2",
+            "quote": "Strong GitHub demand",
+            "source": "github",
+            "url": "https://github.com/org/repo",
+            "retrieved_at": "2026-12-01T00:00:00Z",
+        }
+    )
+    client = TestClient(app)
+    resp = client.post("/score", json=req)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["model"] == "hosted:qwen/qwen3.8-27b"
+    assert data["score"] == 4.0
+    assert data["abstained"] is False

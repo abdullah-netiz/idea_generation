@@ -117,7 +117,7 @@ async def verify_claims(
             f"EVIDENCE:\n{ev_tags}"
         )
         llm = LLMClient(agent="critic", run_id=run_id, tracer=tracer)
-        res = await llm.complete(prompt, user_msg, schema=_JudgeBatch, max_tokens=500)
+        res = await llm.complete(prompt, user_msg, schema=_JudgeBatch, max_tokens=1600)
         parsed: _JudgeBatch = res.parsed
         for pos, (orig_idx, claim, matched) in enumerate(to_judge):
             valid_ids = {ev["evidence_id"] for ev in matched}

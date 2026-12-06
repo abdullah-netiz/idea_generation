@@ -53,6 +53,140 @@ def _verdict_versions(verdict_cfg: dict[str, Any]) -> tuple[str, str]:
     )
 
 
+def _field_bounds(field: str, ctx: RunContext) -> tuple[str, float, float, int | None, int | None]:
+    f = field.lower()
+    avail = max(
+        10, ctx.profile.hours_per_week * ctx.profile.weeks_available * ctx.profile.team_size
+    )
+    if any(k in f for k in ("hour", "scope", "mvp", "effort", "stack", "compute")):
+        return "feasibility", 1.5, 4.5, int(avail * 1.4), max(8, int(avail * 0.4))
+    if any(k in f for k in ("risk", "legal", "privacy", "api", "platform", "compliance")):
+        return "risk", 1.5, 4.0, None, None
+    if any(k in f for k in ("comp", "market", "alt", "existing")):
+        return "competition", 1.5, 4.0, None, None
+    if any(k in f for k in ("pain", "demand", "problem")):
+        return "demand_pain", 1.5, 4.0, None, None
+    return "differentiation", 1.5, 4.5, None, None
+
+
+async def _question_flips_verdict(
+    clients: Clients,
+    ctx: RunContext,
+    q: dict[str, Any],
+    rubric_v: str,
+) -> bool:
+    """Return True if probing the unknown field at plausible min vs max changes M11's verdict."""
+    dim, lo, hi, h_lo, h_hi = _field_bounds(str(q.get("field", "")), ctx)
+    dims = ("demand_pain", "competition", "differentiation", "feasibility", "risk", "learning")
+
+    def _req(tag: str, val: float, est_h: int | None) -> dict[str, Any]:
+        scores = []
+        for d in dims:
+            entry: dict[str, Any] = {
+                "dimension": d,
+                "score": val if d == dim else 3.2,
+                "confidence": 0.85,
+                "evidence_ids": ["probe#c0"],
+                "features": {},
+                "reason": "Clarify sensitivity probe.",
+                "rubric_version": f"{d}@v1",
+                "model": "probe",
+                "abstained": False,
+            }
+            if d == "feasibility" and est_h is not None:
+                entry["estimated_hours"] = est_h
+            scores.append(entry)
+        return {
+            "idea_id": ctx.idea_id,
+            "version": ctx.version,
+            "run_id": f"{ctx.run_id}_{tag}",
+            "profile": ctx.profile.model_dump(mode="json"),
+            "scores": scores,
+            "n_sources": 5,
+            "n_platforms": 2,
+            "rubrics_version": rubric_v,
+        }
+
+    try:
+        r_min, r_max = await asyncio.gather(
+            clients.verdict.post_json("/verdict", _req("cmin", lo, h_lo)),
+            clients.verdict.post_json("/verdict", _req("cmax", hi, h_hi)),
+        )
+        return r_min.get("verdict") != r_max.get("verdict")
+    except Exception:
+        return True
+
+
+async def _enforce_budget_and_policy(
+    clients: Clients,
+    emitter: EventEmitter,
+    ctx: RunContext,
+    *,
+    action: str,
+    estimate_usd: float,
+) -> None:
+    spent_usd = 0.0
+    limit_usd = float(load_config("budgets").get("per_run", {}).get("max_cost_usd", 0.05))
+    budget: Budget | None = None
+    if clients.redis is not None:
+        budget = Budget(clients.redis, ctx.run_id)
+        if ctx.approved:
+            await budget.approve()
+        snap = await budget.usage()
+        spent_usd = snap.cost
+
+    try:
+        pol = await clients.critic.post_json(
+            "/approval-policy",
+            {
+                "estimate_usd": estimate_usd,
+                "spent_usd": spent_usd,
+                "approved": ctx.approved,
+            },
+        )
+        decision = str(pol.get("decision", "allow"))
+        if decision == "deny":
+            raise StopRun(str(pol.get("reason") or "budget hard cap exceeded"))
+        if decision == "ask" and not ctx.declined:
+            ctx.data["pending_approval"] = {
+                "action": action,
+                "estimate_usd": estimate_usd,
+                "spent_usd": spent_usd,
+                "limit_usd": limit_usd,
+            }
+            await emitter.emit(
+                ctx,
+                "approval_required",
+                str(pol.get("reason") or f"Estimated cost ${estimate_usd:.3f} requires approval"),
+                data=ctx.data["pending_approval"],
+            )
+            raise PauseRun("approval_required")
+    except (PauseRun, StopRun):
+        raise
+    except Exception as exc:
+        log.debug("critic /approval-policy skipped (%s); relying on Budget", exc)
+
+    if budget is not None:
+        try:
+            await budget.charge(steps=1, cost=estimate_usd)
+        except NeedsApproval as na:
+            ctx.data["pending_approval"] = {
+                "action": action,
+                "estimate_usd": estimate_usd,
+                "spent_usd": na.used,
+                "limit_usd": na.limit,
+            }
+            await emitter.emit(
+                ctx,
+                "approval_required",
+                f"Estimated step cost ${estimate_usd:.3f} exceeds soft cap ${na.limit:.2f}",
+                data=ctx.data["pending_approval"],
+            )
+            raise PauseRun("approval_required") from na
+        except BudgetExceeded as be:
+            raise StopRun(str(be)) from be
+
+
 class Clients:
     def __init__(self, redis_client: Any) -> None:
         s = get_settings()
@@ -61,11 +195,9 @@ class Clients:
         self.kb = ServiceClient(s.kb_url, name="kb", timeout=20.0)
         self.analyst = ServiceClient(s.analyst_url, name="analyst", timeout=30.0)
         self.validators = ServiceClient(
-            s.validators_url, name="validators", timeout=300.0, retries=0
+            s.validators_url, name="validators", timeout=420.0, retries=0
         )
-        self.ideation = ServiceClient(
-            s.ideation_url, name="ideation", timeout=150.0, retries=0
-        )
+        self.ideation = ServiceClient(s.ideation_url, name="ideation", timeout=360.0, retries=0)
         self.verdict = ServiceClient(s.verdict_url, name="verdict", timeout=15.0)
         self.critic = ServiceClient(s.critic_url, name="critic", timeout=20.0)
 
@@ -130,7 +262,7 @@ def build_validate_machine(clients: Clients, emitter: EventEmitter, persist_fn: 
                 _load_clarifier_prompt(),
                 f"IDEA: {ctx.idea_text}\nPROFILE: {ctx.profile.model_dump_json()}",
                 schema=_ClarifyOut,
-                max_tokens=300,
+                max_tokens=1200,
             )
             qs = [q.model_dump() for q in res.parsed.questions[:3]]
         except Exception:
@@ -142,6 +274,12 @@ def build_validate_machine(clients: Clients, emitter: EventEmitter, persist_fn: 
                 }
             ]
 
+        if qs:
+            flips = await asyncio.gather(
+                *[_question_flips_verdict(clients, ctx, q, rubric_v) for q in qs]
+            )
+            qs = [q for q, flipped in zip(qs, flips, strict=False) if flipped][:3]
+
         if not qs:
             ctx.data["clarify_done"] = True
             return "budget_gate"
@@ -152,29 +290,16 @@ def build_validate_machine(clients: Clients, emitter: EventEmitter, persist_fn: 
         raise PauseRun("clarifying_questions")
 
     async def budget_gate(ctx: RunContext) -> str:
+        if ctx.declined:
+            return "scorers"
         est = float(ctx.data.get("estimated_step_cost_usd", 0.015))
-        if clients.redis is not None:
-            budget = Budget(clients.redis, ctx.run_id)
-            if ctx.approved:
-                await budget.approve()
-            try:
-                await budget.charge(steps=1, cost=est)
-            except NeedsApproval as na:
-                ctx.data["pending_approval"] = {
-                    "action": "run_validation_scorers",
-                    "estimate_usd": est,
-                    "spent_usd": na.used,
-                    "limit_usd": na.limit,
-                }
-                await emitter.emit(
-                    ctx,
-                    "approval_required",
-                    f"Estimated step cost ${est:.3f} exceeds soft cap ${na.limit:.2f}",
-                    data=ctx.data["pending_approval"],
-                )
-                raise PauseRun("approval_required") from na
-            except BudgetExceeded as be:
-                raise StopRun(str(be)) from be
+        await _enforce_budget_and_policy(
+            clients,
+            emitter,
+            ctx,
+            action="run_validation_scorers",
+            estimate_usd=est,
+        )
         return "scorers"
 
     async def scorers(ctx: RunContext) -> str:
@@ -359,33 +484,18 @@ def build_discover_machine(clients: Clients, emitter: EventEmitter, persist_fn: 
         return "debate"
 
     async def debate_step(ctx: RunContext) -> str:
-        if clients.redis is not None:
-            budget = Budget(clients.redis, ctx.run_id)
-            if ctx.approved:
-                await budget.approve()
-            try:
-                await budget.charge(steps=1, cost=0.02)
-            except NeedsApproval as na:
-                ctx.data["pending_approval"] = {
-                    "action": "run_ideation_debate",
-                    "estimate_usd": 0.02,
-                    "spent_usd": na.used,
-                    "limit_usd": na.limit,
-                }
-                await emitter.emit(
-                    ctx,
-                    "approval_required",
-                    f"Ideation debate estimate $0.02 exceeds soft cap ${na.limit:.2f}",
-                    data=ctx.data["pending_approval"],
-                )
-                raise PauseRun("approval_required") from na
-            except BudgetExceeded as be:
-                raise StopRun(str(be)) from be
-
         if ctx.declined:
             ctx.data["survivors"] = []
             ctx.data["dropped"] = []
             return "rank"
+
+        await _enforce_budget_and_policy(
+            clients,
+            emitter,
+            ctx,
+            action="run_ideation_debate",
+            estimate_usd=0.02,
+        )
 
         res = await clients.ideation.post_json(
             "/debate",
@@ -404,7 +514,8 @@ def build_discover_machine(clients: Clients, emitter: EventEmitter, persist_fn: 
         return "validate_each"
 
     async def validate_each_step(ctx: RunContext) -> str:
-        sem = asyncio.Semaphore(3)
+        # Serialize per-idea validation so single-node llama.cpp does not queue >420s across ideas.
+        sem = asyncio.Semaphore(1)
         survivors = ctx.data.get("survivors") or []
 
         async def _val_one(idx: int, cand: dict[str, Any]) -> dict[str, Any]:
@@ -425,7 +536,7 @@ def build_discover_machine(clients: Clients, emitter: EventEmitter, persist_fn: 
                 done_ctx = await m.execute(sub_ctx)
                 return {"idea": cand, "verdict": done_ctx.result}
 
-        validated = await asyncio.gather(*[_val_one(i, c) for i, c in enumerate(survivors[:5])])
+        validated = await asyncio.gather(*[_val_one(i, c) for i, c in enumerate(survivors[:2])])
         ctx.data["validated"] = list(validated)
         return "rank"
 

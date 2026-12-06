@@ -1,7 +1,7 @@
 # M11 Verdict Engine configuration (mounted as ConfigMap "verdict-config").
 # Starting values from the project description §5.3; tuned values are recorded with a new
 # weights_version / engine_version (Guide §10).
-engine_version: m11@v1
+engine_version: m11@v2
 weights_version: w2
 
 presets:

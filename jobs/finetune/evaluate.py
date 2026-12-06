@@ -71,6 +71,7 @@ def score_record(
     raw_text: str | None,
     latency_ms: float,
     cost_usd: float,
+    strict: bool = True,
 ) -> dict[str, Any]:
     human_lbl = row["label"]
     valid_ids = set(row["valid_evidence_ids"])
@@ -83,7 +84,10 @@ def score_record(
     if raw_text is not None:
         try:
             parsed = extract_json(raw_text)
-            if isinstance(parsed, dict) and "abstained" in parsed and "evidence_ids" in parsed:
+            has_contract = (
+                isinstance(parsed, dict) and "abstained" in parsed and "evidence_ids" in parsed
+            )
+            if isinstance(parsed, dict) and (has_contract or (not strict and "score" in parsed)):
                 valid_json = True
                 ev_ids = parsed.get("evidence_ids") or []
                 if parsed.get("abstained"):
@@ -117,6 +121,13 @@ def score_record(
     }
 
 
+SCHEMA_SUFFIX = (
+    ' Return JSON only matching: {"score": 0..5 step 0.5 or null, '
+    '"confidence": 0..1, "evidence_ids": [<cited ids>], '
+    '"reason": "<short>", "abstained": true|false}.'
+)
+
+
 def run_openai_endpoint(
     rows: list[dict[str, Any]],
     *,
@@ -127,6 +138,8 @@ def run_openai_endpoint(
     out_price_per_m: float,
     delay: float = 0.0,
     max_tokens: int = 256,
+    include_schema: bool = False,
+    json_mode: bool = False,
 ) -> list[dict[str, Any]]:
     headers = {"Content-Type": "application/json"}
     if api_key:
@@ -135,13 +148,17 @@ def run_openai_endpoint(
     results: list[dict[str, Any]] = []
     with httpx.Client() as client:
         for idx, row in enumerate(rows, 1):
-            msgs = row["messages"][:2]
-            payload = {
+            msgs = [dict(m) for m in row["messages"][:2]]
+            if include_schema and msgs:
+                msgs[0] = {**msgs[0], "content": msgs[0]["content"] + SCHEMA_SUFFIX}
+            payload: dict[str, Any] = {
                 "model": model,
                 "messages": msgs,
                 "temperature": 0.0,
                 "max_tokens": max_tokens,
             }
+            if json_mode:
+                payload["response_format"] = {"type": "json_object"}
             t0 = time.perf_counter()
             raw_text: str | None = None
             cost = 0.0
@@ -193,11 +210,11 @@ def find_failure_example(
     by_base = {r["example_id"]: r for r in base_records}
     worst: tuple[float, dict[str, Any]] | None = None
     for r in ft_records:
-        ft_err = r["abs_error"] if r["abs_error"] is not None else 5.0
+        ft_err = float(r["abs_error"]) if r.get("abs_error") is not None else 5.0
         h = by_host.get(r["example_id"], {})
         b = by_base.get(r["example_id"], {})
-        h_err = h.get("abs_error") if h.get("abs_error") is not None else 5.0
-        b_err = b.get("abs_error") if b.get("abs_error") is not None else 5.0
+        h_err = float(h["abs_error"]) if h.get("abs_error") is not None else 5.0
+        b_err = float(b["abs_error"]) if b.get("abs_error") is not None else 5.0
         gap = ft_err - min(h_err, b_err)
         if not r["valid_json"] or not r["real_evidence"] or gap > 0:
             candidate = {
@@ -286,10 +303,12 @@ def main() -> None:
             base_url=os.environ.get("HOSTED_LLM_BASE_URL", "https://api.groq.com/openai/v1"),
             model=args.hosted_model or os.environ.get("HOSTED_LLM_MODEL", "qwen/qwen3.8-27b"),
             api_key=os.environ.get("HOSTED_LLM_API_KEY"),
-            in_price_per_m=0.05,
-            out_price_per_m=0.08,
+            in_price_per_m=0.15,
+            out_price_per_m=0.45,
             delay=args.hosted_delay,
-            max_tokens=args.hosted_max_tokens,
+            max_tokens=max(args.hosted_max_tokens, 400),
+            include_schema=True,
+            json_mode=True,
         )
         summary["models"]["hosted"] = compute_metrics(hosted_rec)
         summary["per_model_records"]["hosted"] = hosted_rec

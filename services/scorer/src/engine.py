@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import logging
@@ -19,6 +20,7 @@ from contracts.score import Dimension
 from .rubric_loader import render_prompts
 
 log = logging.getLogger(__name__)
+_LLAMA_SEM = asyncio.Semaphore(1)
 
 
 def scorer_mode() -> str:
@@ -110,22 +112,23 @@ async def _call_llama(
         "max_tokens": 180,
         "response_format": {"type": "json_object"},
     }
-    timeout = float(os.environ.get("LLAMA_TIMEOUT_S", "45"))
-    async with tracer.step(
-        "llm_call", tool="llama_server", input=json.dumps(messages), parent=parent_step
-    ) as rec:
-        rec.model = local_model_tag()
-        async with httpx.AsyncClient(timeout=timeout) as client:
-            resp = await client.post(url, json=payload)
-            resp.raise_for_status()
-            body = resp.json()
-        text = body["choices"][0]["message"]["content"]
-        usage = body.get("usage") or {}
-        rec.tokens_in = int(usage.get("prompt_tokens", 0))
-        rec.tokens_out = int(usage.get("completion_tokens", 0))
-        rec.cost_usd = 0.0
-        rec.output = text
-        return text
+    timeout = float(os.environ.get("LLAMA_TIMEOUT_S", "60"))
+    async with _LLAMA_SEM:
+        async with tracer.step(
+            "llm_call", tool="llama_server", input=json.dumps(messages), parent=parent_step
+        ) as rec:
+            rec.model = local_model_tag()
+            async with httpx.AsyncClient(timeout=timeout) as client:
+                resp = await client.post(url, json=payload)
+                resp.raise_for_status()
+                body = resp.json()
+            text = body["choices"][0]["message"]["content"]
+            usage = body.get("usage") or {}
+            rec.tokens_in = int(usage.get("prompt_tokens", 0))
+            rec.tokens_out = int(usage.get("completion_tokens", 0))
+            rec.cost_usd = 0.0
+            rec.output = text
+            return text
 
 
 async def _score_local(
@@ -172,7 +175,7 @@ async def _score_hosted(
         system_msg,
         user_msg,
         json_mode=True,
-        max_tokens=400,
+        max_tokens=1200,
         temperature=0.0,
         parent_step=parent_step,
     )
@@ -240,14 +243,26 @@ async def score_request(req: ScoreRequest, *, run_id: str | None = None) -> Dime
                     tracer=tracer,
                     parent_step=parent.step_id,
                 )
-                parent.model = out.model
-                parent.output = out.model_dump_json()
-                if cache_enabled:
-                    try:
-                        await set_json(get_redis(), ckey, out.model_dump(mode="json"), 600)
-                    except Exception:
-                        pass
-                return out
+                if (
+                    out.abstained
+                    and len(req.evidence) >= 2
+                    and os.environ.get("SCORER_FALLBACK_ON_ABSTAIN", "1") == "1"
+                ):
+                    FALLBACKS.labels(reason="local_abstain").inc()
+                    log.info(
+                        "local scorer abstained despite %d evidence items; using hosted",
+                        len(req.evidence),
+                    )
+                    _, system_msg, user_msg = render_prompts(req, compact=False)
+                else:
+                    parent.model = out.model
+                    parent.output = out.model_dump_json()
+                    if cache_enabled:
+                        try:
+                            await set_json(get_redis(), ckey, out.model_dump(mode="json"), 600)
+                        except Exception:
+                            pass
+                    return out
             except Exception as exc:
                 reason = "invalid_json" if isinstance(exc, ValueError) else "llama_error"
                 FALLBACKS.labels(reason=reason).inc()

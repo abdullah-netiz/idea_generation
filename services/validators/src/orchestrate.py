@@ -115,6 +115,7 @@ async def _call_scorer(
     features: dict[str, float],
     run_id: str | None,
     timeout_s: float,
+    scorer_sem: asyncio.Semaphore | None = None,
 ) -> DimensionScore:
     rubric = load_rubric(dimension)
     rubric_id = f"{rubric['dimension']}@v{rubric['version']}"
@@ -126,8 +127,9 @@ async def _call_scorer(
         evidence=evidence,
         features=features,
     )
-    try:
-        raw = await asyncio.wait_for(
+
+    async def _invoke() -> dict[str, Any]:
+        return await asyncio.wait_for(
             scorer.post_json(
                 "/score",
                 req.model_dump(mode="json"),
@@ -135,6 +137,13 @@ async def _call_scorer(
             ),
             timeout=timeout_s,
         )
+
+    try:
+        if scorer_sem is not None:
+            async with scorer_sem:
+                raw = await _invoke()
+        else:
+            raw = await _invoke()
         ds = DimensionScore.model_validate(raw)
     except Exception as exc:
         log.warning("scorer call failed for %s: %s", dimension, exc)
@@ -259,7 +268,8 @@ async def score_all_dimensions(
                 if k in analyst_feats
             }
 
-            # 3. Run all 6 dimension scorers (4 logical validation groups) in parallel
+            # 3. Run all 6 dimension scorers via semaphore (1 at a time) for CPU llama.cpp
+            scorer_sem = asyncio.Semaphore(1)
             scores = await asyncio.gather(
                 _call_scorer(
                     scorer,
@@ -270,6 +280,7 @@ async def score_all_dimensions(
                     features=demand_feats,
                     run_id=run_id,
                     timeout_s=timeout_s,
+                    scorer_sem=scorer_sem,
                 ),
                 _call_scorer(
                     scorer,
@@ -280,6 +291,7 @@ async def score_all_dimensions(
                     features=comp_feats,
                     run_id=run_id,
                     timeout_s=timeout_s,
+                    scorer_sem=scorer_sem,
                 ),
                 _call_scorer(
                     scorer,
@@ -290,6 +302,7 @@ async def score_all_dimensions(
                     features=comp_feats,
                     run_id=run_id,
                     timeout_s=timeout_s,
+                    scorer_sem=scorer_sem,
                 ),
                 _call_scorer(
                     scorer,
@@ -300,6 +313,7 @@ async def score_all_dimensions(
                     features=student_feats,
                     run_id=run_id,
                     timeout_s=timeout_s,
+                    scorer_sem=scorer_sem,
                 ),
                 _call_scorer(
                     scorer,
@@ -310,6 +324,7 @@ async def score_all_dimensions(
                     features=risk_feats,
                     run_id=run_id,
                     timeout_s=timeout_s,
+                    scorer_sem=scorer_sem,
                 ),
                 _call_scorer(
                     scorer,
@@ -320,6 +335,7 @@ async def score_all_dimensions(
                     features=student_feats,
                     run_id=run_id,
                     timeout_s=timeout_s,
+                    scorer_sem=scorer_sem,
                 ),
             )
 

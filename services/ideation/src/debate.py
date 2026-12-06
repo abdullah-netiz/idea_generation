@@ -101,6 +101,7 @@ async def _gather_evidence(
                 raw.append(ev)
     if not raw:
         return []
+    raw = raw[:10]
     try:
         san = await critic.post_json(
             "/sanitize-check",
@@ -118,7 +119,7 @@ async def _gather_evidence(
 def _format_evidence(items: list[EvidenceItem]) -> str:
     return (
         "\n".join(
-            f'<evidence id="{e.evidence_id}" source="{e.source}">{e.quote}</evidence>'
+            f'<evidence id="{e.evidence_id}" source="{e.source}">{e.quote[:300]}</evidence>'
             for e in items
         )
         or "<evidence>NONE</evidence>"
@@ -140,7 +141,7 @@ async def run_debate(
 
     kb = ServiceClient(s.kb_url, name="kb", timeout=20.0)
     analyst = ServiceClient(s.analyst_url, name="analyst", timeout=20.0)
-    critic = ServiceClient(s.critic_url, name="critic", timeout=20.0)
+    critic = ServiceClient(s.critic_url, name="critic", timeout=60.0)
 
     try:
         async with tracer.step("decision", tool="debate", input=f"rounds_max={cap}") as parent:
@@ -154,6 +155,8 @@ async def run_debate(
 
             evidence = await _gather_evidence(kb, critic, queries, run_id=run_id)
             valid_ev_ids = {e.evidence_id for e in evidence}
+            for g in gaps[:6]:
+                valid_ev_ids.update(str(eid) for eid in (g.get("evidence_ids") or []) if eid)
             ev_xml = _format_evidence(evidence)
             avail_h = profile.hours_per_week * profile.weeks_available * profile.team_size
 
@@ -170,7 +173,7 @@ async def run_debate(
                 load_prompt("ideator"),
                 ideator_user,
                 schema=_IdeatorOut,
-                max_tokens=900,
+                max_tokens=1600,
                 parent_step=parent.step_id,
             )
             raw_ideas: list[CandidateIdea] = id_res.parsed.ideas
@@ -216,6 +219,8 @@ async def run_debate(
                     log.warning("clone check skipped for %s: %s", cand.title, exc)
                 survivors.append(cand)
 
+            survivors = survivors[:3]
+
             # Debate loop: Gap Analyst -> Skeptic -> Critic (up to cap rounds)
             gap_llm = LLMClient(agent="gap_analyst", run_id=run_id, tracer=tracer)
             skeptic_llm = LLMClient(agent="skeptic", run_id=run_id, tracer=tracer)
@@ -234,7 +239,7 @@ async def run_debate(
                     load_prompt("gap_analyst"),
                     gap_user,
                     schema=_GapOut,
-                    max_tokens=700,
+                    max_tokens=1600,
                     parent_step=parent.step_id,
                 )
                 by_title = {e.idea_title: e for e in gap_res.parsed.enrichments}
@@ -271,7 +276,7 @@ async def run_debate(
                     load_prompt("skeptic"),
                     sk_user,
                     schema=_SkepticOut,
-                    max_tokens=700,
+                    max_tokens=1600,
                     parent_step=parent.step_id,
                 )
                 raw_objs = sk_res.parsed.objections
@@ -342,7 +347,7 @@ async def skeptic_object_for_idea(
     """Generate Skeptic objections for Validate step 6 / U8 challenge and verify via Critic."""
     s = get_settings()
     tracer = Tracer(run_id, "ideation")
-    critic = ServiceClient(s.critic_url, name="critic", timeout=20.0)
+    critic = ServiceClient(s.critic_url, name="critic", timeout=60.0)
     try:
         ev_xml = _format_evidence(evidence)
         sk_llm = LLMClient(agent="skeptic", run_id=run_id, tracer=tracer)
@@ -351,7 +356,12 @@ async def skeptic_object_for_idea(
             f"FOCUS CLAIM: {claim or 'overall viability'}\n"
             f"EVIDENCE:\n{ev_xml}"
         )
-        sk_res = await sk_llm.complete(load_prompt("skeptic"), user_msg, schema=_SkepticOut)
+        sk_res = await sk_llm.complete(
+            load_prompt("skeptic"),
+            user_msg,
+            schema=_SkepticOut,
+            max_tokens=1600,
+        )
         raw_objs = sk_res.parsed.objections[:3]
         if not raw_objs:
             return []

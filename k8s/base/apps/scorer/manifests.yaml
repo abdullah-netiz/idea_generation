@@ -72,7 +72,7 @@ spec:
             - {name: SCORER_MODE, value: local}
             - {name: SCORER_CACHE, value: "1"}
             - {name: LLAMA_URL, value: "http://127.0.0.1:8081"}
-            - {name: LLAMA_TIMEOUT_S, value: "90"}
+            - {name: LLAMA_TIMEOUT_S, value: "35"}
           startupProbe: {httpGet: {path: /health, port: http}, periodSeconds: 5, failureThreshold: 24}
           readinessProbe: {httpGet: {path: /ready, port: http}, periodSeconds: 10, timeoutSeconds: 3, failureThreshold: 3}
           livenessProbe: {httpGet: {path: /health, port: http}, periodSeconds: 20, timeoutSeconds: 3, failureThreshold: 3}

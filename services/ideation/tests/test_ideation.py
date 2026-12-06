@@ -223,3 +223,149 @@ def test_debate_drops_no_evidence_clones_and_fatal_objections_and_caps_rounds(
     assert dropped_reasons["NoEvidenceIdea"] == "no_valid_gap_evidence"
     assert dropped_reasons["CloneApp"].startswith("renamed_clone_similarity_")
     assert dropped_reasons["FatalFlawIdea"] == "defeated_by_supported_fatal_objection"
+
+
+@respx.mock
+def test_challenge_objections_filters_unsupported(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CRITIC_URL", "http://critic.test:8000")
+    monkeypatch.setenv("TOOLS_URL", "http://tools.test:8000")
+    respx.post("http://tools.test:8000/fetch").mock(
+        return_value=httpx.Response(
+            200,
+            json=_llm_body(
+                {
+                    "objections": [
+                        {
+                            "idea_title": "X",
+                            "dimension": "competition",
+                            "claim": "Backed objection",
+                            "evidence_ids": ["card_1#c0"],
+                            "severity": "moderate",
+                        },
+                        {
+                            "idea_title": "X",
+                            "dimension": "risk",
+                            "claim": "Unsupported guess",
+                            "evidence_ids": ["fake#c9"],
+                            "severity": "fatal",
+                        },
+                    ]
+                }
+            ),
+        )
+    )
+    respx.post("http://critic.test:8000/check").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "results": [
+                    {
+                        "text": "Backed objection",
+                        "status": "supported",
+                        "evidence_ids": ["card_1#c0"],
+                        "reason": "Verified",
+                    },
+                    {
+                        "text": "Unsupported guess",
+                        "status": "unsupported",
+                        "evidence_ids": [],
+                        "reason": "Missing",
+                    },
+                ]
+            },
+        )
+    )
+    c = TestClient(app)
+    resp = c.post(
+        "/challenge-objections",
+        json={
+            "run_id": "ch1",
+            "idea": "CLI helper",
+            "evidence": [
+                {
+                    "evidence_id": "card_1#c0",
+                    "card_id": "card_1",
+                    "quote": "Comp",
+                    "source": "hn",
+                    "url": "https://x.com",
+                    "retrieved_at": "2026-12-01T00:00:00Z",
+                }
+            ],
+        },
+    )
+    assert resp.status_code == 200
+    objs = resp.json()["objections"]
+    assert len(objs) == 1
+    assert objs[0]["claim"] == "Backed objection"
+
+
+@respx.mock
+def test_debate_early_stops_when_unchanged(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("KB_URL", "http://kb.test:8000")
+    monkeypatch.setenv("ANALYST_URL", "http://analyst.test:8000")
+    monkeypatch.setenv("CRITIC_URL", "http://critic.test:8000")
+    monkeypatch.setenv("TOOLS_URL", "http://tools.test:8000")
+
+    respx.post("http://kb.test:8000/search").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "items": [
+                    {
+                        "evidence_id": "card_1#c0",
+                        "card_id": "card_1",
+                        "quote": "Pain",
+                        "source": "hn",
+                        "url": "https://x.com",
+                        "retrieved_at": "2026-12-01T00:00:00Z",
+                    }
+                ],
+                "cache_hit": False,
+                "index_version": "v1",
+            },
+        )
+    )
+    respx.post("http://critic.test:8000/sanitize-check").mock(
+        side_effect=lambda req: httpx.Response(
+            200,
+            json={
+                "clean_texts": json.loads(req.content)["texts"],
+                "blocked_count": 0,
+                "flagged_indices": [],
+            },
+        )
+    )
+    respx.post("http://analyst.test:8000/features").mock(
+        return_value=httpx.Response(
+            200, json={"features": {"max_similarity_to_existing": 0.2}, "most_similar_card": None}
+        )
+    )
+    ideator_reply = _llm_body(
+        {
+            "ideas": [
+                {
+                    "title": "SolidIdea",
+                    "one_liner": "Good idea",
+                    "target_user": "devs",
+                    "core_features": ["a", "b", "c"],
+                    "gap_evidence_ids": ["card_1#c0"],
+                    "estimated_hours": 30,
+                }
+            ]
+        }
+    )
+    respx.post("http://tools.test:8000/fetch").mock(
+        side_effect=[
+            httpx.Response(200, json=ideator_reply),
+            httpx.Response(200, json=_llm_body({"additions": []})),
+            httpx.Response(200, json=_llm_body({"objections": []})),
+        ]
+    )
+    c = TestClient(app)
+    resp = c.post(
+        "/debate",
+        json={"run_id": "d_early", "profile": _profile(), "niches": [], "gaps": []},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["rounds_run"] == 1
+    assert [s["title"] for s in resp.json()["survivors"]] == ["SolidIdea"]

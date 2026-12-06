@@ -457,3 +457,111 @@ def test_verdict_redis_cache_and_whatif_contract(monkeypatch: pytest.MonkeyPatch
     assert w_resp.status_code == 200
     assert w_resp.json()["version"] == 2
     assert w_resp.json()["verdict"] == "GO"
+
+
+@respx.mock
+def test_clarify_asks_only_when_m11_min_max_differs(monkeypatch: pytest.MonkeyPatch) -> None:
+    from src.workflows import Clients, _question_flips_verdict
+
+    monkeypatch.setenv("VERDICT_URL", "http://verdict.test:8000")
+    # Case 1: invariant verdicts -> False (do not ask)
+    route = respx.post("http://verdict.test:8000/verdict").mock(
+        return_value=httpx.Response(200, json={"verdict": "PIVOT"})
+    )
+    clients = Clients(FakeRedis())
+    ctx = RunContext(run_id="r_probe", kind="validate", profile=_profile(), idea_text="AI helper")
+    import asyncio
+
+    flipped_same = asyncio.run(
+        _question_flips_verdict(clients, ctx, {"field": "target_user"}, "r2")
+    )
+    assert flipped_same is False
+    assert route.call_count == 2
+
+    # Case 2: min gives NO-GO, max gives GO -> True (ask)
+    respx.post("http://verdict.test:8000/verdict").mock(
+        side_effect=[
+            httpx.Response(200, json={"verdict": "NO-GO"}),
+            httpx.Response(200, json={"verdict": "GO"}),
+        ]
+    )
+    flipped_diff = asyncio.run(
+        _question_flips_verdict(clients, ctx, {"field": "scope_hours"}, "r2")
+    )
+    asyncio.run(clients.aclose())
+    assert flipped_diff is True
+
+
+@respx.mock
+def test_critic_approval_policy_ask_and_deny(monkeypatch: pytest.MonkeyPatch) -> None:
+    import asyncio
+
+    from src.fsm import StopRun
+    from src.workflows import Clients, _enforce_budget_and_policy
+
+    monkeypatch.setenv("CRITIC_URL", "http://critic.test:8000")
+    redis = FakeRedis()
+    emitter = EventEmitter(redis)
+    clients = Clients(redis)
+    ctx = RunContext(run_id="r_pol", kind="validate", profile=_profile(), idea_text="Idea")
+
+    respx.post("http://critic.test:8000/approval-policy").mock(
+        return_value=httpx.Response(
+            200,
+            json={"decision": "ask", "reason": "exceeds soft cap", "remaining_hard_usd": 0.2},
+        )
+    )
+    with pytest.raises(PauseRun):
+        asyncio.run(
+            _enforce_budget_and_policy(
+                clients, emitter, ctx, action="run_validation_scorers", estimate_usd=0.06
+            )
+        )
+    assert ctx.data["pending_approval"]["action"] == "run_validation_scorers"
+
+    respx.post("http://critic.test:8000/approval-policy").mock(
+        return_value=httpx.Response(
+            200,
+            json={"decision": "deny", "reason": "exceeds hard cap", "remaining_hard_usd": 0.0},
+        )
+    )
+    with pytest.raises(StopRun):
+        asyncio.run(
+            _enforce_budget_and_policy(
+                clients, emitter, ctx, action="run_validation_scorers", estimate_usd=0.30
+            )
+        )
+    asyncio.run(clients.aclose())
+
+
+@respx.mock
+def test_decline_skips_budget_loop_and_finishes(monkeypatch: pytest.MonkeyPatch) -> None:
+    import asyncio
+
+    from src.workflows import Clients, build_discover_machine
+
+    monkeypatch.setenv("PROFILE_URL", "http://profile.test:8000")
+    monkeypatch.setenv("CRITIC_URL", "http://critic.test:8000")
+    monkeypatch.setenv("ANALYST_URL", "http://analyst.test:8000")
+    monkeypatch.setenv("IDEATION_URL", "http://ideation.test:8000")
+
+    respx.get("http://analyst.test:8000/niches").mock(return_value=httpx.Response(200, json=[]))
+    respx.get("http://analyst.test:8000/gaps").mock(return_value=httpx.Response(200, json=[]))
+    respx.post("http://critic.test:8000/approval-policy").mock(
+        return_value=httpx.Response(
+            200, json={"decision": "ask", "reason": "soft cap", "remaining_hard_usd": 0.25}
+        )
+    )
+    clients = Clients(FakeRedis())
+    emitter = EventEmitter(FakeRedis())
+    ctx = RunContext(run_id="r_decl", kind="discover", profile=_profile(), state="niches")
+    machine = build_discover_machine(clients, emitter, persist_fn=None)
+    paused = asyncio.run(machine.execute(ctx))
+    assert paused.status == "waiting_user"
+
+    paused.declined = True
+    paused.status = "running"
+    finished = asyncio.run(machine.execute(paused))
+    asyncio.run(clients.aclose())
+    assert finished.status == "done"
+    assert finished.result["ranked_ideas"] == []

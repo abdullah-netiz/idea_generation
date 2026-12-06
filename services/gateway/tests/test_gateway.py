@@ -158,3 +158,52 @@ def test_sse_replay_order(monkeypatch: pytest.MonkeyPatch) -> None:
     events = [json.loads(line[6:]) for line in resp.text.splitlines() if line.startswith("data: ")]
     assert [e["seq"] for e in events] == [1, 2]
     assert events[-1]["type"] == "result"
+
+
+@respx.mock
+def test_profile_and_verdict_routes(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake_redis = FakeRedis()
+    monkeypatch.setattr("src.main.get_redis", lambda *a, **kw: fake_redis)
+    monkeypatch.setenv("PROFILE_URL", "http://profile.test:8000")
+    respx.post("http://profile.test:8000/users/verify").mock(
+        return_value=httpx.Response(200, json={"user_id": "u_1"})
+    )
+    respx.get("http://profile.test:8000/profiles/u_1").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "user_id": "u_1",
+                "profile_version": 1,
+                "skills": ["python"],
+                "hours_per_week": 10,
+                "weeks_available": 10,
+                "team_size": 1,
+                "compute": "laptop",
+                "goal": "portfolio",
+                "interests": [],
+            },
+        )
+    )
+    respx.get("http://profile.test:8000/compare?a=i1&b=i2").mock(
+        return_value=httpx.Response(200, json={"ideas": [], "dimensions": []})
+    )
+    c = TestClient(app)
+    tok = c.post("/auth/login", json={"email": "a@b.com", "password": "pw"}).json()["access_token"]
+    h = {"Authorization": f"Bearer {tok}"}
+    assert c.get("/profile", headers=h).status_code == 200
+    assert c.get("/compare?a=i1&b=i2", headers=h).status_code == 200
+
+
+@respx.mock
+def test_sse_ownership_forbids_other_user(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake_redis = FakeRedis()
+    fake_redis.kv["run_owner:run_other"] = "u_other"
+    monkeypatch.setattr("src.main.get_redis", lambda *a, **kw: fake_redis)
+    monkeypatch.setenv("PROFILE_URL", "http://profile.test:8000")
+    respx.post("http://profile.test:8000/users/verify").mock(
+        return_value=httpx.Response(200, json={"user_id": "u_1"})
+    )
+    c = TestClient(app)
+    tok = c.post("/auth/login", json={"email": "a@b.com", "password": "pw"}).json()["access_token"]
+    resp = c.get("/runs/run_other/events", headers={"Authorization": f"Bearer {tok}"})
+    assert resp.status_code == 403

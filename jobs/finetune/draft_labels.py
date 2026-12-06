@@ -205,6 +205,7 @@ def main() -> None:
             valid_ids = set(row["valid_evidence_ids"])
 
             train_sys, train_usr = compact_user_for_training(row, rubric)
+            label: dict[str, Any]
             if not valid_ids:
                 label = {
                     "score": None,
