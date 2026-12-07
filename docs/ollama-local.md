@@ -12,9 +12,33 @@ change. Groq stays the default in `k8s/base`. The switch lives in `k8s/overlays/
 | M5 allow-list entry `172.18.0.100` (`llm: true`, `timeout_s: 120`) | `config/tools.yaml` |
 | tools → `172.18.0.100:11434` only | `k8s/overlays/local/allow-tools-ollama.yaml` |
 | notional price for `qwen2.5:7b-instruct` (real spend is 0) | `config/llm_prices.yaml` |
+| scorer model on the GPU (below) | `k8s/overlays/local/scorer-gpu-ollama.yaml`, `allow-scorer-ollama.yaml` |
 
 The price is notional on purpose. It is the price of the Groq model it replaces, so the per-run
 budget gate and the U4 approval dialog still trigger. No money is spent.
+
+## The scorer (M10) on the GPU too
+
+The fine-tuned scorer GGUF also runs in Ollama. It is the same file as release `model-v2`
+(`scorer-v2b-q4.gguf`, sha256 `47ee5253…`), created as model `scorer-lora:v2`:
+
+```bash
+printf 'FROM /path/to/scorer-v2b-q4.gguf\nPARAMETER temperature 0\nPARAMETER num_ctx 4096\n' > Modelfile
+OLLAMA_HOST=127.0.0.1:11434 ~/ollama/bin/ollama create scorer-lora:v2 -f Modelfile
+```
+
+Ollama applies the chat template stored in the GGUF (Qwen ChatML, the one used in training).
+`k8s/overlays/local/scorer-gpu-ollama.yaml` points the scorer at the bridge and sets
+`LLAMA_URL`, `SCORER_MODEL_TAG=scorer-lora:v2` and `LLAMA_MAX_INFLIGHT=3`. It also sets
+`SCORER_MAX_INFLIGHT=3` on validators. `allow-scorer-ollama.yaml` lets the scorer pod reach
+the bridge address only. The CPU llama.cpp sidecar stays in `k8s/base`.
+
+Same 72 hand-checked test examples (`jobs/finetune/results/v2/`):
+
+| v2b GGUF | MAE | within 1 pt | valid JSON | real evidence | p50 latency |
+|----------|-----|-------------|------------|---------------|-------------|
+| llama.cpp CPU, 4 threads | 1.179 | 64.2% | 100% | 80.6% | 4,687 ms |
+| Ollama GPU (RTX 4000 Ada) | 1.254 | 63.1% | 100% | 86.1% | 463 ms |
 
 ## Why a bridge container
 
