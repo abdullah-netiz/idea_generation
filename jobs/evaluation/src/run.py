@@ -140,6 +140,10 @@ async def validate_one(
             "run_id": verdict.run_id or run_id,
             "score": verdict.score,
             "confidence": verdict.confidence,
+            "n_sources": verdict.n_sources,
+            "n_platforms": verdict.n_platforms,
+            "profile": item["profile"],
+            "scores": [s.model_dump(mode="json") for s in verdict.scores],
             "evidence_ids": sorted(
                 {eid for s in verdict.scores if not s.abstained for eid in s.evidence_ids}
             ),

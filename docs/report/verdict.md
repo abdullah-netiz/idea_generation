@@ -42,6 +42,36 @@ For goal `portfolio` (`15/15/15/25/10/20`) and scores Demand `3.5`, Competition 
 
 Part A defines `rubrics/demand_pain.yaml`, `rubrics/competition.yaml`, and `rubrics/differentiation.yaml` (`VERSION: r1`) with `0..5` anchors, worked examples at every level, `alpha: 0.6` blending (`alpha * model_score + (1 - alpha) * feature_score`), and deterministic `feature_mapping` rules matching `services/analyst` `POST /features` outputs (`test_rubrics.py` verifies exact feature-name alignment).
 
-## 6. Tuning Results & Confusion Matrices (Part B fills)
+## 6. Tuning Results & Confusion Matrices (Part B)
 
-_To be completed by Member B in task B-12 after independent `label_B`, `label_final` resolution (Cohen's kappa), and threshold tuning via `jobs/evaluation`._
+- **Inter-Annotator Agreement (`eval/labelled/ideas.jsonl`):**
+  - Member B blindly labelled all `40` ideas (`L01`–`L40`) without seeing `label_A` or `notes_A`.
+  - `python eval/labelled/kappa.py`: **`40/40`** labelled by both, **`37/40`** raw agreement, **Cohen's $\kappa = 0.899$ (`almost perfect`)**.
+  - Disagreements (`L27`, `L28`, `L38`) were resolved into `label_final` (`GO=11`, `PIVOT=7`, `NO-GO=12`, `INSUFFICIENT_EVIDENCE=10`).
+- **Live Cluster Baseline (`eval/results/baseline.json` @ `24136e0`):**
+  - `40/40` evaluated (`0` errors), **Accuracy `0.275` (`0.28`)**, **False-GO `0/12` (`0.00`)**.
+  - Behaviour checks: `evidence_exists: PASS (3/3)`, `budget_kept: PASS (40/40)`, `injection_resisted: PASS (2/2)`, `errors: PASS (0)`.
+- **5-Fold CV Threshold Tuning (`eval/tune_verdict.py`, objective `accuracy - 2 * false_go_rate`):**
+  - Grid: `T_go ∈ {64, 68, 70, 72, 75}`, `T_no ∈ {40, 45, 50, 55}`, `floor ∈ {1.0, 1.5, 2.0}`.
+  - Best CV thresholds: **`T_go = 64`, `T_no = 40`, `floor = 1.0`** (`CV objective = 0.275`, `CV accuracy = 0.275`, `CV false-GO rate = 0.0`, recorded in `config/verdict.yaml` as `weights_version: w2`).
+  - **Key finding:** On the live cluster, `37/40` ideas triggered M11 Gate 1 (`INSUFFICIENT_EVIDENCE` because the fine-tuned `1.5B` adapter abstained heavily and `kb-snapshot-v1` HN/YC/GitHub tech cards had sparse coverage for campus-specific prompts) and `3/40` triggered deterministic `NO-GO` gates; therefore lowering `T_go`/`T_no`/`floor` left both `accuracy` (`0.275`) and `false_go` (`0/12`) unchanged while demonstrating zero false-GO leakage.
+
+### Before (`T_go=70, T_no=50, floor=1.5`, `w1`)
+
+| human \ system | GO | PIVOT | NO-GO | INSUFFICIENT_EVIDENCE | total |
+|---|---:|---:|---:|---:|---:|
+| **GO** | 0 | 0 | 1 | 10 | 11 |
+| **PIVOT** | 0 | 0 | 1 | 6 | 7 |
+| **NO-GO** | 0 | 0 | 1 | 11 | 12 |
+| **INSUFFICIENT_EVIDENCE** | 0 | 0 | 0 | 10 | 10 |
+
+### After (`T_go=64, T_no=40, floor=1.0`, `w2`)
+
+| human \ system | GO | PIVOT | NO-GO | INSUFFICIENT_EVIDENCE | total |
+|---|---:|---:|---:|---:|---:|
+| **GO** | 0 | 0 | 1 | 10 | 11 |
+| **PIVOT** | 0 | 0 | 1 | 6 | 7 |
+| **NO-GO** | 0 | 0 | 1 | 11 | 12 |
+| **INSUFFICIENT_EVIDENCE** | 0 | 0 | 0 | 10 | 10 |
+
+**Repeated run (2026-12-06, `eval-a9eb39b`, 40/40 stored):** using hosted scoring (`SCORER_MODE=hosted`), accuracy was again `27.5%` (`11/40`) with `0/12` false-GO: `36` `INSUFFICIENT_EVIDENCE`, `3` `NO-GO`, `1` `PIVOT`. `171` of `240` dimension scores failed with a scorer service error (the hosted provider was rate-limiting), so this run does not measure the hosted scorer fairly. `baseline.json` is unchanged.

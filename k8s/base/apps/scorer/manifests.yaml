@@ -1,0 +1,105 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scorer
+  labels: {app: scorer, tier: app}
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels: {app: scorer}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  template:
+    metadata:
+      labels: {app: scorer, tier: app}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: llama-server
+          image: ghcr.io/ggml-org/llama.cpp:server
+          imagePullPolicy: IfNotPresent
+          args:
+            - "-m"
+            - "/models/scorer-q4.gguf"
+            - "--host"
+            - "0.0.0.0"
+            - "--port"
+            - "8081"
+            - "-c"
+            - "2048"
+            - "-t"
+            - "4"
+            - "--parallel"
+            - "1"
+          ports: [{name: llama, containerPort: 8081}]
+          startupProbe: {httpGet: {path: /health, port: llama}, periodSeconds: 5, failureThreshold: 24}
+          readinessProbe: {httpGet: {path: /health, port: llama}, periodSeconds: 10, timeoutSeconds: 3, failureThreshold: 3}
+          livenessProbe: {httpGet: {path: /health, port: llama}, periodSeconds: 20, timeoutSeconds: 3, failureThreshold: 3}
+          resources:
+            requests: {cpu: 250m, memory: 1Gi}
+            limits: {cpu: 4000m, memory: 2Gi}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+            - {name: models, mountPath: /models, readOnly: true}
+        - name: scorer
+          image: ghcr.io/abdullah-netiz/idea-gen-scorer:dev
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8000}]
+          envFrom:
+            - configMapRef: {name: services-config}
+          env:
+            - {name: SERVICE_NAME, value: scorer}
+            - {name: HOME, value: /tmp}
+            - {name: SCORER_MODE, value: local}
+            - {name: SCORER_CACHE, value: "1"}
+            - {name: LLAMA_URL, value: "http://127.0.0.1:8081"}
+            - {name: LLAMA_TIMEOUT_S, value: "35"}
+          startupProbe: {httpGet: {path: /health, port: http}, periodSeconds: 5, failureThreshold: 24}
+          readinessProbe: {httpGet: {path: /ready, port: http}, periodSeconds: 10, timeoutSeconds: 3, failureThreshold: 3}
+          livenessProbe: {httpGet: {path: /health, port: http}, periodSeconds: 20, timeoutSeconds: 3, failureThreshold: 3}
+          resources:
+            requests: {cpu: 50m, memory: 96Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+            - {name: models-config, mountPath: /app/config/models.yaml, subPath: models.yaml, readOnly: true}
+            - {name: llm-prices-config, mountPath: /app/config/llm_prices.yaml, subPath: llm_prices.yaml, readOnly: true}
+      volumes:
+        - {name: tmp, emptyDir: {sizeLimit: 128Mi}}
+        - {name: models, persistentVolumeClaim: {claimName: models}}
+        - {name: models-config, configMap: {name: models-config}}
+        - {name: llm-prices-config, configMap: {name: llm-prices-config}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: scorer
+  labels: {app: scorer, tier: app}
+spec:
+  selector: {app: scorer}
+  ports: [{name: http, port: 8000, targetPort: http}]
