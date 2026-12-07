@@ -53,10 +53,12 @@ spec:
             - {name: tmp, mountPath: /tmp}
             - {name: verdict-config, mountPath: /app/config/verdict.yaml, subPath: verdict.yaml, readOnly: true}
             - {name: budgets-config, mountPath: /app/config/budgets.yaml, subPath: budgets.yaml, readOnly: true}
+            - {name: models-config, mountPath: /app/config/models.yaml, subPath: models.yaml, readOnly: true}
       volumes:
         - {name: tmp, emptyDir: {sizeLimit: 128Mi}}
         - {name: verdict-config, configMap: {name: verdict-config}}
         - {name: budgets-config, configMap: {name: budgets-config}}
+        - {name: models-config, configMap: {name: models-config}}
 ---
 apiVersion: v1
 kind: Service

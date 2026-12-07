@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 from typing import Any
 
 from common.config import load_config
@@ -21,6 +22,24 @@ from .features_util import (
 )
 
 log = logging.getLogger(__name__)
+
+
+_SCORER_SEM: asyncio.Semaphore | None = None
+
+
+def scorer_semaphore() -> asyncio.Semaphore:
+    """One queue for M10 calls across all requests in this process.
+
+    The local scorer (llama.cpp on CPU) serves one call at a time. With a per-request queue,
+    concurrent ideas (evaluation job, Discover) piled their calls up inside the scorer pod,
+    where waiting counted against each call's timeout (`timeouts_s.scorer`). Queuing here
+    instead means the timeout covers only the call itself. SCORER_MAX_INFLIGHT (default 1)
+    raises the limit for a hosted or GPU scorer.
+    """
+    global _SCORER_SEM
+    if _SCORER_SEM is None:
+        _SCORER_SEM = asyncio.Semaphore(max(1, int(os.environ.get("SCORER_MAX_INFLIGHT", "1"))))
+    return _SCORER_SEM
 
 
 def _scorer_timeout() -> float:
@@ -268,8 +287,8 @@ async def score_all_dimensions(
                 if k in analyst_feats
             }
 
-            # 3. Run all 6 dimension scorers via semaphore (1 at a time) for CPU llama.cpp
-            scorer_sem = asyncio.Semaphore(1)
+            # 3. Run all 6 dimension scorers through the process-wide scorer queue
+            scorer_sem = scorer_semaphore()
             scores = await asyncio.gather(
                 _call_scorer(
                     scorer,

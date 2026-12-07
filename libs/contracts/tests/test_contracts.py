@@ -145,3 +145,11 @@ def test_export_writes_schemas(tmp_path):
     paths = export(tmp_path)
     names = {p.name for p in paths}
     assert "Verdict.json" in names and "IdeaCard.json" in names
+
+
+def test_verdict_accepts_cache_hit_flag():
+    """M3 marks verdicts served from its cache; the strict contract must accept the flag."""
+    from contracts import Verdict
+
+    fields = Verdict.model_fields
+    assert "cache_hit" in fields and fields["cache_hit"].default is False

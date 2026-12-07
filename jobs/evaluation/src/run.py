@@ -239,7 +239,7 @@ async def run_eval(
     agentops_url: str,
     sha: str,
     concurrency: int = 3,
-    timeout_s: float = 300.0,
+    timeout_s: float = 480.0,
     evidence_sample: int = MAX_EVIDENCE_CHECKS,
 ) -> dict[str, Any]:
     items = load_labelled(labelled_path)
@@ -328,7 +328,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--concurrency", type=int, default=3)
     ap.add_argument("--kb-url", default=s.kb_url)
     ap.add_argument("--agentops-url", default=s.agentops_url)
-    ap.add_argument("--timeout", type=float, default=300.0, help="per-idea timeout (s)")
+    ap.add_argument(
+        "--timeout",
+        type=float,
+        default=480.0,
+        help="per-idea timeout (s); above M3's 420 s validators timeout",
+    )
     args = ap.parse_args(argv)
 
     sha = git_sha()
