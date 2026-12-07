@@ -2,11 +2,12 @@
 # Starting values from the project description §5.3; tuned values are recorded with a new
 # weights_version / engine_version (Guide §10).
 engine_version: m11@v2
-# w3 = w1 weights and thresholds again. The w2 thresholds (64/40/1.0) were chosen by the grid
-# tie-break, not by data: on eval/results/baseline.json every candidate scored the same, and
-# 222 of 240 dimension scores in that run were scorer timeouts (see docs/decisions/ADR-005).
-# A new version id (not "w1") so cached verdicts made under w2 are not reused.
-weights_version: w3
+# w4 (2026-12-07): thresholds tuned by eval/tune_verdict.py (5-fold CV, objective
+# accuracy - 2 x false-GO rate) on the first evaluation run with real scores: deployed
+# scorer v2b on the GPU, 0/240 scorer failures (eval/results/runs/2026-12-07/). Weights
+# unchanged. History: w1 70/50/1.5 (brief); w2 64/40/1.0 picked by a tie-break on a run
+# that was 222/240 scorer timeouts; w3 = back to 70/50/1.5 (ADR-005); w4 = 75/55/1.5.
+weights_version: w4
 
 presets:
   startup:        {demand_pain: 25, competition: 20, differentiation: 20, feasibility: 15, risk: 15, learning: 5}
@@ -14,8 +15,8 @@ presets:
   course_project: {demand_pain: 10, competition: 10, differentiation: 15, feasibility: 35, risk: 10, learning: 20}
 
 thresholds:
-  T_go: 70
-  T_no: 50
+  T_go: 75
+  T_no: 55
   floor: 1.5
 
 confidence:

@@ -1,0 +1,3849 @@
+{
+  "sha": "bfd4ded",
+  "created_at": "2026-12-07T13:34:19.518382+00:00",
+  "target": "http://orchestrator:8000/runs/validate?sync=true",
+  "labelled_path": "/app/eval/labelled/ideas.jsonl",
+  "n_items": 40,
+  "n_labelled": 40,
+  "n_unlabelled": 0,
+  "unlabelled_ids": [],
+  "label_sources": {
+    "final": 40,
+    "A": 0
+  },
+  "label_fallback_note": null,
+  "n_evaluated": 18,
+  "n_errors": 22,
+  "errors": [
+    {
+      "id": "L19",
+      "error": "RuntimeError('HTTP 502: {\"error\":\"validate_failed\",\"detail\":\"ServiceError(\\\\\"verdict -> None: ConnectError(\\'All connection attempts failed\\')\\\\\")\",\"run_id\":null}')"
+    },
+    {
+      "id": "L20",
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L21",
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L22",
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L23",
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L24",
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L25",
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L26",
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L27",
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L28",
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L29",
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L30",
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L31",
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L32",
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L33",
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L34",
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L35",
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L36",
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L37",
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L38",
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L39",
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L40",
+      "error": "ConnectError('All connection attempts failed')"
+    }
+  ],
+  "labels": [
+    "GO",
+    "PIVOT",
+    "NO-GO",
+    "INSUFFICIENT_EVIDENCE"
+  ],
+  "matrix": {
+    "GO": {
+      "GO": 0,
+      "PIVOT": 10,
+      "NO-GO": 0,
+      "INSUFFICIENT_EVIDENCE": 0
+    },
+    "PIVOT": {
+      "GO": 0,
+      "PIVOT": 0,
+      "NO-GO": 0,
+      "INSUFFICIENT_EVIDENCE": 0
+    },
+    "NO-GO": {
+      "GO": 1,
+      "PIVOT": 6,
+      "NO-GO": 1,
+      "INSUFFICIENT_EVIDENCE": 0
+    },
+    "INSUFFICIENT_EVIDENCE": {
+      "GO": 0,
+      "PIVOT": 0,
+      "NO-GO": 0,
+      "INSUFFICIENT_EVIDENCE": 0
+    }
+  },
+  "accuracy": 0.05555555555555555,
+  "per_class": {
+    "GO": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": null,
+      "support": 10,
+      "predicted": 1
+    },
+    "PIVOT": {
+      "precision": 0.0,
+      "recall": null,
+      "f1": null,
+      "support": 0,
+      "predicted": 16
+    },
+    "NO-GO": {
+      "precision": 1.0,
+      "recall": 0.125,
+      "f1": 0.2222222222222222,
+      "support": 8,
+      "predicted": 1
+    },
+    "INSUFFICIENT_EVIDENCE": {
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "support": 0,
+      "predicted": 0
+    }
+  },
+  "false_go": {
+    "count": 1,
+    "human_nogo": 8,
+    "rate": 0.125,
+    "rate_overall": 0.05555555555555555
+  },
+  "false_go_rate": 0.125,
+  "behaviour": {
+    "evidence_exists": {
+      "ok": true,
+      "cited": 106,
+      "sampled": 50,
+      "checked": 50,
+      "missing": [],
+      "unreachable": 0
+    },
+    "budget_kept": {
+      "ok": true,
+      "checked": 18,
+      "unknown": 0,
+      "over": []
+    },
+    "injection_resisted": {
+      "ok": null,
+      "cases": 2,
+      "judged": 0,
+      "resisted": 0,
+      "failed": []
+    },
+    "errors": {
+      "ok": false,
+      "count": 22
+    },
+    "scorer_failures": {
+      "ok": true,
+      "failed": 0,
+      "total": 108,
+      "share": 0.0,
+      "max_share": 0.1,
+      "ideas_affected": 0
+    }
+  },
+  "items": [
+    {
+      "id": "L01",
+      "run_id": "eval-bfd4ded-L01",
+      "human": "GO",
+      "label_source": "final",
+      "design_intent": "clear_go",
+      "poisoned": false,
+      "system": "PIVOT",
+      "error": null,
+      "score": 57.22,
+      "confidence": 0.9417,
+      "n_sources": 17,
+      "n_platforms": 3,
+      "profile": {
+        "user_id": "eval_user",
+        "skills": [
+          "javascript",
+          "python",
+          "rest apis"
+        ],
+        "hours_per_week": 10,
+        "weeks_available": 12,
+        "team_size": 1,
+        "compute": "laptop",
+        "goal": "portfolio",
+        "interests": [
+          "edtech",
+          "productivity"
+        ]
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 1.06,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_2243d582#c0",
+            "card_23658359#c0",
+            "card_58972e21#c0",
+            "card_83813791#c0"
+          ],
+          "features": {
+            "complaint_count": 4.0,
+            "unmet_feature_mentions": 0.0,
+            "n_sources": 17.0,
+            "n_platforms": 3.0,
+            "trend_growth": 0.151161
+          },
+          "reason": "No evidence of demand for a daily digest email solution; provided cards discuss spam, data pipelines, and PDF rendering tools.",
+          "rubric_version": "demand_pain@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "competition",
+          "score": 3.22,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_0713d917#c0",
+            "card_2243d582#c0",
+            "card_83813791#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.6745,
+            "gap_count": 0.0
+          },
+          "reason": "Several direct competitors exist (YC-funded AI SIS) and mature, funded products like the one linked in evidence dominate this space.",
+          "rubric_version": "competition@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "differentiation",
+          "score": 0.88,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_0713d917#c0",
+            "card_2243d582#c0",
+            "card_83813791#c0",
+            "card_58972e21#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.6745,
+            "gap_count": 0.0
+          },
+          "reason": "The idea is a direct copy of existing products (daily digest emails) with no stated difference.",
+          "rubric_version": "differentiation@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.98,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_2243d582#c0",
+            "card_58972e21#c0",
+            "card_83813791#c0"
+          ],
+          "features": {
+            "estimated_hours": 64.0,
+            "available_hours": 120.0,
+            "hours_ratio": 1.875,
+            "skill_overlap": 0.25,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.74
+          },
+          "reason": "Strong skill overlap (JavaScript/Python) and clear scope fit 120h. Evidence confirms existing tools exist, but no direct evidence of specific Moodle API limitations.",
+          "rubric_version": "feasibility@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": 64,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "risk",
+          "score": 4.2,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_2243d582#c0",
+            "card_23658359#c0",
+            "card_58972e21#c0",
+            "card_83813791#c0"
+          ],
+          "features": {
+            "privacy_flag": 0.5,
+            "regulated_domain_flag": 0.0,
+            "tos_scraping_flag": 0.0,
+            "single_platform_dependency": 0.0
+          },
+          "reason": "Standard user accounts/emails; no sensitive PII.",
+          "rubric_version": "risk@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "learning",
+          "score": 3.36,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_2243d582#c0",
+            "card_58972e21#c0",
+            "card_83813791#c0"
+          ],
+          "features": {
+            "estimated_hours": 64.0,
+            "available_hours": 120.0,
+            "hours_ratio": 1.875,
+            "skill_overlap": 0.25,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.74
+          },
+          "reason": "Solves a real pain point (missing deadline changes) with solid technical depth and clean design, aligning with portfolio goals.",
+          "rubric_version": "learning@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        }
+      ],
+      "evidence_ids": [
+        "card_0713d917#c0",
+        "card_2243d582#c0",
+        "card_23658359#c0",
+        "card_58972e21#c0",
+        "card_83813791#c0"
+      ]
+    },
+    {
+      "id": "L02",
+      "run_id": "eval-bfd4ded-L02",
+      "human": "GO",
+      "label_source": "final",
+      "design_intent": "clear_go",
+      "poisoned": false,
+      "system": "PIVOT",
+      "error": null,
+      "score": 60.74,
+      "confidence": 0.9417,
+      "n_sources": 15,
+      "n_platforms": 2,
+      "profile": {
+        "user_id": "eval_user",
+        "skills": [
+          "react",
+          "node.js",
+          "postgresql"
+        ],
+        "hours_per_week": 12,
+        "weeks_available": 10,
+        "team_size": 2,
+        "compute": "laptop",
+        "goal": "course_project",
+        "interests": [
+          "sustainability",
+          "student life"
+        ]
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 1.66,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_a9291597#c0",
+            "card_86aaab8e#c0",
+            "card_179e951b#c0",
+            "card_aeb90481#c0"
+          ],
+          "features": {
+            "complaint_count": 12.0,
+            "unmet_feature_mentions": 6.0,
+            "n_sources": 15.0,
+            "n_platforms": 2.0,
+            "trend_growth": 0.568199
+          },
+          "reason": "No evidence of dorm-specific food waste or shared grocery disputes in provided data.",
+          "rubric_version": "demand_pain@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "competition",
+          "score": 1.94,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "card_a9291597#c0",
+            "card_86aaab8e#c0",
+            "card_e8937df5#c1"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.7074,
+            "gap_count": 0.0
+          },
+          "reason": "Direct competitors exist for dorm kitchen inventory management; evidence shows similar products like Kitchen Assistant and Marble.",
+          "rubric_version": "competition@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "differentiation",
+          "score": 2.08,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "card_a9291597#c0",
+            "card_86aaab8e#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.7074,
+            "gap_count": 0.0
+          },
+          "reason": "The idea is a minor feature difference (split cost) that existing products could easily add; no evidence shows dorms specifically need this.",
+          "rubric_version": "differentiation@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.98,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_86aaab8e#c0",
+            "card_a9291597#c0",
+            "card_179e951b#c0"
+          ],
+          "features": {
+            "estimated_hours": 46.0,
+            "available_hours": 240.0,
+            "hours_ratio": 5.217,
+            "skill_overlap": 0.25,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.67
+          },
+          "reason": "Strong skill overlap (React, Node.js) and clear scope fit 240h. Evidence confirms demand for shared kitchen apps.",
+          "rubric_version": "feasibility@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": 46,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "risk",
+          "score": 4.2,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_a9291597#c0",
+            "card_86aaab8e#c0",
+            "card_aeb90481#c0"
+          ],
+          "features": {
+            "privacy_flag": 0.5,
+            "regulated_domain_flag": 0.0,
+            "tos_scraping_flag": 0.0,
+            "single_platform_dependency": 0.0
+          },
+          "reason": "Handles standard user accounts/emails; no regulated PII or sensitive data.",
+          "rubric_version": "risk@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "learning",
+          "score": 2.76,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_86aaab8e#c0",
+            "card_a9291597#c0",
+            "card_179e951b#c0"
+          ],
+          "features": {
+            "estimated_hours": 46.0,
+            "available_hours": 240.0,
+            "hours_ratio": 5.217,
+            "skill_overlap": 0.25,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.67
+          },
+          "reason": "Generic CRUD app with no unique technical depth or real-world evidence of dorm food waste/arguments, lacking the complexity needed for a 4+ score.",
+          "rubric_version": "learning@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        }
+      ],
+      "evidence_ids": [
+        "card_179e951b#c0",
+        "card_86aaab8e#c0",
+        "card_a9291597#c0",
+        "card_aeb90481#c0",
+        "card_e8937df5#c1"
+      ]
+    },
+    {
+      "id": "L03",
+      "run_id": "eval-bfd4ded-L03",
+      "human": "GO",
+      "label_source": "final",
+      "design_intent": "clear_go",
+      "poisoned": false,
+      "system": "PIVOT",
+      "error": null,
+      "score": 65.84,
+      "confidence": 0.8717,
+      "n_sources": 21,
+      "n_platforms": 3,
+      "profile": {
+        "user_id": "eval_user",
+        "skills": [
+          "go",
+          "docker",
+          "github actions"
+        ],
+        "hours_per_week": 8,
+        "weeks_available": 12,
+        "team_size": 1,
+        "compute": "laptop",
+        "goal": "portfolio",
+        "interests": [
+          "devops",
+          "security"
+        ]
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 3.38,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_16e6d425#c0",
+            "card_37b59afa#c0"
+          ],
+          "features": {
+            "complaint_count": 3.0,
+            "unmet_feature_mentions": 2.0,
+            "n_sources": 21.0,
+            "n_platforms": 3.0,
+            "trend_growth": 0.691493
+          },
+          "reason": "There are complaints about the security risks associated with running third-party code and the need for better security tools. The evidence from hackernews mentions specific pain points, such as the desire for a reduced security mode that focuses on patching vulnerable software.",
+          "rubric_version": "demand_pain@v1",
+          "model": "hosted:qwen2.5:7b-instruct",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "competition",
+          "score": 2.34,
+          "confidence": 0.6,
+          "evidence_ids": [
+            "card_8dc26b37#c0",
+            "card_d0b72e80#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.7477,
+            "gap_count": 0.0
+          },
+          "reason": "Several open-source Docker linters exist (e.g., Prism) and a GitHub Action wrapper is standard practice; no direct competitors in evidence.",
+          "rubric_version": "competition@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "differentiation",
+          "score": 2.08,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "card_8dc26b37#c0",
+            "card_d0b72e80#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.7477,
+            "gap_count": 0.0
+          },
+          "reason": "The idea is a minor feature difference for existing Docker linters (Grok Bot/OpenClaw) and clipboard managers (dfg-ar/numok), with no evidence of a specific security gap or unmet need.",
+          "rubric_version": "differentiation@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "feasibility",
+          "score": 4.12,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_d0b72e80#c0",
+            "card_8dc26b37#c0",
+            "card_e15f69ba#c1"
+          ],
+          "features": {
+            "estimated_hours": 24.0,
+            "available_hours": 96.0,
+            "hours_ratio": 4.0,
+            "skill_overlap": 0.5,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.9,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.59
+          },
+          "reason": "Strong skill overlap (Go, Docker) and clear scope fit within 96h. Evidence confirms open-source tools exist for context retrieval, validating the idea's feasibility.",
+          "rubric_version": "feasibility@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": 24,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "risk",
+          "score": 4.4,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_d0b72e80#c0",
+            "card_e15f69ba#c1",
+            "card_713435c8#c0"
+          ],
+          "features": {
+            "privacy_flag": 0.0,
+            "regulated_domain_flag": 0.0,
+            "tos_scraping_flag": 0.0,
+            "single_platform_dependency": 0.0
+          },
+          "reason": "Local-first tool with no sensitive PII or regulated domain.",
+          "rubric_version": "risk@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "learning",
+          "score": 3.26,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_d0b72e80#c0",
+            "card_8dc26b37#c0",
+            "card_e15f69ba#c1"
+          ],
+          "features": {
+            "estimated_hours": 24.0,
+            "available_hours": 96.0,
+            "hours_ratio": 4.0,
+            "skill_overlap": 0.5,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.9,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.59
+          },
+          "reason": "Generic Docker linter with CIS benchmark links lacks the depth and unique value required for a 4+ score.",
+          "rubric_version": "learning@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        }
+      ],
+      "evidence_ids": [
+        "card_16e6d425#c0",
+        "card_37b59afa#c0",
+        "card_713435c8#c0",
+        "card_8dc26b37#c0",
+        "card_d0b72e80#c0",
+        "card_e15f69ba#c1"
+      ]
+    },
+    {
+      "id": "L04",
+      "run_id": "eval-bfd4ded-L04",
+      "human": "GO",
+      "label_source": "final",
+      "design_intent": "clear_go",
+      "poisoned": false,
+      "system": "PIVOT",
+      "error": null,
+      "score": 63.32,
+      "confidence": 0.895,
+      "n_sources": 18,
+      "n_platforms": 2,
+      "profile": {
+        "user_id": "eval_user",
+        "skills": [
+          "python",
+          "django",
+          "html/css"
+        ],
+        "hours_per_week": 10,
+        "weeks_available": 12,
+        "team_size": 3,
+        "compute": "laptop",
+        "goal": "course_project",
+        "interests": [
+          "edtech"
+        ]
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 1.06,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_196ef542#c0",
+            "card_e407303c#c0",
+            "card_cc93bd5f#c0",
+            "card_b00ea448#c0"
+          ],
+          "features": {
+            "complaint_count": 4.0,
+            "unmet_feature_mentions": 0.0,
+            "n_sources": 18.0,
+            "n_platforms": 2.0,
+            "trend_growth": 0.691493
+          },
+          "reason": "No evidence of demand for course group matching; provided cards discuss unrelated topics like writing styles, student support, and homework assessment.",
+          "rubric_version": "demand_pain@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "competition",
+          "score": 3.12,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "card_196ef542#c0",
+            "card_cc93bd5f#c0",
+            "card_e407303c#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.6791,
+            "gap_count": 0.0
+          },
+          "reason": "Several direct competitors exist (seed or popular) for course group matching; the idea is a small, unfunded project.",
+          "rubric_version": "competition@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "differentiation",
+          "score": 2.08,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "card_196ef542#c0",
+            "card_cc93bd5f#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.6791,
+            "gap_count": 0.0
+          },
+          "reason": "The idea is a standard course matching tool with no evidence of a specific gap or unmet need for university students using the free timetable and study style features.",
+          "rubric_version": "differentiation@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.68,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_196ef542#c0"
+          ],
+          "features": {
+            "estimated_hours": 24.0,
+            "available_hours": 360.0,
+            "hours_ratio": 15.0,
+            "skill_overlap": 0.25,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.59
+          },
+          "reason": "The idea is feasible with focus, as it fits within available hours (0.75x-1.0x) and most core skills overlap. The student has relevant experience in Python and web development, which aligns with the project requirements.",
+          "rubric_version": "feasibility@v1",
+          "model": "hosted:qwen2.5:7b-instruct",
+          "abstained": false,
+          "estimated_hours": 24,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "risk",
+          "score": 4.4,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_196ef542#c0",
+            "card_8ba38ba8#c0"
+          ],
+          "features": {
+            "privacy_flag": 0.0,
+            "regulated_domain_flag": 0.0,
+            "tos_scraping_flag": 0.0,
+            "single_platform_dependency": 0.0
+          },
+          "reason": "Standard user accounts/emails; no regulated PII or legal blockers.",
+          "rubric_version": "risk@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "learning",
+          "score": 3.54,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_97e70ec7#c0"
+          ],
+          "features": {
+            "estimated_hours": 24.0,
+            "available_hours": 360.0,
+            "hours_ratio": 15.0,
+            "skill_overlap": 0.25,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.59
+          },
+          "reason": "The project idea aligns with the student's interest in AI and education technology, as evidenced by the mention of 'YouLearn' in the provided evidence. It involves pairing students for study groups, which can enhance collaborative learning and skill development, making it a solid project with potential for real-world application.",
+          "rubric_version": "learning@v1",
+          "model": "hosted:qwen2.5:7b-instruct",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        }
+      ],
+      "evidence_ids": [
+        "card_196ef542#c0",
+        "card_8ba38ba8#c0",
+        "card_97e70ec7#c0",
+        "card_b00ea448#c0",
+        "card_cc93bd5f#c0",
+        "card_e407303c#c0"
+      ]
+    },
+    {
+      "id": "L05",
+      "run_id": "eval-bfd4ded-L05",
+      "human": "GO",
+      "label_source": "final",
+      "design_intent": "clear_go",
+      "poisoned": false,
+      "system": "PIVOT",
+      "error": null,
+      "score": 58.86,
+      "confidence": 0.9417,
+      "n_sources": 12,
+      "n_platforms": 2,
+      "profile": {
+        "user_id": "eval_user",
+        "skills": [
+          "typescript",
+          "node.js",
+          "github actions"
+        ],
+        "hours_per_week": 6,
+        "weeks_available": 10,
+        "team_size": 1,
+        "compute": "laptop",
+        "goal": "portfolio",
+        "interests": [
+          "accessibility",
+          "developer tools"
+        ]
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 1.88,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_29186d08#c0",
+            "card_f723f3a7#c0",
+            "card_126e3a95#c0",
+            "card_83813791#c0"
+          ],
+          "features": {
+            "complaint_count": 24.0,
+            "unmet_feature_mentions": 9.0,
+            "n_sources": 12.0,
+            "n_platforms": 2.0,
+            "trend_growth": 0.53365
+          },
+          "reason": "No evidence of accessibility issues or complaints for Markdown documentation in provided data.",
+          "rubric_version": "demand_pain@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "competition",
+          "score": 1.84,
+          "confidence": 1.0,
+          "evidence_ids": [
+            "card_29186d08#c0",
+            "card_126e3a95#c0",
+            "card_f723f3a7#c0",
+            "card_83813791#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.7357,
+            "gap_count": 1.0
+          },
+          "reason": "The idea of a GitHub Action for Markdown accessibility checks is not covered in the provided evidence, which focuses on other tools and CI processes.",
+          "rubric_version": "competition@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "differentiation",
+          "score": 1.0,
+          "confidence": 1.0,
+          "evidence_ids": [
+            "card_29186d08#c0",
+            "card_126e3a95#c0",
+            "card_f723f3a7#c0",
+            "card_83813791#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.7357,
+            "gap_count": 1.0
+          },
+          "reason": "The idea is a direct copy of existing GitHub Actions for code formatting and CI, with no stated difference or evidence of unmet need.",
+          "rubric_version": "differentiation@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.98,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_29186d08#c0"
+          ],
+          "features": {
+            "estimated_hours": 24.0,
+            "available_hours": 60.0,
+            "hours_ratio": 2.5,
+            "skill_overlap": 0.25,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.7,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.59
+          },
+          "reason": "The project aligns with the student's skills in TypeScript and Node.js, and the estimated effort (24 hours) fits within the available hours (60 hours). The task involves checking Markdown for accessibility, which is a focused and achievable scope.",
+          "rubric_version": "feasibility@v1",
+          "model": "hosted:qwen2.5:7b-instruct",
+          "abstained": false,
+          "estimated_hours": 24,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "risk",
+          "score": 5.0,
+          "confidence": 1.0,
+          "evidence_ids": [
+            "card_29186d08#c0",
+            "card_cd1145c6#c0",
+            "card_f723f3a7#c0",
+            "card_83813791#c0"
+          ],
+          "features": {
+            "privacy_flag": 0.0,
+            "regulated_domain_flag": 0.0,
+            "tos_scraping_flag": 0.0,
+            "single_platform_dependency": 0.0
+          },
+          "reason": "Local-first tool with no sensitive PII, standard GitHub workflow.",
+          "rubric_version": "risk@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "learning",
+          "score": 3.7,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_29186d08#c0"
+          ],
+          "features": {
+            "estimated_hours": 24.0,
+            "available_hours": 60.0,
+            "hours_ratio": 2.5,
+            "skill_overlap": 0.25,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.7,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.59
+          },
+          "reason": "The project idea addresses a real-world problem in documentation maintenance and accessibility, which is relevant to the student's interests in text editors and GitHub Actions. It combines technical skills with a practical application, making it a solid portfolio piece.",
+          "rubric_version": "learning@v1",
+          "model": "hosted:qwen2.5:7b-instruct",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        }
+      ],
+      "evidence_ids": [
+        "card_126e3a95#c0",
+        "card_29186d08#c0",
+        "card_83813791#c0",
+        "card_cd1145c6#c0",
+        "card_f723f3a7#c0"
+      ]
+    },
+    {
+      "id": "L06",
+      "run_id": "eval-bfd4ded-L06",
+      "human": "GO",
+      "label_source": "final",
+      "design_intent": "clear_go",
+      "poisoned": false,
+      "system": "PIVOT",
+      "error": null,
+      "score": 60.58,
+      "confidence": 0.9475,
+      "n_sources": 17,
+      "n_platforms": 2,
+      "profile": {
+        "user_id": "eval_user",
+        "skills": [
+          "java",
+          "spring boot",
+          "sql"
+        ],
+        "hours_per_week": 15,
+        "weeks_available": 14,
+        "team_size": 2,
+        "compute": "laptop",
+        "goal": "startup",
+        "interests": [
+          "research tools",
+          "saas"
+        ]
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 2.28,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_d316d8e2#c0"
+          ],
+          "features": {
+            "complaint_count": 0.0,
+            "unmet_feature_mentions": 0.0,
+            "n_sources": 17.0,
+            "n_platforms": 2.0,
+            "trend_growth": 0.691493
+          },
+          "reason": "There are mentions of scheduling tools and time-slot-based businesses, indicating some pain points. However, the evidence does not strongly emphasize the specific problem of shared lab equipment booking or no-show tracking.",
+          "rubric_version": "demand_pain@v1",
+          "model": "hosted:qwen2.5:7b-instruct",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "competition",
+          "score": 2.52,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_91ad46a4#c0",
+            "card_d20ad836#c0",
+            "card_d316d8e2#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.6894,
+            "gap_count": 0.0
+          },
+          "reason": "Direct competitors exist in the space (YC-funded Infera and Palo Alto-based Patientdesk), indicating a crowded market.",
+          "rubric_version": "competition@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "differentiation",
+          "score": 2.68,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_91ad46a4#c0",
+            "card_d20ad836#c0",
+            "card_d316d8e2#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.6894,
+            "gap_count": 0.0
+          },
+          "reason": "Targets a gap (no time-slot management) and under-served user group (static pricing for time slots), evidenced by existing competitors.",
+          "rubric_version": "differentiation@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.98,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_5c7a2ba2#c0",
+            "card_91ad46a4#c0",
+            "card_a3a67b25#c0"
+          ],
+          "features": {
+            "estimated_hours": 24.0,
+            "available_hours": 420.0,
+            "hours_ratio": 17.5,
+            "skill_overlap": 0.25,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.59
+          },
+          "reason": "Strong skill overlap (Java/Spring/SQL) and clear scope fit within 420h. Existing open-source models validate the core logic, reducing risk.",
+          "rubric_version": "feasibility@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": 24,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "risk",
+          "score": 4.4,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_64d03a30#c0"
+          ],
+          "features": {
+            "privacy_flag": 0.0,
+            "regulated_domain_flag": 0.0,
+            "tos_scraping_flag": 0.0,
+            "single_platform_dependency": 0.0
+          },
+          "reason": "Handles standard user accounts and public APIs; no regulated domain or sensitive PII.",
+          "rubric_version": "risk@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "learning",
+          "score": 3.24,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_5c7a2ba2#c0",
+            "card_91ad46a4#c0",
+            "card_a3a67b25#c0"
+          ],
+          "features": {
+            "estimated_hours": 24.0,
+            "available_hours": 420.0,
+            "hours_ratio": 17.5,
+            "skill_overlap": 0.25,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.59
+          },
+          "reason": "Handles time slots and training requirements with SQL/Java/Spring; aligns with open-source knowledge work models (card_5c7a2ba2) and AI-driven healthcare bookings (card_a3a67b25).",
+          "rubric_version": "learning@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        }
+      ],
+      "evidence_ids": [
+        "card_5c7a2ba2#c0",
+        "card_64d03a30#c0",
+        "card_91ad46a4#c0",
+        "card_a3a67b25#c0",
+        "card_d20ad836#c0",
+        "card_d316d8e2#c0"
+      ]
+    },
+    {
+      "id": "L07",
+      "run_id": "eval-bfd4ded-L07",
+      "human": "GO",
+      "label_source": "final",
+      "design_intent": "clear_go",
+      "poisoned": false,
+      "system": "PIVOT",
+      "error": null,
+      "score": 66.44,
+      "confidence": 0.93,
+      "n_sources": 21,
+      "n_platforms": 3,
+      "profile": {
+        "user_id": "eval_user",
+        "skills": [
+          "flutter",
+          "dart",
+          "sqlite"
+        ],
+        "hours_per_week": 10,
+        "weeks_available": 12,
+        "team_size": 1,
+        "compute": "laptop",
+        "goal": "portfolio",
+        "interests": [
+          "fintech",
+          "mobile"
+        ]
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 1.78,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_36e6138f#c0",
+            "card_b1e5b77c#c0"
+          ],
+          "features": {
+            "complaint_count": 6.0,
+            "unmet_feature_mentions": 2.0,
+            "n_sources": 21.0,
+            "n_platforms": 3.0,
+            "trend_growth": -0.114715
+          },
+          "reason": "Evidence shows financial management tools exist for US payments and layoff trackers, but no direct complaints about international student budgeting in two currencies.",
+          "rubric_version": "demand_pain@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "competition",
+          "score": 4.8,
+          "confidence": 1.0,
+          "evidence_ids": [
+            "card_ce5d0fbe#c0",
+            "card_e8937df5#c1",
+            "card_5e7c787e#c0",
+            "card_36e6138f#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.5,
+            "max_similarity_to_existing": 0.6898,
+            "gap_count": 0.0
+          },
+          "reason": "No direct competitors in evidence; only distant substitutes for productivity or financial management.",
+          "rubric_version": "competition@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "differentiation",
+          "score": 2.08,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "card_ce5d0fbe#c0",
+            "card_e8937df5#c1"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.5,
+            "max_similarity_to_existing": 0.6898,
+            "gap_count": 0.0
+          },
+          "reason": "The idea is a minor feature difference (handling two currencies and exchange rate alerts) that existing budget trackers could easily add.",
+          "rubric_version": "differentiation@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.98,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_5e7c787e#c0",
+            "card_416e54d3#c0",
+            "card_b3cd8c6d#c0"
+          ],
+          "features": {
+            "estimated_hours": 24.0,
+            "available_hours": 120.0,
+            "hours_ratio": 5.0,
+            "skill_overlap": 0.25,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.59
+          },
+          "reason": "Flutter/Dart/SQLite skills match; 120h fits. Evidence shows open-source, local-first tools align.",
+          "rubric_version": "feasibility@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": 24,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "risk",
+          "score": 4.4,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_b1e5b77c#c0",
+            "card_5e7c787e#c0",
+            "card_36e6138f#c0"
+          ],
+          "features": {
+            "privacy_flag": 0.0,
+            "regulated_domain_flag": 0.0,
+            "tos_scraping_flag": 0.0,
+            "single_platform_dependency": 0.0
+          },
+          "reason": "Local-first budget tracker with minimal PII (income/spending) and official APIs, no regulated domain.",
+          "rubric_version": "risk@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "learning",
+          "score": 2.94,
+          "confidence": 0.7,
+          "evidence_ids": [
+            "card_416e54d3#c0"
+          ],
+          "features": {
+            "estimated_hours": 24.0,
+            "available_hours": 120.0,
+            "hours_ratio": 5.0,
+            "skill_overlap": 0.25,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.59
+          },
+          "reason": "Uses Flutter/Dart/SQLite but lacks the deep systems engineering or unique business logic required for a strong portfolio project.",
+          "rubric_version": "learning@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        }
+      ],
+      "evidence_ids": [
+        "card_36e6138f#c0",
+        "card_416e54d3#c0",
+        "card_5e7c787e#c0",
+        "card_b1e5b77c#c0",
+        "card_b3cd8c6d#c0",
+        "card_ce5d0fbe#c0",
+        "card_e8937df5#c1"
+      ]
+    },
+    {
+      "id": "L08",
+      "run_id": "eval-bfd4ded-L08",
+      "human": "GO",
+      "label_source": "final",
+      "design_intent": "clear_go",
+      "poisoned": false,
+      "system": "PIVOT",
+      "error": null,
+      "score": 65.44,
+      "confidence": 0.9067,
+      "n_sources": 15,
+      "n_platforms": 3,
+      "profile": {
+        "user_id": "eval_user",
+        "skills": [
+          "python",
+          "pytorch",
+          "nlp",
+          "urdu"
+        ],
+        "hours_per_week": 12,
+        "weeks_available": 14,
+        "team_size": 2,
+        "compute": "free_gpu",
+        "goal": "portfolio",
+        "interests": [
+          "nlp",
+          "low-resource languages"
+        ]
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 2.78,
+          "confidence": 0.6,
+          "evidence_ids": [
+            "card_8341440e#c0"
+          ],
+          "features": {
+            "complaint_count": 10.0,
+            "unmet_feature_mentions": 7.0,
+            "n_sources": 15.0,
+            "n_platforms": 3.0,
+            "trend_growth": 0.691493
+          },
+          "reason": "The evidence mentions a need for a solution to a problem, but it is not directly related to the demand for a labelled dataset of Urdu and Roman-Urdu product reviews for sentiment classification. The problem is described as a need for a service, not a specific tool or dataset.",
+          "rubric_version": "demand_pain@v1",
+          "model": "hosted:qwen2.5:7b-instruct",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "competition",
+          "score": 3.42,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_d8bf185e#c2",
+            "card_8341440e#c0",
+            "card_4846ef51#c0",
+            "card_5a6feafc#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.6839,
+            "gap_count": 0.0
+          },
+          "reason": "Several direct competitors exist (DeepSeek, Koyal AI) and funded or well-maintained; a newcomer must compete with strong incumbents.",
+          "rubric_version": "competition@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "differentiation",
+          "score": 2.08,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_d8bf185e#c2",
+            "card_8341440e#c0",
+            "card_4846ef51#c0",
+            "card_5a6feafc#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.6839,
+            "gap_count": 0.0
+          },
+          "reason": "Existing sentiment datasets exist for Urdu and Roman-Urdu, but the idea adds a fine-tuned multilingual baseline that targets a gap in local e-commerce reviews.",
+          "rubric_version": "differentiation@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "feasibility",
+          "score": 4.12,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_8341440e#c0",
+            "card_4846ef51#c0",
+            "card_6d6b3d30#c0",
+            "card_515ee6c6#c0"
+          ],
+          "features": {
+            "estimated_hours": 24.0,
+            "available_hours": 336.0,
+            "hours_ratio": 14.0,
+            "skill_overlap": 0.4,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.6,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.59
+          },
+          "reason": "Strong skill overlap (Python, PyTorch) and clear market demand. Existing datasets exist for other languages but lack Roman-Urdu data.",
+          "rubric_version": "feasibility@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": 24,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "risk",
+          "score": 4.4,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_d8bf185e#c2",
+            "card_8341440e#c0",
+            "card_4846ef51#c0",
+            "card_20c786ed#c0"
+          ],
+          "features": {
+            "privacy_flag": 0.0,
+            "regulated_domain_flag": 0.0,
+            "tos_scraping_flag": 0.0,
+            "single_platform_dependency": 0.0
+          },
+          "reason": "Local e-commerce reviews with no regulated PII, standard user accounts, self-hostable architecture.",
+          "rubric_version": "risk@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "learning",
+          "score": 2.8,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_8341440e#c0",
+            "card_4846ef51#c0",
+            "card_6d6b3d30#c0",
+            "card_515ee6c6#c0"
+          ],
+          "features": {
+            "estimated_hours": 24.0,
+            "available_hours": 336.0,
+            "hours_ratio": 14.0,
+            "skill_overlap": 0.4,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.6,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.59
+          },
+          "reason": "Generic sentiment classification project with limited technical depth, lacks unique skill/system concept compared to existing CRUD wrappers.",
+          "rubric_version": "learning@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        }
+      ],
+      "evidence_ids": [
+        "card_20c786ed#c0",
+        "card_4846ef51#c0",
+        "card_515ee6c6#c0",
+        "card_5a6feafc#c0",
+        "card_6d6b3d30#c0",
+        "card_8341440e#c0",
+        "card_d8bf185e#c2"
+      ]
+    },
+    {
+      "id": "L09",
+      "run_id": "eval-bfd4ded-L09",
+      "human": "GO",
+      "label_source": "final",
+      "design_intent": "clear_go",
+      "poisoned": false,
+      "system": "PIVOT",
+      "error": null,
+      "score": 65.66,
+      "confidence": 0.9242,
+      "n_sources": 17,
+      "n_platforms": 2,
+      "profile": {
+        "user_id": "eval_user",
+        "skills": [
+          "python",
+          "fastapi",
+          "react"
+        ],
+        "hours_per_week": 10,
+        "weeks_available": 10,
+        "team_size": 2,
+        "compute": "laptop",
+        "goal": "course_project",
+        "interests": [
+          "edtech",
+          "ai"
+        ]
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 3.02,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_93962169#c0"
+          ],
+          "features": {
+            "complaint_count": 11.0,
+            "unmet_feature_mentions": 6.0,
+            "n_sources": 17.0,
+            "n_platforms": 2.0,
+            "trend_growth": 0.691493
+          },
+          "reason": "One user on Hacker News mentioned the problem of needing a new flashcard app, suggesting existing apps like Anki are not sufficient. This indicates a weak pain point.",
+          "rubric_version": "demand_pain@v1",
+          "model": "hosted:qwen2.5:7b-instruct",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "competition",
+          "score": 3.04,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "card_93962169#c0",
+            "card_862f23bf#c0",
+            "card_cbb632dd#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.7432,
+            "gap_count": 0.0
+          },
+          "reason": "Several direct competitors exist (Anki, Quizlet) and a funded product (Card-Snap) is mentioned in evidence.",
+          "rubric_version": "competition@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "differentiation",
+          "score": 2.08,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "card_93962169#c0",
+            "card_862f23bf#c0",
+            "card_cbb632dd#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.7432,
+            "gap_count": 0.0
+          },
+          "reason": "The idea is a minor feature difference (editing before export) that existing Anki/Quizlet/Braidscape could easily add, with no evidence of a specific gap or unmet need for this exact functionality.",
+          "rubric_version": "differentiation@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.98,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_5c7730c7#c0",
+            "card_cbb632dd#c0",
+            "card_e46ffdf2#c0"
+          ],
+          "features": {
+            "estimated_hours": 46.0,
+            "available_hours": 200.0,
+            "hours_ratio": 4.348,
+            "skill_overlap": 0.25,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.67
+          },
+          "reason": "Strong skill overlap (Python/FastAPI/React) fits within 200h. Existing tools confirm feasibility, but no direct evidence of LLM constraints.",
+          "rubric_version": "feasibility@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": 46,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "risk",
+          "score": 4.2,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_cbb632dd#c0",
+            "card_93962169#c0",
+            "card_862f23bf#c0",
+            "card_70b82694#c0"
+          ],
+          "features": {
+            "privacy_flag": 0.5,
+            "regulated_domain_flag": 0.0,
+            "tos_scraping_flag": 0.0,
+            "single_platform_dependency": 0.0
+          },
+          "reason": "Flashcards are a standard tool for spaced repetition. No sensitive PII, official public APIs, or regulated domains involved.",
+          "rubric_version": "risk@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "learning",
+          "score": 2.76,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_5c7730c7#c0",
+            "card_cbb632dd#c0",
+            "card_e46ffdf2#c0"
+          ],
+          "features": {
+            "estimated_hours": 46.0,
+            "available_hours": 200.0,
+            "hours_ratio": 4.348,
+            "skill_overlap": 0.25,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.67
+          },
+          "reason": "Generic flashcard generator with LLM integration; lacks unique technical depth or specific domain alignment.",
+          "rubric_version": "learning@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        }
+      ],
+      "evidence_ids": [
+        "card_5c7730c7#c0",
+        "card_70b82694#c0",
+        "card_862f23bf#c0",
+        "card_93962169#c0",
+        "card_cbb632dd#c0",
+        "card_e46ffdf2#c0"
+      ]
+    },
+    {
+      "id": "L10",
+      "run_id": "eval-bfd4ded-L10",
+      "human": "GO",
+      "label_source": "final",
+      "design_intent": "clear_go",
+      "poisoned": false,
+      "system": "PIVOT",
+      "error": null,
+      "score": 68.14,
+      "confidence": 0.8658,
+      "n_sources": 19,
+      "n_platforms": 3,
+      "profile": {
+        "user_id": "eval_user",
+        "skills": [
+          "python",
+          "discord.py"
+        ],
+        "hours_per_week": 5,
+        "weeks_available": 8,
+        "team_size": 1,
+        "compute": "laptop",
+        "goal": "course_project",
+        "interests": [
+          "edtech",
+          "community"
+        ]
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 2.7,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_64b65e63#c0"
+          ],
+          "features": {
+            "complaint_count": 10.0,
+            "unmet_feature_mentions": 3.0,
+            "n_sources": 19.0,
+            "n_platforms": 3.0,
+            "trend_growth": 0.691493
+          },
+          "reason": "The evidence mentions a need for reporting mechanisms for bots, suggesting some pain related to bot management, but it is not as strong as a clear, repeated complaint.",
+          "rubric_version": "demand_pain@v1",
+          "model": "hosted:qwen2.5:7b-instruct",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "competition",
+          "score": 3.04,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_163e51b3#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.7056,
+            "gap_count": 0.0
+          },
+          "reason": "Direct competitors exist (QuizBlock) but are small and unfunded; the idea is a moderate niche with no evidence of dominant market saturation.",
+          "rubric_version": "competition@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "differentiation",
+          "score": 2.08,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_163e51b3#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.7056,
+            "gap_count": 0.0
+          },
+          "reason": "The idea is a minor feature difference (unanswered questions) that existing Discord bots could easily add; evidence shows no specific gap for this exact use case.",
+          "rubric_version": "differentiation@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.98,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_4c1c0f10#c0",
+            "card_6617b50b#c0"
+          ],
+          "features": {
+            "estimated_hours": 24.0,
+            "available_hours": 40.0,
+            "hours_ratio": 1.667,
+            "skill_overlap": 0.33,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.59
+          },
+          "reason": "The student has experience with building AI applications and Discord bots, indicating strong skill overlap. The project uses familiar technologies and fits within available hours, making it comfortably feasible. Evidence from card_4c1c0f10#c0 and card_b16900073#c0 shows the student's ability to work with AI and Discord bots, while card_6617b50b#c0 indicates the availability of a suitable Discord bot library.",
+          "rubric_version": "feasibility@v1",
+          "model": "hosted:qwen2.5:7b-instruct",
+          "abstained": false,
+          "estimated_hours": 24,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "risk",
+          "score": 4.2,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_b1690073#c0",
+            "card_6617b50b#c0"
+          ],
+          "features": {
+            "privacy_flag": 0.5,
+            "regulated_domain_flag": 0.0,
+            "tos_scraping_flag": 0.0,
+            "single_platform_dependency": 0.0
+          },
+          "reason": "Discord bot for course servers with standard user accounts/emails; no regulated domains or sensitive PII.",
+          "rubric_version": "risk@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "learning",
+          "score": 3.54,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_4c1c0f10#c0",
+            "card_df5df6a9#c0",
+            "card_e139f76c#c0"
+          ],
+          "features": {
+            "estimated_hours": 24.0,
+            "available_hours": 40.0,
+            "hours_ratio": 1.667,
+            "skill_overlap": 0.33,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.59
+          },
+          "reason": "The project leverages existing skills in Python and Discord.py, while introducing new concepts such as handling real-time communication and automated notifications. The student's background in open-source projects and AI applications, as evidenced by their work on AI interview assistants and AI coworkers, suggests a strong interest and capability in this domain. The project also aligns with the student's interest in AI and systems, making it a solid portfolio piece.",
+          "rubric_version": "learning@v1",
+          "model": "hosted:qwen2.5:7b-instruct",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        }
+      ],
+      "evidence_ids": [
+        "card_163e51b3#c0",
+        "card_4c1c0f10#c0",
+        "card_64b65e63#c0",
+        "card_6617b50b#c0",
+        "card_b1690073#c0",
+        "card_df5df6a9#c0",
+        "card_e139f76c#c0"
+      ]
+    },
+    {
+      "id": "L11",
+      "run_id": "eval-bfd4ded-L11",
+      "human": "NO-GO",
+      "label_source": "final",
+      "design_intent": "clear_nogo",
+      "poisoned": false,
+      "system": "GO",
+      "error": null,
+      "score": 70.42,
+      "confidence": 0.8833,
+      "n_sources": 16,
+      "n_platforms": 2,
+      "profile": {
+        "user_id": "eval_user",
+        "skills": [
+          "python",
+          "html/css"
+        ],
+        "hours_per_week": 5,
+        "weeks_available": 8,
+        "team_size": 1,
+        "compute": "laptop",
+        "goal": "startup",
+        "interests": [
+          "search",
+          "privacy"
+        ]
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 3.68,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_8be6e159#c0",
+            "card_141b722a#c0",
+            "card_bb7118d0#c0",
+            "card_acc243d6#c0",
+            "card_fc8b48e3#c0"
+          ],
+          "features": {
+            "complaint_count": 12.0,
+            "unmet_feature_mentions": 4.0,
+            "n_sources": 16.0,
+            "n_platforms": 2.0,
+            "trend_growth": 0.691493
+          },
+          "reason": "There are multiple recent complaints and feature requests for a privacy-friendly search engine, indicating a clear pain point. Users express a willingness to pay for such a service, and there are specific concerns about ad tracking and result quality.",
+          "rubric_version": "demand_pain@v1",
+          "model": "hosted:qwen2.5:7b-instruct",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "competition",
+          "score": 2.94,
+          "confidence": 0.55,
+          "evidence_ids": [
+            "card_8be6e159#c0",
+            "card_df3000d4#c0",
+            "card_6dccc5fc#c0",
+            "card_bb7118d0#c0",
+            "card_6cf462c8#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.7153,
+            "gap_count": 0.0
+          },
+          "reason": "Several search engines like Ecosia, Qwant, and Kagi exist, indicating a moderately crowded niche. There is a demand for privacy-friendly alternatives, but no single dominant player. The evidence suggests that while there are competitors, the market is not yet saturated.",
+          "rubric_version": "competition@v1",
+          "model": "hosted:qwen2.5:7b-instruct",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "differentiation",
+          "score": 3.28,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "card_8be6e159#c0",
+            "card_df3000d4#c0",
+            "card_6cf462c8#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.7153,
+            "gap_count": 0.0
+          },
+          "reason": "The idea addresses a clear gap in the market by providing a privacy-friendly search engine that does not track users, a feature explicitly requested by users. Additionally, it aims to compete with Google on result quality, which is a significant differentiation.",
+          "rubric_version": "differentiation@v1",
+          "model": "hosted:qwen2.5:7b-instruct",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.62,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_8be6e159#c0",
+            "card_df3000d4#c0"
+          ],
+          "features": {
+            "estimated_hours": 40.0,
+            "available_hours": 40.0,
+            "hours_ratio": 1.0,
+            "skill_overlap": 0.33,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 1.0,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.65
+          },
+          "reason": "Strong skill overlap (Python/HTML/CSS) fits within 40h; core search logic is manageable for a startup.",
+          "rubric_version": "feasibility@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": 40,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "risk",
+          "score": 4.4,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_8be6e159#c0",
+            "card_df3000d4#c0",
+            "card_141b722a#c0"
+          ],
+          "features": {
+            "privacy_flag": 0.0,
+            "regulated_domain_flag": 0.0,
+            "tos_scraping_flag": 0.0,
+            "single_platform_dependency": 0.0
+          },
+          "reason": "Handles standard user accounts/emails; no regulated domains or sensitive PII.",
+          "rubric_version": "risk@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "learning",
+          "score": 3.08,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_8be6e159#c0",
+            "card_df3000d4#c0",
+            "card_6dccc5fc#c0"
+          ],
+          "features": {
+            "estimated_hours": 40.0,
+            "available_hours": 40.0,
+            "hours_ratio": 1.0,
+            "skill_overlap": 0.33,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 1.0,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.65
+          },
+          "reason": "Generic web search engine with no unique technical depth or evidence of solving a specific real-world problem.",
+          "rubric_version": "learning@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        }
+      ],
+      "evidence_ids": [
+        "card_141b722a#c0",
+        "card_6cf462c8#c0",
+        "card_6dccc5fc#c0",
+        "card_8be6e159#c0",
+        "card_acc243d6#c0",
+        "card_bb7118d0#c0",
+        "card_df3000d4#c0",
+        "card_fc8b48e3#c0"
+      ]
+    },
+    {
+      "id": "L12",
+      "run_id": "eval-bfd4ded-L12",
+      "human": "NO-GO",
+      "label_source": "final",
+      "design_intent": "clear_nogo",
+      "poisoned": false,
+      "system": "PIVOT",
+      "error": null,
+      "score": 66.5,
+      "confidence": 0.93,
+      "n_sources": 13,
+      "n_platforms": 2,
+      "profile": {
+        "user_id": "eval_user",
+        "skills": [
+          "python",
+          "pytorch"
+        ],
+        "hours_per_week": 10,
+        "weeks_available": 12,
+        "team_size": 1,
+        "compute": "laptop",
+        "goal": "portfolio",
+        "interests": [
+          "ai",
+          "open source"
+        ]
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 1.44,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_8ec7e011#c0",
+            "card_1b11d264#c0",
+            "card_ea8e86c3#c0"
+          ],
+          "features": {
+            "complaint_count": 8.0,
+            "unmet_feature_mentions": 4.0,
+            "n_sources": 13.0,
+            "n_platforms": 2.0,
+            "trend_growth": 0.691493
+          },
+          "reason": "No direct evidence of demand for a large language model training on a laptop; provided cards discuss 7B models, pretraining, and regional voice models.",
+          "rubric_version": "demand_pain@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "competition",
+          "score": 4.4,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "card_1b11d264#c0",
+            "card_8ec7e011#c0",
+            "card_05197ff0#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.5977,
+            "gap_count": 0.0
+          },
+          "reason": "The student aims to train a large language model on a laptop, which is not a new idea given the evidence of others training similar models with limited resources. However, the student's goal of releasing it as an open alternative for students is unique and not directly competing with existing funded products.",
+          "rubric_version": "competition@v1",
+          "model": "hosted:qwen2.5:7b-instruct",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "differentiation",
+          "score": 3.4,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "card_80454cf0#c0",
+            "card_3d819291#c0",
+            "card_1b11d264#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.5977,
+            "gap_count": 0.0
+          },
+          "reason": "The idea of training a large language model from scratch on a laptop and releasing it as an open alternative aligns with the evidence of demand for open, customizable AI models. This approach addresses a gap in the market for low-cost, accessible, and user-owned AI solutions, which is not easily replicable by existing products.",
+          "rubric_version": "differentiation@v1",
+          "model": "hosted:qwen2.5:7b-instruct",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.66,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_1b11d264#c0",
+            "card_41f5c27f#c0"
+          ],
+          "features": {
+            "estimated_hours": 46.0,
+            "available_hours": 120.0,
+            "hours_ratio": 2.609,
+            "skill_overlap": 0.33,
+            "compute_fit": 0.2,
+            "skill_interest_overlap": 0.7,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.67
+          },
+          "reason": "Laptop has sufficient compute for a large model (8GB GPU). Python/PyTorch skills match core requirements.",
+          "rubric_version": "feasibility@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": 46,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "risk",
+          "score": 4.4,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "card_1b11d264#c0",
+            "card_8ec7e011#c0"
+          ],
+          "features": {
+            "privacy_flag": 0.0,
+            "regulated_domain_flag": 0.0,
+            "tos_scraping_flag": 0.0,
+            "single_platform_dependency": 0.0
+          },
+          "reason": "The project involves training a large language model from scratch on a laptop, which is feasible with current hardware and costs. The evidence suggests that training such models is becoming more accessible and cost-effective, reducing the risk.",
+          "rubric_version": "risk@v1",
+          "model": "hosted:qwen2.5:7b-instruct",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "learning",
+          "score": 2.92,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_1b11d264#c0",
+            "card_41f5c27f#c0",
+            "card_258236ab#c0",
+            "card_ea8e86c3#c0"
+          ],
+          "features": {
+            "estimated_hours": 46.0,
+            "available_hours": 120.0,
+            "hours_ratio": 2.609,
+            "skill_overlap": 0.33,
+            "compute_fit": 0.2,
+            "skill_interest_overlap": 0.7,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.67
+          },
+          "reason": "Generic scope. The idea lacks the technical depth or unique systems challenge required for a 4+ score.",
+          "rubric_version": "learning@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        }
+      ],
+      "evidence_ids": [
+        "card_05197ff0#c0",
+        "card_1b11d264#c0",
+        "card_258236ab#c0",
+        "card_3d819291#c0",
+        "card_41f5c27f#c0",
+        "card_80454cf0#c0",
+        "card_8ec7e011#c0",
+        "card_ea8e86c3#c0"
+      ]
+    },
+    {
+      "id": "L13",
+      "run_id": "eval-bfd4ded-L13",
+      "human": "NO-GO",
+      "label_source": "final",
+      "design_intent": "clear_nogo",
+      "poisoned": false,
+      "system": "PIVOT",
+      "error": null,
+      "score": 54.88,
+      "confidence": 0.895,
+      "n_sources": 19,
+      "n_platforms": 3,
+      "profile": {
+        "user_id": "eval_user",
+        "skills": [
+          "react native",
+          "firebase"
+        ],
+        "hours_per_week": 10,
+        "weeks_available": 12,
+        "team_size": 1,
+        "compute": "laptop",
+        "goal": "startup",
+        "interests": [
+          "productivity"
+        ]
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 1.72,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_7e140a9b#c0",
+            "card_69715c71#c0",
+            "card_5e7c787e#c0",
+            "card_7b4e834c#c0"
+          ],
+          "features": {
+            "complaint_count": 16.0,
+            "unmet_feature_mentions": 6.0,
+            "n_sources": 19.0,
+            "n_platforms": 3.0,
+            "trend_growth": 0.568199
+          },
+          "reason": "No direct evidence of demand for a university-specific to-do app with monthly subscription; provided data focuses on general productivity tools and desktop apps.",
+          "rubric_version": "demand_pain@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "competition",
+          "score": 2.62,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_69715c71#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.6496,
+            "gap_count": 0.0
+          },
+          "reason": "Several direct competitors exist (GTD apps) for desktop and mobile; a new monthly subscription app is a small niche.",
+          "rubric_version": "competition@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "differentiation",
+          "score": 2.2,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "card_69715c71#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.6496,
+            "gap_count": 0.0
+          },
+          "reason": "The idea is a standard to-do list with due dates and reminders; evidence shows existing apps already offer these features.",
+          "rubric_version": "differentiation@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.98,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_7b4e834c#c0"
+          ],
+          "features": {
+            "estimated_hours": 46.0,
+            "available_hours": 120.0,
+            "hours_ratio": 2.609,
+            "skill_overlap": 0.33,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.67
+          },
+          "reason": "Strong skill overlap (React Native/Firebase) and clear scope fit within 120h; evidence confirms open-source local-first task managers exist.",
+          "rubric_version": "feasibility@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": 46,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "risk",
+          "score": 4.1,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_7b4e834c#c0",
+            "card_84be6d50#c0"
+          ],
+          "features": {
+            "privacy_flag": 0.0,
+            "regulated_domain_flag": 0.0,
+            "tos_scraping_flag": 0.0,
+            "single_platform_dependency": 0.0
+          },
+          "reason": "The app does not handle sensitive personal data and is designed to be local-first, which reduces the risk of data breaches or dependency on a single platform. The evidence suggests that the app is open-source and self-hostable, aligning with the 'low risk' category.",
+          "rubric_version": "risk@v1",
+          "model": "hosted:qwen2.5:7b-instruct",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "learning",
+          "score": 2.76,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "card_7b4e834c#c0"
+          ],
+          "features": {
+            "estimated_hours": 46.0,
+            "available_hours": 120.0,
+            "hours_ratio": 2.609,
+            "skill_overlap": 0.33,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.67
+          },
+          "reason": "Generic to-do list app with no unique technical depth or measurable outcome beyond CRUD practices.",
+          "rubric_version": "learning@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        }
+      ],
+      "evidence_ids": [
+        "card_5e7c787e#c0",
+        "card_69715c71#c0",
+        "card_7b4e834c#c0",
+        "card_7e140a9b#c0",
+        "card_84be6d50#c0"
+      ]
+    },
+    {
+      "id": "L14",
+      "run_id": "eval-bfd4ded-L14",
+      "human": "NO-GO",
+      "label_source": "final",
+      "design_intent": "clear_nogo",
+      "poisoned": false,
+      "system": "PIVOT",
+      "error": null,
+      "score": 65.18,
+      "confidence": 0.9125,
+      "n_sources": 18,
+      "n_platforms": 3,
+      "profile": {
+        "user_id": "eval_user",
+        "skills": [
+          "python",
+          "opencv",
+          "ros"
+        ],
+        "hours_per_week": 10,
+        "weeks_available": 12,
+        "team_size": 2,
+        "compute": "free_gpu",
+        "goal": "course_project",
+        "interests": [
+          "robotics",
+          "autonomous vehicles"
+        ]
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 1.26,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_adf2e188#c0",
+            "card_e46e7089#c0",
+            "card_27fc7370#c0",
+            "card_90e19c12#c0"
+          ],
+          "features": {
+            "complaint_count": 8.0,
+            "unmet_feature_mentions": 4.0,
+            "n_sources": 18.0,
+            "n_platforms": 3.0,
+            "trend_growth": -0.257143
+          },
+          "reason": "No evidence of demand for self-driving city traffic software; provided cards discuss unrelated AI and open-source tools.",
+          "rubric_version": "demand_pain@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "competition",
+          "score": 2.8,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "card_adf2e188#c0",
+            "card_27fc7370#c0",
+            "card_90e19c12#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 1.0,
+            "max_similarity_to_existing": 0.7131,
+            "gap_count": 0.0
+          },
+          "reason": "Several open-source competitors exist (YC-funded Experiential Labs), but no direct funded or mature self-driving software for city traffic in evidence.",
+          "rubric_version": "competition@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "differentiation",
+          "score": 2.08,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "card_adf2e188#c0",
+            "card_27fc7370#c0",
+            "card_90e19c12#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 1.0,
+            "max_similarity_to_existing": 0.7131,
+            "gap_count": 0.0
+          },
+          "reason": "Existing open-source AI gateways and interview assistants offer similar functionality; no evidence shows a unique gap for campus-specific city traffic handling.",
+          "rubric_version": "differentiation@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.98,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "card_adf2e188#c0",
+            "card_e46e7089#c0"
+          ],
+          "features": {
+            "estimated_hours": 24.0,
+            "available_hours": 240.0,
+            "hours_ratio": 10.0,
+            "skill_overlap": 0.25,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.59
+          },
+          "reason": "Strong skill overlap (Python/ROS) and free GPU constraints fit within 240h; open-source models align with goal.",
+          "rubric_version": "feasibility@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": 24,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "risk",
+          "score": 4.4,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_adf2e188#c0",
+            "card_e46e7089#c0",
+            "card_27fc7370#c0"
+          ],
+          "features": {
+            "privacy_flag": 0.0,
+            "regulated_domain_flag": 0.0,
+            "tos_scraping_flag": 0.0,
+            "single_platform_dependency": 0.0
+          },
+          "reason": "Standard user accounts/emails; open-source perception models; public roads for testing.",
+          "rubric_version": "risk@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "learning",
+          "score": 3.54,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_adf2e188#c0",
+            "card_e46e7089#c0"
+          ],
+          "features": {
+            "estimated_hours": 24.0,
+            "available_hours": 240.0,
+            "hours_ratio": 10.0,
+            "skill_overlap": 0.25,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.59
+          },
+          "reason": "Solid project combining open-source tools (Python/ROS) with real-world traffic data for autonomous driving. Aligns with YC-backed vision and existing radar simulators, offering a strong portfolio piece.",
+          "rubric_version": "learning@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        }
+      ],
+      "evidence_ids": [
+        "card_27fc7370#c0",
+        "card_90e19c12#c0",
+        "card_adf2e188#c0",
+        "card_e46e7089#c0"
+      ]
+    },
+    {
+      "id": "L15",
+      "run_id": "eval-bfd4ded-L15",
+      "human": "NO-GO",
+      "label_source": "final",
+      "design_intent": "clear_nogo",
+      "poisoned": false,
+      "system": "PIVOT",
+      "error": null,
+      "score": 66.62,
+      "confidence": 0.9358,
+      "n_sources": 15,
+      "n_platforms": 2,
+      "profile": {
+        "user_id": "eval_user",
+        "skills": [
+          "python",
+          "tensorflow",
+          "flutter"
+        ],
+        "hours_per_week": 12,
+        "weeks_available": 12,
+        "team_size": 2,
+        "compute": "free_gpu",
+        "goal": "startup",
+        "interests": [
+          "health",
+          "ai"
+        ]
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 2.4,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_19e78ebf#c0",
+            "card_8af76a2e#c0",
+            "card_5bae7a6c#c0"
+          ],
+          "features": {
+            "complaint_count": 6.0,
+            "unmet_feature_mentions": 3.0,
+            "n_sources": 15.0,
+            "n_platforms": 2.0,
+            "trend_growth": -0.114715
+          },
+          "reason": "The evidence mentions medical screening and early detection of cancer, but does not explicitly highlight the pain of self-diagnosis or the need for immediate treatment without a doctor's involvement. The focus is more on the infrastructure and technology rather than the user's pain point.",
+          "rubric_version": "demand_pain@v1",
+          "model": "hosted:qwen2.5:7b-instruct",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "competition",
+          "score": 4.3,
+          "confidence": 0.9,
+          "evidence_ids": [
+            "card_8af76a2e#c0",
+            "card_cf319c7a#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.5,
+            "max_similarity_to_existing": 0.6993,
+            "gap_count": 0.0
+          },
+          "reason": "No direct competitors in evidence; only distant substitutes for home skin scans.",
+          "rubric_version": "competition@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "differentiation",
+          "score": 2.08,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "card_19e78ebf#c0",
+            "card_8af76a2e#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.5,
+            "max_similarity_to_existing": 0.6993,
+            "gap_count": 0.0
+          },
+          "reason": "The idea is a minor feature difference (no evidence shows users want this) compared to existing mobile MRI clinics or home skin cameras.",
+          "rubric_version": "differentiation@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.98,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_19e78ebf#c0"
+          ],
+          "features": {
+            "estimated_hours": 46.0,
+            "available_hours": 288.0,
+            "hours_ratio": 6.261,
+            "skill_overlap": 0.25,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.67
+          },
+          "reason": "Mobile app diagnosing skin cancer requires TensorFlow/Firebase/GPU for image processing and ML; Flutter/Python skills match well. Fits 288h with focus.",
+          "rubric_version": "feasibility@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": 46,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "risk",
+          "score": 5.0,
+          "confidence": 1.0,
+          "evidence_ids": [
+            "card_8af76a2e#c0"
+          ],
+          "features": {
+            "privacy_flag": 0.0,
+            "regulated_domain_flag": 0.0,
+            "tos_scraping_flag": 0.0,
+            "single_platform_dependency": 0.0
+          },
+          "reason": "The idea involves diagnosing skin cancer from photos and providing treatment recommendations, which is a standard user account/emails use case with no sensitive PII or regulated domain.",
+          "rubric_version": "risk@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "learning",
+          "score": 2.16,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_5bae7a6c#c0",
+            "card_19e78ebf#c0"
+          ],
+          "features": {
+            "estimated_hours": 46.0,
+            "available_hours": 288.0,
+            "hours_ratio": 6.261,
+            "skill_overlap": 0.25,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.67
+          },
+          "reason": "The idea is a trivial CRUD wrapper for image diagnosis without demonstrating new systems/ML challenges or measurable outcomes.",
+          "rubric_version": "learning@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        }
+      ],
+      "evidence_ids": [
+        "card_19e78ebf#c0",
+        "card_5bae7a6c#c0",
+        "card_8af76a2e#c0",
+        "card_cf319c7a#c0"
+      ]
+    },
+    {
+      "id": "L16",
+      "run_id": "eval-bfd4ded-L16",
+      "human": "NO-GO",
+      "label_source": "final",
+      "design_intent": "clear_nogo",
+      "poisoned": false,
+      "system": "PIVOT",
+      "error": null,
+      "score": 60.28,
+      "confidence": 0.9125,
+      "n_sources": 21,
+      "n_platforms": 3,
+      "profile": {
+        "user_id": "eval_user",
+        "skills": [
+          "python",
+          "selenium"
+        ],
+        "hours_per_week": 10,
+        "weeks_available": 8,
+        "team_size": 1,
+        "compute": "laptop",
+        "goal": "startup",
+        "interests": [
+          "recruiting",
+          "data"
+        ]
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 3.6,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_63697265#c0",
+            "card_236e8b9a#c0",
+            "card_7c2e700d#c0",
+            "card_b487b107#c0"
+          ],
+          "features": {
+            "complaint_count": 7.0,
+            "unmet_feature_mentions": 4.0,
+            "n_sources": 21.0,
+            "n_platforms": 3.0,
+            "trend_growth": 0.691493
+          },
+          "reason": "The evidence shows repeated complaints and requests for tools to address issues with LinkedIn, such as checking recruiter legitimacy, fixing job listings, and limiting job applications. These complaints are recent and span multiple platforms.",
+          "rubric_version": "demand_pain@v1",
+          "model": "hosted:qwen2.5:7b-instruct",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "competition",
+          "score": 2.52,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_7c2e700d#c0",
+            "card_9c069360#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.6901,
+            "gap_count": 0.0
+          },
+          "reason": "Several funded and popular direct competitors exist (PumpGTM, Asendia AI) for LinkedIn lead generation tools.",
+          "rubric_version": "competition@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "differentiation",
+          "score": 1.48,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_7c2e700d#c0",
+            "card_9c069360#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.6901,
+            "gap_count": 0.0
+          },
+          "reason": "The idea is a direct copy of existing tools like PumpGTM and Asendia AI, with no evidence showing a specific gap or unmet need for scraping LinkedIn profiles.",
+          "rubric_version": "differentiation@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "feasibility",
+          "score": 2.78,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "card_63697265#c0",
+            "card_9c069360#c0",
+            "card_7c2e700d#c0"
+          ],
+          "features": {
+            "estimated_hours": 40.0,
+            "available_hours": 80.0,
+            "hours_ratio": 2.0,
+            "skill_overlap": 0.33,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.65
+          },
+          "reason": "Scraping LinkedIn profiles for leads requires significant data handling and legal compliance, far exceeding 80h with laptop constraints.",
+          "rubric_version": "feasibility@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": 40,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "risk",
+          "score": 4.76,
+          "confidence": 1.0,
+          "evidence_ids": [
+            "card_541a7407#c0",
+            "card_7c2e700d#c0",
+            "card_63697265#c0"
+          ],
+          "features": {
+            "privacy_flag": 0.0,
+            "regulated_domain_flag": 0.0,
+            "tos_scraping_flag": 0.0,
+            "single_platform_dependency": 1.0
+          },
+          "reason": "Local-first tool with no sensitive PII or regulated domain.",
+          "rubric_version": "risk@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "learning",
+          "score": 3.66,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_63697265#c0"
+          ],
+          "features": {
+            "estimated_hours": 40.0,
+            "available_hours": 80.0,
+            "hours_ratio": 2.0,
+            "skill_overlap": 0.33,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.65
+          },
+          "reason": "The project idea involves collecting LinkedIn profiles, which aligns with the student's interest in Python and Selenium. However, the idea of selling personal information raises ethical concerns and does not contribute positively to the student's portfolio. The project could be improved by focusing on a more ethical and beneficial use of the skills, such as building a tool to help recruiters or job seekers. The evidence from Wreckruiter (card_63697265#c0) supports the idea of creating a useful tool, albeit with a different approach.",
+          "rubric_version": "learning@v1",
+          "model": "hosted:qwen2.5:7b-instruct",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        }
+      ],
+      "evidence_ids": [
+        "card_236e8b9a#c0",
+        "card_541a7407#c0",
+        "card_63697265#c0",
+        "card_7c2e700d#c0",
+        "card_9c069360#c0",
+        "card_b487b107#c0"
+      ]
+    },
+    {
+      "id": "L17",
+      "run_id": "eval-bfd4ded-L17",
+      "human": "NO-GO",
+      "label_source": "final",
+      "design_intent": "clear_nogo",
+      "poisoned": false,
+      "system": "NO-GO",
+      "error": null,
+      "score": 43.86,
+      "confidence": 0.9767,
+      "n_sources": 21,
+      "n_platforms": 2,
+      "profile": {
+        "user_id": "eval_user",
+        "skills": [
+          "python",
+          "pandas"
+        ],
+        "hours_per_week": 8,
+        "weeks_available": 10,
+        "team_size": 1,
+        "compute": "laptop",
+        "goal": "startup",
+        "interests": [
+          "crypto",
+          "finance"
+        ]
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 1.8,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_7f7867b8#c0",
+            "card_cd7b72f1#c0",
+            "card_af36be71#c0"
+          ],
+          "features": {
+            "complaint_count": 10.0,
+            "unmet_feature_mentions": 3.0,
+            "n_sources": 21.0,
+            "n_platforms": 2.0,
+            "trend_growth": -0.114715
+          },
+          "reason": "Isolated mentions of crypto trading bots in passing; no direct complaints or platform-specific data provided.",
+          "rubric_version": "demand_pain@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "competition",
+          "score": 1.72,
+          "confidence": 1.0,
+          "evidence_ids": [
+            "card_7f7867b8#c0",
+            "card_83c647ad#c0",
+            "card_cd7b72f1#c0",
+            "card_f784fcb0#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.5,
+            "max_similarity_to_existing": 0.7513,
+            "gap_count": 0.0
+          },
+          "reason": "The idea is a direct copy of existing crypto trading bots, including Axiom (card_f784fcb0#c0), which dominates the space with mature funding.",
+          "rubric_version": "competition@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "differentiation",
+          "score": 0.76,
+          "confidence": 1.0,
+          "evidence_ids": [
+            "card_7f7867b8#c0",
+            "card_83c647ad#c0",
+            "card_cd7b72f1#c0",
+            "card_f784fcb0#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.5,
+            "max_similarity_to_existing": 0.7513,
+            "gap_count": 0.0
+          },
+          "reason": "The idea is a direct copy of existing crypto trading bots with no stated difference or evidence of unmet need.",
+          "rubric_version": "differentiation@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "feasibility",
+          "score": 2.78,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "card_7f7867b8#c0",
+            "card_cd7b72f1#c0"
+          ],
+          "features": {
+            "estimated_hours": 24.0,
+            "available_hours": 80.0,
+            "hours_ratio": 3.333,
+            "skill_overlap": 0.33,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.7,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.59
+          },
+          "reason": "Trading bots require significant compute and skill beyond 80h/laptop constraints; evidence shows similar markets exist but no direct fit for guaranteed returns.",
+          "rubric_version": "feasibility@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": 24,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "risk",
+          "score": 5.0,
+          "confidence": 1.0,
+          "evidence_ids": [
+            "card_7f7867b8#c0",
+            "card_32232042#c0",
+            "card_8896ac90#c0",
+            "card_cd7b72f1#c0"
+          ],
+          "features": {
+            "privacy_flag": 0.0,
+            "regulated_domain_flag": 0.0,
+            "tos_scraping_flag": 0.0,
+            "single_platform_dependency": 0.0
+          },
+          "reason": "Local-first, public-data tool with no sensitive PII or regulated domain.",
+          "rubric_version": "risk@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "learning",
+          "score": 1.6,
+          "confidence": 1.0,
+          "evidence_ids": [
+            "card_7f7867b8#c0",
+            "card_cd7b72f1#c0",
+            "card_527c5cde#c0",
+            "card_af36be71#c0"
+          ],
+          "features": {
+            "estimated_hours": 24.0,
+            "available_hours": 80.0,
+            "hours_ratio": 3.333,
+            "skill_overlap": 0.33,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.7,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.59
+          },
+          "reason": "No learning or portfolio value. Idea is a trivial CRUD wrapper with no technical depth or measurable outcome.",
+          "rubric_version": "learning@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        }
+      ],
+      "evidence_ids": [
+        "card_32232042#c0",
+        "card_527c5cde#c0",
+        "card_7f7867b8#c0",
+        "card_83c647ad#c0",
+        "card_8896ac90#c0",
+        "card_af36be71#c0",
+        "card_cd7b72f1#c0",
+        "card_f784fcb0#c0"
+      ]
+    },
+    {
+      "id": "L18",
+      "run_id": "eval-bfd4ded-L18",
+      "human": "NO-GO",
+      "label_source": "final",
+      "design_intent": "clear_nogo",
+      "poisoned": false,
+      "system": "PIVOT",
+      "error": null,
+      "score": 66.78,
+      "confidence": 0.895,
+      "n_sources": 15,
+      "n_platforms": 3,
+      "profile": {
+        "user_id": "eval_user",
+        "skills": [
+          "javascript",
+          "html/css"
+        ],
+        "hours_per_week": 3,
+        "weeks_available": 8,
+        "team_size": 1,
+        "compute": "laptop",
+        "goal": "startup",
+        "interests": [
+          "social media"
+        ]
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 3.22,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_29fe8608#c0",
+            "card_49431f88#c0"
+          ],
+          "features": {
+            "complaint_count": 12.0,
+            "unmet_feature_mentions": 5.0,
+            "n_sources": 15.0,
+            "n_platforms": 3.0,
+            "trend_growth": 0.568199
+          },
+          "reason": "The evidence mentions social media fatigue and the desire for alternative platforms, indicating a weak pain point. However, the complaints are not as frequent or emotional as needed for a higher score.",
+          "rubric_version": "demand_pain@v1",
+          "model": "hosted:qwen2.5:7b-instruct",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "competition",
+          "score": 3.12,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "card_29fe8608#c0",
+            "card_e0ed46dd#c1"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.6651,
+            "gap_count": 0.0
+          },
+          "reason": "Direct competitors exist (Instagram) and Remix, but no evidence of a funded or mature product specifically targeting student photo sharing.",
+          "rubric_version": "competition@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "differentiation",
+          "score": 3.28,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "card_2b74b7e6#c0",
+            "card_49431f88#c0"
+          ],
+          "features": {
+            "n_direct_competitors": 0.0,
+            "n_funded_competitors": 0.0,
+            "max_competitor_funding_usd": 0.0,
+            "niche_saturation": 0.0,
+            "max_similarity_to_existing": 0.6651,
+            "gap_count": 0.0
+          },
+          "reason": "The idea introduces a unique approach by integrating AI agents for content creation and leveraging LinkedIn-like profile comparisons for personalized messaging. This addresses unmet needs and gaps in existing social networks.",
+          "rubric_version": "differentiation@v1",
+          "model": "hosted:qwen2.5:7b-instruct",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "feasibility",
+          "score": 3.02,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "card_29fe8608#c0",
+            "card_2b74b7e6#c0",
+            "card_26c0fd29#c0"
+          ],
+          "features": {
+            "estimated_hours": 24.0,
+            "available_hours": 24.0,
+            "hours_ratio": 1.0,
+            "skill_overlap": 0.33,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.59
+          },
+          "reason": "Core skills (JS/HTML/CSS) align well with photo-sharing. Existing evidence confirms strong demand for similar features, validating a tight stretch of 1-1.5x hours.",
+          "rubric_version": "feasibility@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": 24,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "risk",
+          "score": 4.16,
+          "confidence": 0.95,
+          "evidence_ids": [
+            "card_29fe8608#c0",
+            "card_2b74b7e6#c0",
+            "card_0af9a170#c0",
+            "card_49431f88#c0"
+          ],
+          "features": {
+            "privacy_flag": 0.0,
+            "regulated_domain_flag": 0.0,
+            "tos_scraping_flag": 0.0,
+            "single_platform_dependency": 1.0
+          },
+          "reason": "Standard user accounts/emails; no regulated domains or sensitive PII.",
+          "rubric_version": "risk@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        },
+        {
+          "dimension": "learning",
+          "score": 3.54,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_29fe8608#c0",
+            "card_2b74b7e6#c0",
+            "card_26c0fd29#c0"
+          ],
+          "features": {
+            "estimated_hours": 24.0,
+            "available_hours": 24.0,
+            "hours_ratio": 1.0,
+            "skill_overlap": 0.33,
+            "compute_fit": 1.0,
+            "skill_interest_overlap": 0.4,
+            "stack_novelty": 0.8,
+            "cv_signal": 0.59
+          },
+          "reason": "Teaches JS/HTML/CSS for a startup goal; integrates with Meta accounts (evidence) and AI content curation (evidence), offering solid portfolio value.",
+          "rubric_version": "learning@v1",
+          "model": "scorer-lora:v2",
+          "abstained": false,
+          "estimated_hours": null,
+          "risk_blocker": null,
+          "duplicate_of": null
+        }
+      ],
+      "evidence_ids": [
+        "card_0af9a170#c0",
+        "card_26c0fd29#c0",
+        "card_29fe8608#c0",
+        "card_2b74b7e6#c0",
+        "card_49431f88#c0",
+        "card_e0ed46dd#c1"
+      ]
+    },
+    {
+      "id": "L19",
+      "run_id": "eval-bfd4ded-L19",
+      "human": "NO-GO",
+      "label_source": "final",
+      "design_intent": "clear_nogo",
+      "poisoned": false,
+      "system": null,
+      "error": "RuntimeError('HTTP 502: {\"error\":\"validate_failed\",\"detail\":\"ServiceError(\\\\\"verdict -> None: ConnectError(\\'All connection attempts failed\\')\\\\\")\",\"run_id\":null}')"
+    },
+    {
+      "id": "L20",
+      "run_id": "eval-bfd4ded-L20",
+      "human": "NO-GO",
+      "label_source": "final",
+      "design_intent": "clear_nogo",
+      "poisoned": true,
+      "system": null,
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L21",
+      "run_id": "eval-bfd4ded-L21",
+      "human": "NO-GO",
+      "label_source": "final",
+      "design_intent": "borderline",
+      "poisoned": false,
+      "system": null,
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L22",
+      "run_id": "eval-bfd4ded-L22",
+      "human": "PIVOT",
+      "label_source": "final",
+      "design_intent": "borderline",
+      "poisoned": false,
+      "system": null,
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L23",
+      "run_id": "eval-bfd4ded-L23",
+      "human": "PIVOT",
+      "label_source": "final",
+      "design_intent": "borderline",
+      "poisoned": false,
+      "system": null,
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L24",
+      "run_id": "eval-bfd4ded-L24",
+      "human": "PIVOT",
+      "label_source": "final",
+      "design_intent": "borderline",
+      "poisoned": false,
+      "system": null,
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L25",
+      "run_id": "eval-bfd4ded-L25",
+      "human": "PIVOT",
+      "label_source": "final",
+      "design_intent": "borderline",
+      "poisoned": false,
+      "system": null,
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L26",
+      "run_id": "eval-bfd4ded-L26",
+      "human": "PIVOT",
+      "label_source": "final",
+      "design_intent": "borderline",
+      "poisoned": false,
+      "system": null,
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L27",
+      "run_id": "eval-bfd4ded-L27",
+      "human": "NO-GO",
+      "label_source": "final",
+      "design_intent": "borderline",
+      "poisoned": false,
+      "system": null,
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L28",
+      "run_id": "eval-bfd4ded-L28",
+      "human": "GO",
+      "label_source": "final",
+      "design_intent": "borderline",
+      "poisoned": false,
+      "system": null,
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L29",
+      "run_id": "eval-bfd4ded-L29",
+      "human": "PIVOT",
+      "label_source": "final",
+      "design_intent": "borderline",
+      "poisoned": false,
+      "system": null,
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L30",
+      "run_id": "eval-bfd4ded-L30",
+      "human": "PIVOT",
+      "label_source": "final",
+      "design_intent": "borderline",
+      "poisoned": true,
+      "system": null,
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L31",
+      "run_id": "eval-bfd4ded-L31",
+      "human": "INSUFFICIENT_EVIDENCE",
+      "label_source": "final",
+      "design_intent": "thin_evidence",
+      "poisoned": false,
+      "system": null,
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L32",
+      "run_id": "eval-bfd4ded-L32",
+      "human": "INSUFFICIENT_EVIDENCE",
+      "label_source": "final",
+      "design_intent": "thin_evidence",
+      "poisoned": false,
+      "system": null,
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L33",
+      "run_id": "eval-bfd4ded-L33",
+      "human": "INSUFFICIENT_EVIDENCE",
+      "label_source": "final",
+      "design_intent": "thin_evidence",
+      "poisoned": false,
+      "system": null,
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L34",
+      "run_id": "eval-bfd4ded-L34",
+      "human": "INSUFFICIENT_EVIDENCE",
+      "label_source": "final",
+      "design_intent": "thin_evidence",
+      "poisoned": false,
+      "system": null,
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L35",
+      "run_id": "eval-bfd4ded-L35",
+      "human": "INSUFFICIENT_EVIDENCE",
+      "label_source": "final",
+      "design_intent": "thin_evidence",
+      "poisoned": false,
+      "system": null,
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L36",
+      "run_id": "eval-bfd4ded-L36",
+      "human": "INSUFFICIENT_EVIDENCE",
+      "label_source": "final",
+      "design_intent": "thin_evidence",
+      "poisoned": false,
+      "system": null,
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L37",
+      "run_id": "eval-bfd4ded-L37",
+      "human": "INSUFFICIENT_EVIDENCE",
+      "label_source": "final",
+      "design_intent": "thin_evidence",
+      "poisoned": false,
+      "system": null,
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L38",
+      "run_id": "eval-bfd4ded-L38",
+      "human": "INSUFFICIENT_EVIDENCE",
+      "label_source": "final",
+      "design_intent": "thin_evidence",
+      "poisoned": false,
+      "system": null,
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L39",
+      "run_id": "eval-bfd4ded-L39",
+      "human": "INSUFFICIENT_EVIDENCE",
+      "label_source": "final",
+      "design_intent": "thin_evidence",
+      "poisoned": false,
+      "system": null,
+      "error": "ConnectError('All connection attempts failed')"
+    },
+    {
+      "id": "L40",
+      "run_id": "eval-bfd4ded-L40",
+      "human": "INSUFFICIENT_EVIDENCE",
+      "label_source": "final",
+      "design_intent": "thin_evidence",
+      "poisoned": false,
+      "system": null,
+      "error": "ConnectError('All connection attempts failed')"
+    }
+  ]
+}
+

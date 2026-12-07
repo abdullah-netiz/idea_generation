@@ -1,0 +1,147 @@
+{
+  "n_usable": 40,
+  "folds": 5,
+  "changed": true,
+  "n_candidates": 60,
+  "n_tied_with_best": 12,
+  "scorer_failures": {
+    "ok": true,
+    "failed": 0,
+    "total": 240,
+    "share": 0.0,
+    "max_share": 0.1,
+    "ideas_affected": 0
+  },
+  "warnings": [],
+  "best_thresholds": {
+    "T_go": 75.0,
+    "T_no": 50.0,
+    "floor": 1.5
+  },
+  "best_cv": {
+    "T_go": 75.0,
+    "T_no": 50.0,
+    "floor": 1.5,
+    "cv_objective": 0.225,
+    "cv_accuracy": 0.225,
+    "cv_false_go_rate": 0.0
+  },
+  "before": {
+    "thresholds": {
+      "T_go": 70,
+      "T_no": 50,
+      "floor": 1.5
+    },
+    "accuracy": 0.375,
+    "false_go_count": 4,
+    "false_go_rate": 0.3333,
+    "objective": -0.2917,
+    "matrix": {
+      "GO": {
+        "GO": 9,
+        "PIVOT": 1,
+        "NO-GO": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "PIVOT": {
+        "GO": 3,
+        "PIVOT": 3,
+        "NO-GO": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "NO-GO": {
+        "GO": 4,
+        "PIVOT": 4,
+        "NO-GO": 3,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "INSUFFICIENT_EVIDENCE": {
+        "GO": 6,
+        "PIVOT": 4,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      }
+    },
+    "matrix_md": "| human \\ system | GO | PIVOT | NO-GO | INSUFFICIENT_EVIDENCE | total |\n|---|---:|---:|---:|---:|---:|\n| **GO** | 9 | 1 | 1 | 0 | 11 |\n| **PIVOT** | 3 | 3 | 1 | 0 | 7 |\n| **NO-GO** | 4 | 4 | 3 | 1 | 12 |\n| **INSUFFICIENT_EVIDENCE** | 6 | 4 | 0 | 0 | 10 |"
+  },
+  "after": {
+    "thresholds": {
+      "T_go": 75.0,
+      "T_no": 50.0,
+      "floor": 1.5
+    },
+    "accuracy": 0.225,
+    "false_go_count": 0,
+    "false_go_rate": 0.0,
+    "objective": 0.225,
+    "matrix": {
+      "GO": {
+        "GO": 0,
+        "PIVOT": 10,
+        "NO-GO": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "PIVOT": {
+        "GO": 0,
+        "PIVOT": 6,
+        "NO-GO": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "NO-GO": {
+        "GO": 0,
+        "PIVOT": 8,
+        "NO-GO": 3,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "INSUFFICIENT_EVIDENCE": {
+        "GO": 1,
+        "PIVOT": 9,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      }
+    },
+    "matrix_md": "| human \\ system | GO | PIVOT | NO-GO | INSUFFICIENT_EVIDENCE | total |\n|---|---:|---:|---:|---:|---:|\n| **GO** | 0 | 10 | 1 | 0 | 11 |\n| **PIVOT** | 0 | 6 | 1 | 0 | 7 |\n| **NO-GO** | 0 | 8 | 3 | 1 | 12 |\n| **INSUFFICIENT_EVIDENCE** | 1 | 9 | 0 | 0 | 10 |"
+  },
+  "top_5": [
+    {
+      "T_go": 75.0,
+      "T_no": 50.0,
+      "floor": 1.5,
+      "cv_objective": 0.225,
+      "cv_accuracy": 0.225,
+      "cv_false_go_rate": 0.0
+    },
+    {
+      "T_go": 75.0,
+      "T_no": 45.0,
+      "floor": 1.5,
+      "cv_objective": 0.225,
+      "cv_accuracy": 0.225,
+      "cv_false_go_rate": 0.0
+    },
+    {
+      "T_go": 75.0,
+      "T_no": 50.0,
+      "floor": 1.0,
+      "cv_objective": 0.225,
+      "cv_accuracy": 0.225,
+      "cv_false_go_rate": 0.0
+    },
+    {
+      "T_go": 75.0,
+      "T_no": 50.0,
+      "floor": 2.0,
+      "cv_objective": 0.225,
+      "cv_accuracy": 0.225,
+      "cv_false_go_rate": 0.0
+    },
+    {
+      "T_go": 75.0,
+      "T_no": 55.0,
+      "floor": 1.5,
+      "cv_objective": 0.225,
+      "cv_accuracy": 0.225,
+      "cv_false_go_rate": 0.0
+    }
+  ]
+}
