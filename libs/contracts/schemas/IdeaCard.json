@@ -77,7 +77,8 @@
         "github",
         "yc",
         "producthunt",
-        "reddit"
+        "reddit",
+        "devto"
       ],
       "title": "Source",
       "type": "string"

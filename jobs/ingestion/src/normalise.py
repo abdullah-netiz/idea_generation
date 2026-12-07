@@ -32,7 +32,7 @@ MAX_TAGS = 8
 TRACKING_PARAMS = {"ref", "ref_src", "referrer", "fbclid", "gclid", "mc_cid", "mc_eid"}
 COMPLAINT_KINDS = {"comment", "issue", "post"}
 BODY_KINDS = {"launch", "product", "repo"}
-VALID_SOURCES = {"hackernews", "github", "yc", "producthunt", "reddit"}
+VALID_SOURCES = {"hackernews", "github", "yc", "producthunt", "reddit", "devto"}
 _SHOW_HN = re.compile(r"^\s*(show|launch)\s+hn\s*:\s*", re.IGNORECASE)
 _TAGLINE_SPLIT = re.compile(r"\s+[–—-]\s+")
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")

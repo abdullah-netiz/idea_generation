@@ -233,6 +233,7 @@ async def score_request(req: ScoreRequest, *, run_id: str | None = None) -> Dime
     async with tracer.step(
         "decision", tool="score", input=f"{req.rubric_id}:{req.idea[:120]}"
     ) as parent:
+        local_abstention: DimensionScore | None = None
         if mode == "local":
             try:
                 out = await _score_local(
@@ -254,6 +255,7 @@ async def score_request(req: ScoreRequest, *, run_id: str | None = None) -> Dime
                         len(req.evidence),
                     )
                     _, system_msg, user_msg = render_prompts(req, compact=False)
+                    local_abstention = out
                 else:
                     parent.model = out.model
                     parent.output = out.model_dump_json()
@@ -269,15 +271,27 @@ async def score_request(req: ScoreRequest, *, run_id: str | None = None) -> Dime
                 log.warning("local scorer failed (%s), falling back to hosted LLM", exc)
                 _, system_msg, user_msg = render_prompts(req, compact=False)
 
-        out = await _score_hosted(
-            req,
-            dimension=dimension,
-            system_msg=system_msg,
-            user_msg=user_msg,
-            run_id=run_id,
-            tracer=tracer,
-            parent_step=parent.step_id,
-        )
+        try:
+            out = await _score_hosted(
+                req,
+                dimension=dimension,
+                system_msg=system_msg,
+                user_msg=user_msg,
+                run_id=run_id,
+                tracer=tracer,
+                parent_step=parent.step_id,
+            )
+        except Exception as exc:
+            if local_abstention is None:
+                raise
+            # The local model answered (it abstained); a failing hosted fallback (no key, 401,
+            # 429 quota, timeout) must not turn that valid answer into a scorer error.
+            FALLBACKS.labels(reason="hosted_failed_kept_local").inc()
+            log.warning("hosted fallback failed (%s); keeping the local abstention", exc)
+            out = local_abstention
+            parent.model = out.model
+            parent.output = out.model_dump_json()
+            return out
         parent.model = out.model
         parent.output = out.model_dump_json()
         if cache_enabled:

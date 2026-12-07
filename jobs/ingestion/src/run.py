@@ -1,4 +1,4 @@
-"""CLI: python -m src.run [--source hn|github|yc|producthunt|reddit] [--data-dir /data]
+"""CLI: python -m src.run [--source hn|github|yc|producthunt|reddit|devto] [--data-dir /data]
 
 Reads $DATA_DIR/raw/<source>/*.jsonl, writes kb-db (cards, card_sources, chunks with
 embeddings from kb POST /embed), records ingestion_runs / ingestion_files and bumps

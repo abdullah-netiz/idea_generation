@@ -10,6 +10,7 @@ domains:
   api.producthunt.com:        {rate_per_s: 0.5, burst: 2,  robots: false}
   oauth.reddit.com:           {rate_per_s: 0.5, burst: 2,  robots: false}
   www.reddit.com:             {rate_per_s: 0.5, burst: 2,  robots: true}
+  dev.to:                     {rate_per_s: 0.5, burst: 2,  robots: true}    # Forem API, free, no key; robots.txt allows /api
   # hosted LLM providers (OpenAI-compatible); only kind=llm requests go here
   api.groq.com:               {rate_per_s: 0.5, burst: 3,  robots: false, llm: true}
   api.openai.com:             {rate_per_s: 1,   burst: 3,  robots: false, llm: true}

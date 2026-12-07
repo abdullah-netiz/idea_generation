@@ -1,0 +1,55 @@
+[
+  {
+    "type_of": "article",
+    "id": 9000001,
+    "title": "I wish there was a simple invoice reminder tool for freelancers",
+    "description": "Chasing late payments by hand every month is frustrating, so I started building one.",
+    "url": "https://dev.to/example/invoice-reminders-1a2b",
+    "canonical_url": "https://blog.example.com/invoice-reminders",
+    "comments_count": 12,
+    "positive_reactions_count": 40,
+    "public_reactions_count": 40,
+    "published_at": "2025-11-04T10:00:00Z",
+    "published_timestamp": "2025-11-04T10:00:00Z",
+    "reading_time_minutes": 4,
+    "tag_list": [
+      "startup",
+      "sideprojects"
+    ]
+  },
+  {
+    "type_of": "article",
+    "id": 9000002,
+    "title": "",
+    "description": "no title, dropped",
+    "url": "https://dev.to/example/untitled-3c4d",
+    "published_at": "2025-11-05T10:00:00Z",
+    "tag_list": [
+      "startup"
+    ]
+  },
+  {
+    "type_of": "article",
+    "id": 9000003,
+    "title": "Old post about spreadsheets",
+    "description": "Written before the since date.",
+    "url": "https://dev.to/example/old-5e6f",
+    "published_at": "2024-06-01T10:00:00Z",
+    "tag_list": "startup, productivity"
+  },
+  {
+    "type_of": "article",
+    "id": 9000004,
+    "title": "Why is there no good offline-first habit tracker?",
+    "description": "Every habit app I tried needs an account and a network connection.",
+    "url": "https://dev.to/example/habit-tracker-7g8h",
+    "comments_count": 3,
+    "positive_reactions_count": 9,
+    "published_at": "2025-12-01T08:30:00Z",
+    "reading_time_minutes": 2,
+    "tag_list": [
+      "productivity",
+      "discuss"
+    ]
+  }
+]

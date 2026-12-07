@@ -1,5 +1,5 @@
-"""CLI: python -m src.cli run --source hn|github|yc|producthunt|reddit|all [--since YYYY-MM-DD]
-[--limit N] [--query TEXT] [--data-dir /data]
+"""CLI: python -m src.cli run --source <hn|github|yc|producthunt|reddit|devto|all>
+[--since YYYY-MM-DD] [--limit N] [--query TEXT] [--data-dir /data]
 
 Exit code 0 when at least one source succeeded, 1 when every source failed.
 """

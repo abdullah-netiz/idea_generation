@@ -8,6 +8,7 @@ resources:
   - scout-github.yaml
   - scout-yc.yaml
   - scout-producthunt.yaml
+  - scout-devto.yaml
   - scout-reddit.yaml
   - ingestion.yaml
   - analyst-cluster.yaml

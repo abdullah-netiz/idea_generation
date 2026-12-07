@@ -341,3 +341,64 @@ def test_local_abstain_with_rich_evidence_falls_back_to_hosted(
     assert data["model"] == "hosted:qwen/qwen3.8-27b"
     assert data["score"] == 4.0
     assert data["abstained"] is False
+
+
+@respx.mock
+def test_local_abstain_kept_when_hosted_fallback_fails(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A failing hosted fallback (401 / 429 / timeout) returns the local abstention, not a 502."""
+    monkeypatch.setenv("SCORER_MODE", "local")
+    monkeypatch.setenv("LLAMA_URL", "http://llama.test:8081")
+    monkeypatch.setenv("TOOLS_URL", "http://tools.test:8000")
+    monkeypatch.setenv("HOSTED_LLM_MODEL", "qwen/qwen3.8-27b")
+    local = {
+        "score": None,
+        "confidence": 0.3,
+        "evidence_ids": [],
+        "reason": "Evidence does not show the problem.",
+        "abstained": True,
+    }
+    respx.post("http://llama.test:8081/v1/chat/completions").mock(
+        return_value=httpx.Response(
+            200, json={"choices": [{"message": {"content": json.dumps(local)}}]}
+        )
+    )
+    hosted = respx.post("http://tools.test:8000/fetch").mock(
+        return_value=httpx.Response(
+            200, json={"status": 401, "body": json.dumps({"error": {"message": "Invalid API Key"}})}
+        )
+    )
+    req = _sample_request()
+    req["evidence"].append(
+        {
+            "evidence_id": "card_2#c0",
+            "card_id": "card_2",
+            "quote": "Strong GitHub demand",
+            "source": "github",
+            "url": "https://github.com/org/repo",
+            "retrieved_at": "2026-12-01T00:00:00Z",
+        }
+    )
+    client = TestClient(app)
+    resp = client.post("/score", json=req)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert hosted.called
+    assert data["abstained"] is True
+    assert data["score"] is None
+    assert data["model"] == "scorer-lora@v1"
+    assert data["reason"] == "Evidence does not show the problem."
+    metrics_txt = client.get("/metrics").text
+    assert 'scorer_fallbacks_total{reason="hosted_failed_kept_local"}' in metrics_txt
+
+
+@respx.mock
+def test_hosted_failure_without_local_answer_still_raises(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Hosted-only mode has no local answer to keep, so the error still surfaces (502)."""
+    monkeypatch.setenv("SCORER_MODE", "hosted")
+    monkeypatch.setenv("TOOLS_URL", "http://tools.test:8000")
+    respx.post("http://tools.test:8000/fetch").mock(
+        return_value=httpx.Response(200, json={"status": 401, "body": "{}"})
+    )
+    client = TestClient(app, raise_server_exceptions=False)
+    resp = client.post("/score", json=_sample_request())
+    assert resp.status_code >= 500

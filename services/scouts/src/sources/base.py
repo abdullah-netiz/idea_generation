@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 log = logging.getLogger(__name__)
 
-CardSource = Literal["hackernews", "github", "yc", "producthunt", "reddit"]
+CardSource = Literal["hackernews", "github", "yc", "producthunt", "reddit", "devto"]
 RawKind = Literal["launch", "product", "repo", "comment", "issue", "post"]
 
 
@@ -36,7 +36,7 @@ class RawItem(BaseModel):
 
 
 class Source(Protocol):
-    name: str  # CLI / directory name: hn | github | yc | producthunt | reddit
+    name: str  # CLI / directory name: hn | github | yc | producthunt | reddit | devto
 
     def fetch(
         self, since: date | None, query: str | None, limit: int | None
