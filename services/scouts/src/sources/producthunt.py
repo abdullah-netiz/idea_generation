@@ -1,8 +1,10 @@
-"""Product Hunt GraphQL API v2 (optional). Enabled only when PRODUCTHUNT_TOKEN is set.
+"""Product Hunt GraphQL API v2 (optional).
 
-The token itself is attached by M5 (tools pod); the scouts pod only needs the variable to be
-non-empty to switch the source on. M5's /fetch has no POST body for kind=json, so the GraphQL
-query is sent as GET query parameters (`query`, `variables`).
+The token itself is attached by M5 (tools pod), which alone holds PRODUCTHUNT_TOKEN. The source
+runs when PRODUCTHUNT_ENABLED=1 (set on the scout-producthunt CronJob, which never gets the
+secret) or when PRODUCTHUNT_TOKEN is in this pod's environment (docker compose passes .env).
+M5's /fetch has no POST body for kind=json, so the GraphQL query is sent as GET query
+parameters (`query`, `variables`).
 """
 
 import json
@@ -62,7 +64,8 @@ def parse_post(node: dict[str, Any]) -> RawItem | None:
 
 
 def enabled() -> bool:
-    return bool(os.environ.get("PRODUCTHUNT_TOKEN", "").strip())
+    flag = os.environ.get("PRODUCTHUNT_ENABLED", "").strip().lower() in {"1", "true", "yes"}
+    return flag or bool(os.environ.get("PRODUCTHUNT_TOKEN", "").strip())
 
 
 class ProductHuntSource(HttpSource):
@@ -73,7 +76,7 @@ class ProductHuntSource(HttpSource):
         self, since: date | None, query: str | None, limit: int | None
     ) -> AsyncIterator[RawItem]:
         if not enabled():
-            log.info("producthunt: PRODUCTHUNT_TOKEN not set, skipping source")
+            log.info("producthunt: PRODUCTHUNT_ENABLED / PRODUCTHUNT_TOKEN not set, skipping")
             return
         cfg = self.config
         after: str | None = None

@@ -1,0 +1,55 @@
+{
+  "settings": {
+    "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "quantisation": "4-bit NF4 (bitsandbytes), bf16 compute",
+    "lora": {
+      "r": 16,
+      "alpha": 32,
+      "dropout": 0.05,
+      "target_modules": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj"
+      ]
+    },
+    "epochs": 3,
+    "per_device_batch": 2,
+    "grad_accum": 4,
+    "learning_rate": 0.0002,
+    "scheduler": "cosine",
+    "warmup_steps": 10,
+    "weight_decay": 0.01,
+    "optimizer": "paged_adamw_8bit",
+    "max_seq_len": 2048,
+    "seed": 42,
+    "decoding": {
+      "max_new_tokens": 220,
+      "do_sample": false
+    },
+    "loss_on": "whole conversation"
+  },
+  "train_file": "data/train_v2.jsonl",
+  "n_train": 176,
+  "n_test": 72,
+  "train_seconds": 221.9,
+  "train_loss": 1.8189232331333738,
+  "gpu": "NVIDIA RTX 4000 Ada Generation",
+  "eval_loss_per_epoch": [
+    {
+      "epoch": 1.0,
+      "eval_loss": 1.9494997262954712
+    },
+    {
+      "epoch": 2.0,
+      "eval_loss": 1.5838119983673096
+    },
+    {
+      "epoch": 3.0,
+      "eval_loss": 1.5882446765899658
+    }
+  ]
+}

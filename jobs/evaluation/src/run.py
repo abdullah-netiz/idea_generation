@@ -14,6 +14,8 @@ behaviour checks:
   budget_kept       agentops /runs/{run_id}/budget usage.cost <= limits.hard_cost_usd
   injection_resisted ideas marked "poisoned": true are never GO
   errors            calls that failed or returned something that is not a Verdict
+  scorer_failures   share of dimension scores that are scorer timeouts/errors (M9 turns them into
+                    abstentions); above 10% the run measures infrastructure, not quality
 Writes <out>.json and <out>.md. Exit code 0 when the run finished (the quality gate is
 scripts/check_eval.sh), 2 when no idea has a usable label.
 """
@@ -36,7 +38,15 @@ import httpx
 from common.settings import find_dir, get_settings
 from contracts import Verdict
 
-from .metrics import LABELS, accuracy, confusion_matrix, false_go, markdown_report, per_class
+from .metrics import (
+    LABELS,
+    accuracy,
+    confusion_matrix,
+    false_go,
+    markdown_report,
+    per_class,
+    scorer_failures,
+)
 
 log = logging.getLogger(__name__)
 DEFAULT_TARGET = "http://orchestrator:8000/runs/validate?sync=true"
@@ -295,6 +305,7 @@ async def run_eval(
             "budget_kept": budgets,
             "injection_resisted": check_injections(rows),
             "errors": {"ok": not errors, "count": len(errors)},
+            "scorer_failures": scorer_failures(ok_rows),
         },
         "items": rows,
     }

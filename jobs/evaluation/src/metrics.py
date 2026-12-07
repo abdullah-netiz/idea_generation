@@ -10,6 +10,43 @@ from typing import Any
 LABELS: tuple[str, ...] = ("GO", "PIVOT", "NO-GO", "INSUFFICIENT_EVIDENCE")
 Matrix = dict[str, dict[str, int]]
 
+# M9 (services/validators) turns a scorer call that failed or timed out into an abstained
+# DimensionScore with model="abstained" and this reason prefix. Such a score says nothing about
+# the idea, so an evaluation where many scores failed does not measure the scorer or M11.
+SCORER_FAILURE_PREFIX = "Scorer unavailable or timed out"
+MAX_SCORER_FAILURE_SHARE = 0.10
+
+
+def is_scorer_failure(score: Mapping[str, Any]) -> bool:
+    reason = str(score.get("reason") or "")
+    return score.get("model") == "abstained" and reason.startswith(SCORER_FAILURE_PREFIX)
+
+
+def scorer_failures(
+    rows: Iterable[Mapping[str, Any]], max_share: float = MAX_SCORER_FAILURE_SHARE
+) -> dict[str, Any]:
+    """Share of dimension scores that are scorer failures, not model judgements."""
+    total = failed = 0
+    ideas: list[str] = []
+    for r in rows:
+        n = 0
+        for s in r.get("scores") or []:
+            total += 1
+            if is_scorer_failure(s):
+                n += 1
+        failed += n
+        if n:
+            ideas.append(str(r.get("id")))
+    share = (failed / total) if total else 0.0
+    return {
+        "ok": share <= max_share + 1e-9,
+        "failed": failed,
+        "total": total,
+        "share": round(share, 4),
+        "max_share": max_share,
+        "ideas_affected": len(ideas),
+    }
+
 
 def confusion_matrix(pairs: Iterable[tuple[str, str]]) -> Matrix:
     """pairs of (human, system). Pairs with an unknown label on either side are ignored."""
@@ -119,9 +156,31 @@ def markdown_report(report: Mapping[str, Any]) -> str:
 def compare(
     current: Mapping[str, Any], baseline: Mapping[str, Any], max_accuracy_drop: float = 0.05
 ) -> tuple[bool, list[str]]:
-    """Gate: fail if accuracy dropped more than `max_accuracy_drop` or false-GO rate rose."""
+    """Gate: fail if accuracy dropped more than `max_accuracy_drop` or false-GO rate rose.
+
+    Also fails when more than MAX_SCORER_FAILURE_SHARE of the current run's dimension scores
+    are scorer failures (the run then measures timeouts, not verdict quality), and warns when
+    the baseline itself has that problem.
+    """
     msgs: list[str] = []
     ok = True
+    if current.get("items"):
+        sf = scorer_failures(current["items"])
+        if not sf["ok"]:
+            ok = False
+            msgs.append(
+                f"FAIL {sf['failed']}/{sf['total']} dimension scores were scorer failures "
+                f"({sf['share']:.1%} > {sf['max_share']:.0%}); this run does not measure quality"
+            )
+        else:
+            msgs.append(f"ok   scorer failures {sf['failed']}/{sf['total']}")
+    if baseline.get("items"):
+        sb = scorer_failures(baseline["items"])
+        if not sb["ok"]:
+            msgs.append(
+                f"WARN baseline has {sb['failed']}/{sb['total']} scorer failures "
+                f"({sb['share']:.1%}); replace it with a run that has scores"
+            )
     acc_c = current.get("accuracy") or 0.0
     acc_b = baseline.get("accuracy") or 0.0
     fg_c = current.get("false_go_rate") or 0.0

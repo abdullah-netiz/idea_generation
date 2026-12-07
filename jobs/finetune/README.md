@@ -21,11 +21,30 @@ Offline QLoRA fine-tuning pipeline for the M10 rubric scorer (`1.5B`–`3B` open
    ```bash
    python jobs/finetune/split.py --check
    ```
-5. **Train QLoRA on Colab / Kaggle (free T4 GPU)**:
+5. **(v2) Cap abstentions in the training set** (keeps every scored row, a seeded per-dimension
+   sample of abstentions; only rows of the existing train split, so no leakage):
+   ```bash
+   python jobs/finetune/rebalance.py --max-abstain-share 0.15 --out jobs/finetune/data/train_v2.jsonl
+   ```
+   **Local GPU alternative to step 6** (same recipe as the notebook, plain transformers + peft + trl;
+   `--completion-only` puts the loss on the JSON answer only):
+   ```bash
+   cd jobs/finetune
+   python train_local.py --train data/train_v2.jsonl --out-dir runs/v2b --completion-only
+   python $LLAMA_CPP/convert_hf_to_gguf.py runs/v2b/merged --outtype f16 --outfile /tmp/f16.gguf
+   $LLAMA_CPP_BIN/llama-quantize /tmp/f16.gguf scorer-v2b-q4.gguf Q4_K_M
+   ```
+   Measure a GGUF the way the cluster runs it (llama.cpp server on CPU):
+   ```bash
+   llama-server -m scorer-v2b-q4.gguf --port 8084 -t 4 -c 4096 &
+   python jobs/finetune/evaluate.py --skip-base --skip-hosted \
+     --ft-url http://127.0.0.1:8084/v1 --out jobs/finetune/results/v2/v2b_gguf_cpu.json
+   ```
+6. **Train QLoRA on Colab / Kaggle (free T4 GPU)**:
    - Upload `jobs/finetune/train_unsloth.ipynb`, `data/train.jsonl`, and `data/test.jsonl`.
    - Run all cells to train and export `scorer-q4.gguf` (`Q4_K_M`).
    - Upload `scorer-q4.gguf` as GitHub release asset `model-v1`, then set `scorer.gguf_url` and `scorer.sha256` in `config/models.yaml`.
-6. **Evaluate base vs. fine-tuned vs. hosted** on the hand-checked test set:
+7. **Evaluate base vs. fine-tuned vs. hosted** on the hand-checked test set:
    ```bash
    python jobs/finetune/evaluate.py --out jobs/finetune/results/comparison.json
    ```

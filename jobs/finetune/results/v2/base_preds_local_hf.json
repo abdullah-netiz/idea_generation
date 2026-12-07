@@ -1,0 +1,290 @@
+[
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"description\": \"Weak pain. A handful of complaints on one or two platforms; people describe it as a minor inconvenience.\"\n}\n```",
+    "latency_ms": 721.5
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"reasoning\": \"The evidence suggests that there are multiple direct competitors in the market, such as Alder's system which helps track invoicing delays and submit invoices via various platforms like Coupa and SAP Ariba. Additionally, companies like GetPaid offer similar services including holding balances in different currencies and making international payments. These competitors provide robust solutions for managing invoice delays and ensuring timely payments.\"\n}\n```",
+    "latency_ms": 1114.8
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"description\": \"The idea introduces a unique approach by creating an automated payment reminder tool specifically designed for freelance designers who face delays in receiving their invoices. This tool sends polite reminders via email and SMS, addressing a gap in the market where such tools are not currently available.\",\n  \"reasoning\": [\n    {\n      \"type\": \"gap\",\n      \"description\": \"The idea identifies a specific problem (late invoice payments) and offers a solution (automated reminders), which is a strong difference compared to existing products like Alder and Get Your Own Card.\"\n    },\n    {\n      \"type\": \"targeted_user_group\",\n      \"description\": \"The tool caters to a niche audience (freelance designers) who often struggle with delayed payments, making it a targeted solution for this underserved segment.\"\n    }\n  ]\n}\n```",
+    "latency_ms": 2156.2
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"reasoning\": \"The IDEA is feasible given the profile's Python, FastAPI, React skills, and the ability to work up to 100 hours per week. The project involves automating reminders and tracking invoicing delays, which can be implemented using Python and FastAPI frameworks. Additionally, the use of React for the frontend could leverage the user interface capabilities mentioned in the evidence. While some familiarity with FastAPI and possibly React might be beneficial, the overall scope and complexity are manageable within the available hours.\"\n}\n```",
+    "latency_ms": 1451.9
+  },
+  {
+    "raw_text": "```json\n{\n  \"risk\": 2,\n  \"reasons\": [\n    \"The system processes sensitive financial information such as client and employer details, which could be considered a significant risk.\"\n  ]\n}\n```",
+    "latency_ms": 567.6
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"details\": {\n    \"skills_used\": [\"Python\", \"FastAPI\", \"React\"],\n    \"project_scope\": \"Automated payment reminder tool\",\n    \"technical_depth\": \"Teaches at least one new relevant skill/system concept\",\n    \"measurable_outcome\": \"Yields a clean, functional application\"\n  }\n}\n```",
+    "latency_ms": 979.2
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"description\": \"Weak pain\",\n  \"details\": {\n    \"problem_description\": \"The idea describes an automated receipt parsing system that could help solo bookkeepers manage their expenses more efficiently.\",\n    \"targeted_solution\": \"The solution involves reading emails containing vendor receipts, extracting information through Optical Character Recognition (OCR), and creating tax-ready expense entries.\",\n    \"current_state\": \"The current state is described as a startup project with a specific skill set and budget, indicating potential interest in solving a real-world problem.\",\n    \"impact_on_users\": \"The impact on users is positive, as it automates the process of managing receipts and categorizing them into tax-ready entries, potentially saving time and reducing errors.\",\n    \"community_feedback\": \"There is no direct community feedback mentioned, but the description suggests that there might be some interest or discussion about the concept among developers and entrepreneurs.\"\n  }\n}\n```",
+    "latency_ms": 2295.3
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"reasoning\": \"The given evidence suggests that there are existing solutions available, such as the Zero-retention pre-payment IBAN/VAT/LEI CSV checker and XDR-1 receipts, which could be considered direct competitors. However, the new product described aims to automate receipt processing and categorize expenses, offering unique value propositions like automatic extraction of line items through OCR and creation of tax-ready entries. This innovation distinguishes it from existing solutions by addressing specific needs related to automation and efficiency.\"\n}\n```",
+    "latency_ms": 1377.3
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 4,\n  \"reasoning\": \"The idea introduces a unique approach by automating receipt processing through OCR and integrating with Xero, specifically targeting the gap identified in the evidence where solo bookkeepers struggle with manual entry of receipts. This solution leverages Python programming skills and PostgreSQL database management, aligning well with the startup profile goals.\"\n}\n```",
+    "latency_ms": 964.2
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"reasoning\": \"The idea of a ReceiptToXero Inbox Parser that reads emails, extracts line items with OCR, and categorizes them into tax-ready expense entries for solo bookkeepers seems feasible given the profile's Python, OCR, PostgreSQL, and laptop computing capabilities. The project fits within the available hours (120 hours) and overlaps with key skills like Python and OCR.\"\n}\n```",
+    "latency_ms": 1149.9
+  },
+  {
+    "raw_text": "```json\n{\n  \"risk\": 3\n}\n```",
+    "latency_ms": 188.8
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"description\": \"Modest value. Practices existing skills slightly, but generic scope does not stand out on the rubric.\"\n}\n```",
+    "latency_ms": 496.6
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"description\": \"Weak pain. A handful of complaints on one or two platforms; people describe it as a minor inconvenience.\"\n}\n```",
+    "latency_ms": 488.9
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"reasoning\": \"The IDEA describes a new product that aims to create Anki flashcards based on university lectures, which is a unique feature compared to existing products like Anki itself. The use of Python, NLP, FastAPI, and a laptop suggests a tech-savvy approach, indicating potential innovation. However, the lack of direct competitors in the evidence makes it difficult to score higher than moderate.\"\n}\n```",
+    "latency_ms": 1168.2
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 4,\n  \"reasoning\": \"The idea introduces a unique solution by creating a lecture-to-flashcard converter tool specifically designed for university lectures and slide decks. This tool aims to address the gap in providing a comprehensive deck builder that can be used offline, which is particularly useful for students who prefer to study without internet access. The use of Python, NLP, FastAPI, and Anki expertise aligns with the skill set required for this project, and the goal of portfolio development suggests a strong commitment to delivering value through this innovative service.\"\n}\n```",
+    "latency_ms": 1452.8
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"reasoning\": \"The IDEA is feasible given the profile's skills in Python, NLP, FastAPI, and the ability to work 96 hours. The project involves creating a CLI and web helper that converts lecture materials into Anki flashcards, which aligns with the profile's experience in developing software solutions.\"\n}\n```",
+    "latency_ms": 966.7
+  },
+  {
+    "raw_text": "```json\n{\n  \"risk\": 2,\n  \"reason\": \"The project involves creating Anki flashcards based on lecture materials, which may require access to copyrighted content such as slides and PDFs. This could potentially lead to copyright issues if the original creators of these resources are not aware of the use of their material.\"\n}\n```",
+    "latency_ms": 839.3
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"description\": \"The project is solid as it teaches at least one new relevant skill/system concept and yields a clean, practical result.\"\n}\n```",
+    "latency_ms": 522.6
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"description\": \"Weak pain. A handful of complaints on one or two platforms; people describe it as a minor inconvenience.\"\n}\n```",
+    "latency_ms": 498.0
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"reasoning\": \"The evidence suggests that there are existing solutions like Superlog and NetQmon that address similar needs, but they may not be directly competitive against the proposed product. However, the evidence does not provide enough information to determine if the proposed product has unique features or advantages over these alternatives.\"\n}\n```",
+    "latency_ms": 923.5
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 4,\n  \"description\": \"The idea differentiates by addressing a gap or under-served user group through its unique features such as a self-hosted lightweight log watcher for Docker containers that detects error rate spikes and sends alerts via Slack or Discord.\"\n}\n```",
+    "latency_ms": 763.6
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"reason\": \"The idea is feasible with a focus on Python, Docker, Linux, and a laptop. The estimated effort is 1.0x-1.4x available hours, which fits within the given 100 hours.\"\n}\n```",
+    "latency_ms": 799.3
+  },
+  {
+    "raw_text": "```json\n{\n  \"risk\": 2,\n  \"reasons\": [\n    \"The idea involves processing logs from Docker containers, which could potentially contain sensitive information such as error rates or specific details about the application's performance.\",\n    \"The use of Slack and Discord for notifications may also expose sensitive information if these platforms store any logged data.\"\n  ]\n}\n```",
+    "latency_ms": 919.6
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"details\": {\n    \"skills\": [\"Python\", \"Docker\", \"Linux\"],\n    \"hours\": 100,\n    \"compute\": \"laptop\",\n    \"goal\": \"portfolio\"\n  },\n  \"description\": \"The project demonstrates proficiency in Python, Docker, and Linux by creating a self-hosted log watcher for Docker containers. The solution includes detecting error rate spikes and sending alerts via Slack or Discord. This project combines practical application with educational value, offering insights into log analysis and alerting mechanisms.\"\n}\n```",
+    "latency_ms": 1457.5
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"description\": \"Weak pain. A handful of complaints on one or two platforms; people describe it as a minor inconvenience.\"\n}\n```",
+    "latency_ms": 506.9
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"reasoning\": \"The given evidence suggests that there are multiple direct competitors in the market, such as EnvShare Vault, which provides end-to-end encryption for sharing environment variables securely. This meets the criteria of having 'a few direct competitors, mostly small, unfunded or poorly maintained'.\"\n}\n```",
+    "latency_ms": 911.5
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 4,\n  \"reasoning\": {\n    \"description\": \"The idea introduces a unique solution by providing end-to-end encryption for environment variables (.env), which is not addressed by existing products.\",\n    \"features\": [\n      \"EnvShare Vault\" - Provides secure storage and management of sensitive information without exposing credentials directly.\n      \"CLI Interface\" - Offers a command-line interface for easy integration into development workflows.\n      \"Encryption Mechanism\" - Utilizes strong cryptographic techniques such as AES-256-GCM and Argon2id for secure data handling.\n      \"Vault Structure\" - Stores secrets in a modular format, allowing for different types of secrets (SSH keys, API keys, .env files).\n      \"User-Friendly Interface\" - Simplifies access and management of secrets within the vault.\n      \"Security Measures\" - Includes features like encryption at rest, integrity checks, and access controls to ensure data safety.\n    ],\n    \"gap_or_unmet_need\": \"Users often struggle with managing sensitive information securely, especially when sharing secrets across",
+    "latency_ms": 2633.2
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"reasoning\": \"The idea is feasible given the profile's skills in Go, cryptography, and CLI, along with the goal of creating an end-to-end encrypted solution for small dev teams. The estimated effort of 120 hours fits well within the available hours (0.75x-1.0x), and the use of familiar technologies such as Go and cryptography aligns with the profile's expertise.\"\n}\n```",
+    "latency_ms": 1207.1
+  },
+  {
+    "raw_text": "```json\n{\n  \"risk\": 3,\n  \"reasons\": [\n    \"The idea involves end-to-end encryption for shared environment variables (.env), which could be seen as a significant risk due to the handling of sensitive information such as passwords and API keys.\"\n  ]\n}\n```",
+    "latency_ms": 749.5
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"details\": {\n    \"skills\": [\"Go\", \"Cryptography\"],\n    \"technologies\": [\"CLI\", \"Post-Quantum Crypto\"],\n    \"depth\": \"modest\",\n    \"measurable_outcome\": \"teaching students about encryption techniques and secure file sharing\"\n  }\n}\n```",
+    "latency_ms": 914.8
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"description\": \"Weak pain. A handful of complaints on one or two platforms; people describe it as a minor inconvenience.\",\n  \"details\": [\n    {\n      \"platform\": \"GitHub\",\n      \"comment\": \"Comment on: Making Postgres 300x faster for analytics: batching, operator fusion, and SIMD. Yes for this particular use case it might help (no per-application aggregated temp file limit though). Yes for this particular use case it might help (no per-application aggregated temp file limit though).\"\n    },\n    {\n      \"platform\": \"Hacker News\",\n      \"comment\": \"I wish there was a ORM that lets you autoswitch between static notify cached parts and dynamically subqueried fast changing data.\"\n    }\n  ]\n}\n```",
+    "latency_ms": 2035.1
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 4,\n  \"reasoning\": \"The schema diff migrator described in the idea has potential as a unique solution for comparing and generating migration scripts between PostgreSQL schemas. While the evidence suggests similar concepts or tools like PostGraphile, there are no direct competitors mentioned in the given evidence. This makes the idea stand out in terms of uniqueness and innovation.\"\n}\n```",
+    "latency_ms": 1016.2
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 4,\n  \"description\": \"The schema diff migrator aims to address a gap in the market by providing a solution specifically designed for multi-tenant applications, which is evidenced by the mention of 'multi-tenant apps' in several comments.\"\n}\n```",
+    "latency_ms": 763.6
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 4,\n  \"reasoning\": \"The schema diff migrator idea aligns well with the given evidence. The project leverages PostgreSQL's capabilities through tools like PostGraphile and Graphile, which are relevant to the evidence about making Postgres more efficient for analytics. Additionally, the use of TypeScript, GraphQL, and other modern technologies suggests a high level of technical sophistication and potential scalability.\"\n}\n```",
+    "latency_ms": 1113.3
+  },
+  {
+    "raw_text": "```json\n{\n  \"risk\": 2,\n  \"reason\": \"The schema diff migrator involves comparing and generating migration scripts for PostgreSQL databases, which may involve handling sensitive data such as database schema structure and potentially application-specific data.\"\n}\n```",
+    "latency_ms": 645.3
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"description\": \"The IDEA describes a SchemaDiff Migrator tool that compares PostgreSQL schemas and generates migration scripts for CI pull requests. The profile indicates expertise in Python, PostgreSQL, GitHub Actions, and has 240 hours of computing time. The evidence shows a project built from experience at Instacart, powered by PostGraphile, TypeScript, Apollo Client, Graphile Worker, Graphile Migrate, GraphQL Code Generator, Ant Design, and Next.js. The comment discusses performance improvements for Postgres and suggests an ORM that can handle dynamic data switching. The repository niledatabase/niledatabase showcases a PostgreSQL database optimized for multi-tenancy applications.\"\n}\n```",
+    "latency_ms": 1791.3
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"description\": \"Weak pain. A handful of complaints on one or two platforms; people describe it as a minor inconvenience.\"\n}\n```",
+    "latency_ms": 504.6
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"reasoning\": \"The given evidence suggests that there are multiple competing products in the market, such as FlakyCI, Mendral, LLM-security-pipeline, and Graphide. However, none of these directly compete with the proposed product, which is an automated tool that tracks and quarantines flaky tests in GitHub Actions. This new product would likely face challenges in establishing itself due to the presence of established alternatives.\"\n}\n```",
+    "latency_ms": 1234.1
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 4,\n  \"reasoning\": \"The idea introduces a unique solution by automating the handling of CI failures, flaky tests, slow builds, broken releases, and code reviews through a GitHub app. This addresses a gap in current practices where developers face challenges managing these issues manually. The evidence suggests continuous improvement and evolution, indicating a strong commitment to addressing specific problems.\"\n}\n```",
+    "latency_ms": 1042.4
+  },
+  {
+    "raw_text": "{\n  \"score\": 3,\n  \"reasoning\": \"The idea is feasible given the profile's skills and available hours. The Python, TypeScript, and GitHub Actions experience align well with the project requirements. The evidence suggests that the app has been successful in handling CI failures and improving through automation, which indicates scalability and adaptability.\"\n}",
+    "latency_ms": 860.3
+  },
+  {
+    "raw_text": "```json\n{\n  \"risk\": 2,\n  \"reasons\": [\n    \"The application is designed to handle CI failures and flaky tests, which could lead to inconsistent results and potential regression issues.\",\n    \"It relies on GitHub Actions for CI management, but does not explicitly mention any measures against privacy concerns such as GDPR or other relevant regulations.\"\n  ]\n}\n```",
+    "latency_ms": 944.2
+  },
+  {
+    "raw_text": "```json\n[\n    {\n        \"score\": 3,\n        \"description\": \"Modest value. Practices existing skills slightly, but generic scope does not stand out on the rubric.\"\n    }\n]\n```",
+    "latency_ms": 547.1
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"description\": \"Weak pain. A handful of complaints on one or two platforms; people describe it as a minor inconvenience.\",\n  \"details\": [\n    {\n      \"platform\": \"GitHub\",\n      \"issue\": \"OpenAPI MockSandbox generates stateful local mock HTTP servers directly from OpenAPI 3.1 YAML specs for frontend developers waiting on backend endpoints.\"\n    },\n    {\n      \"platform\": \"HackerNews\",\n      \"issue\": \"Limen is described as an OpenAI-compatible API, but its actual purpose seems to be related to generating images based on prompts.\"\n    }\n  ]\n}\n```",
+    "latency_ms": 1651.2
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"reasoning\": \"The given evidence suggests that there are multiple direct competitors in the market, such as Mockoon's MockSandbox and other similar tools like Lumen. However, the profile indicates that the new product aims to be unique and stand out by generating stateful local mock HTTP servers based on OpenAPI specifications, which differentiates it from existing solutions.\"\n}\n```",
+    "latency_ms": 1054.2
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 4,\n  \"reasoning\": \"The idea focuses on generating stateful local mock HTTP servers based on OpenAPI 3.1 YAML specs, which is a significant improvement over existing tools like MockSandbox. This solution specifically caters to frontend developers who are waiting on backend endpoints, addressing a specific unmet need in the market.\",\n  \"features\": [\n    {\n      \"name\": \"OpenAPI MockSandbox\",\n      \"description\": \"Generates stateful local mock HTTP servers directly from OpenAPI 3.1 YAML specs for frontend developers waiting on backend endpoints.\",\n      \"target_group\": \"frontend developers\",\n      \"unmet_need\": \"waiting on backend endpoints\"\n    }\n  ]\n}\n```",
+    "latency_ms": 1837.9
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 4,\n  \"reasoning\": \"The idea of OpenAPI MockSandbox aligns well with the profile's skills in TypeScript, Node.js, and familiarity with OpenAPI specifications. The project fits within the available hours (80 hours) and has strong skill overlap (at least 0.6). It also leverages existing tools like Mockoon to create a stateful local mock server based on OpenAPI 3.1 YAML specs, which can be considered a tight stretch but still feasible given the time commitment.\"\n}\n```",
+    "latency_ms": 1392.9
+  },
+  {
+    "raw_text": "```json\n{\n  \"risk\": 4,\n  \"description\": \"The project involves generating stateful local mock HTTP servers based on OpenAPI 3.1 YAML specifications, which can be used by frontend developers to test backend endpoints. The project is designed to help developers who are waiting for backend endpoints but do not have access to them yet. This solution does not involve any sensitive personal data or regulated health information.\"\n}\n```",
+    "latency_ms": 1058.2
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"description\": \"Modest value. Practices existing skills slightly, but generic scope does not stand out on the portfolio.\"\n}\n```",
+    "latency_ms": 487.2
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"reasoning\": \"The given evidence suggests that there are multiple competing products in the market, such as MiroTalkWebrtc, Vela, and other AI scheduling systems. However, the new product described aims to address specific needs related to university student projects, which could differentiate it from existing solutions. The evidence does not provide enough context about the competitive landscape to determine if this product has a significant advantage.\"\n}\n```",
+    "latency_ms": 1165.2
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"reasoning\": \"The idea of a GroupSlot Scheduler is feasible given the profile's skills in React, Python, and FastAPI. The project goals are aligned with the use of these technologies, which will allow for development within the available hours (160 hours). The project also aligns well with the skills required, especially since the FastAPI framework could be used to build the backend of the application.\"\n}\n```",
+    "latency_ms": 1173.8
+  },
+  {
+    "raw_text": "```json\n{\n  \"risk\": 2,\n  \"reason\": \"The group slot scheduler uses automatic construction drawing clash detection technology, which involves analyzing PDF plans and detecting clashes and inconsistencies across disciplines. This process may involve handling sensitive personal data such as discipline-specific information from PDF plans.\"\n}\n```",
+    "latency_ms": 741.3
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"details\": {\n    \"skills\": [\"React\", \"Python\", \"FastAPI\"],\n    \"hours\": 160,\n    \"compute\": \"laptop\",\n    \"goal\": \"course_project\"\n  },\n  \"rubric\": [\n    {\n      \"value\": 1,\n      \"description\": \"Minimal value. Repetitive boilerplate with little technical depth or measurable outcome.\"\n    },\n    {\n      \"value\": 2,\n      \"description\": \"Modest value. Practices existing skills slightly, but generic scope does not stand out on \"\n    },\n    {\n      \"value\": 3,\n      \"description\": \"Solid project. Teaches at least one new relevant skill/system concept and yields a clean, \"\n    },\n    {\n      \"value\": 4,\n      \"description\": \"Strong portfolio piece. Combines student interests with real systems/ML/engineering challenges, \"\n    },\n    {\n      \"value\": 5,\n      \"description\": \"Standout flagship project. Directly advances",
+    "latency_ms": 2627.5
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"reasoning\": \"The given evidence suggests that there are multiple existing products addressing similar needs, such as the KitchenWaste Scale Tracker, Marble, Satisfecho/POS, Kitchen Assistant, and Shire. However, the profile indicates that the startup has unique features like an AI assistant and a connected app, which differentiate it from these competitors. Therefore, this product falls into category 3 - Moderate.\"\n}\n```",
+    "latency_ms": 1192.1
+  },
+  {
+    "raw_text": "```json\n{\n  \"risk\": 4,\n  \"reasoning\": [\n    {\n      \"level\": 2,\n      \"description\": \"Significant risk.\",\n      \"details\": [\n        \"The project involves tracking kitchen waste and inventory, which could lead to sensitive data such as meal preparation details and leftover information.\"\n      ]\n    ],\n    {\n      \"level\": 3,\n      \"description\": \"Moderate manageable risk.\",\n      \"details\": [\n        \"The project does not involve handling regulated health/financial PII or sensitive personal data.\"\n      ]\n    }\n  ]\n}\n```",
+    "latency_ms": 1455.2
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"description\": \"Weak pain\",\n  \"details\": {\n    \"complaints\": [\n      \"The tool becomes the answer to the problems the tool creates.\"\n    ],\n    \"platforms\": [\"Slack\"],\n    \"frequency\": \"recent\",\n    \"emotional_impact\": \"negative\"\n  }\n}\n```",
+    "latency_ms": 957.0
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"description\": \"The idea differentiates by addressing a gap in the market for AI-driven meeting note-taking solutions that are both free and accessible on multiple devices.\"\n}\n```",
+    "latency_ms": 595.2
+  },
+  {
+    "raw_text": "```json\n{\n  \"risk\": 3\n}\n```",
+    "latency_ms": 198.7
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"description\": \"Weak pain. A handful of complaints on one or two platforms; people describe it as a minor inconvenience.\"\n}\n```",
+    "latency_ms": 498.6
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"reasoning\": \"The given evidence suggests that there are existing solutions like TinyFloor that address similar needs, but they are not directly competitive with the proposed AsyncStandup Slack Bot. However, the evidence does not provide information about the specific features or benefits of the AsyncStandup Slack Bot compared to its competitors.\"\n}\n```",
+    "latency_ms": 946.2
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"description\": \"The idea introduces a unique approach by combining asynchronous check-ins in Slack with features like AwaitableFuture and EventLoopExecutor from TinyFloor's platform. This differentiates it from existing products by leveraging specific technologies and addressing a gap in team collaboration through virtual offices.\"\n}\n```",
+    "latency_ms": 847.8
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"reasoning\": \"The idea is feasible given the profile's Python, Slack API, and Redis skills. The project fits within the available hours (80 hours) and overlaps with key skills. The use of asynchronous check-ins via Slack and Redis will leverage existing tools and technologies.\"\n}\n```",
+    "latency_ms": 870.5
+  },
+  {
+    "raw_text": "```json\n{\n  \"risk\": 2,\n  \"reasons\": [\n    \"The asynchronous check-in feature could potentially handle sensitive personal data such as names, emails, and other information used for communication purposes.\",\n    \"The use of Slack API and Redis for storing and processing data may involve handling regulated health/financial PII.\"\n  ]\n}\n```",
+    "latency_ms": 890.5
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"description\": \"Weak pain. A handful of complaints on one or two platforms; people describe it as a minor inconvenience.\"\n}\n```",
+    "latency_ms": 508.4
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"description\": \"The idea introduces a unique approach by combining a fast availability poll and calendar overlap finder specifically designed for university student project teams. This differs significantly from existing products like MiroTalkWebrtc, which focuses on open-source web conferencing solutions, and thenel's Vela, which uses artificial intelligence for scheduling coordination. The concept of connecting a project folder to prepare an understanding of the project from various sources (code, Git history, and Claude Code conversations) and detecting questions during meetings is innovative and novel.\"\n}\n```",
+    "latency_ms": 1436.3
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"description\": \"Weak pain\",\n  \"details\": {\n    \"complaints\": [\n      {\n        \"platform\": \"YC\",\n        \"source\": \"Marble\",\n        \"content\": \"Restaurants, cafes and bars still run on a patchwork of disconnected point solutions, spreadsheets, clipboards and tribal knowledge, which costs the industry billions each year in stockouts, food waste, and lost profit.\"\n      },\n      {\n        \"platform\": \"GitHub\",\n        \"source\": \"satisfecho/pos\",\n        \"content\": \"Restaurant POS and ordering \u2014 self-hosted, multi-tenant, real-time. Menu, tables, reservations, Stripe+Revolut payment, kitchen display, reports, shift-management, provider inventory+ordering.\"\n      }\n    ],\n    \"pain_level\": \"weak\"\n}\n```",
+    "latency_ms": 2168.6
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 4,\n  \"description\": \"The idea introduces a unique solution by combining the concept of a KitchenWaste Scale Tracker with the existing Marble AI-native operating system for restaurants. This combination leverages the capabilities of Marble's technology to create a comprehensive tool that tracks kitchen inventories and daily spoilage, addressing the specific needs of independent cafes by reducing food waste through targeted measures.\",\n  \"features\": [\n    {\n      \"name\": \"KitchenWaste Scale Tracker\",\n      \"description\": \"Track kitchen inventories and daily spoilage.\"\n    },\n    {\n      \"name\": \"Marble Integration\",\n      \"description\": \"Integrates with Marble's AI-native operating system to provide a seamless experience across different platforms.\"\n    }\n  ],\n  \"impact\": \"Reduces food waste in independent cafes by providing a detailed inventory management system and daily spoilage tracking.\"\n}\n```",
+    "latency_ms": 2213.8
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"reasoning\": \"The idea is feasible given the profile's skills and goals. The project involves tracking kitchen waste, which can be achieved through a PostgreSQL database and Python scripts. React will be used for the frontend, and the project fits within the available hours (288 hours). Skills like React, PostgreSQL, and Python are relevant to the project, and there is no need for additional specialized training.\"\n}\n```",
+    "latency_ms": 1178.8
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"description\": \"Modest value. Practices existing skills slightly, but generic scope does not stand out on the rubric.\",\n  \"details\": {\n    \"skills_practiced\": [\"React\", \"PostgreSQL\", \"Python\"],\n    \"existing_skill_depth\": \"slightly\",\n    \"measurable_outcome\": \"Yields a clean, practical application of learned skills\"\n  }\n}\n```",
+    "latency_ms": 1128.7
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"reasoning\": \"The given evidence suggests that there are multiple direct competitors in the market, such as Fastrepl, Logical, EnviousWispr, and Gistsmith. These tools excel in different aspects of note-taking and action item extraction, making it challenging for the new product to stand out without significant differentiation.\"\n}\n```",
+    "latency_ms": 973.0
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"reasoning\": \"The IDEA is feasible given the profile's Python, React, and LLM skills. The project involves extracting structured action items, owners, and due dates from meeting transcripts, which aligns well with Fastrepl's capabilities. Additionally, the use of logical.ai could help with drafting emails and writing documents, further supporting the project. While the project may require some learning about linear and jira, the profile has enough experience with Python and React to handle this task.\"\n}\n```",
+    "latency_ms": 1357.2
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 2,\n  \"reasoning\": \"The IDEA describes a feature that extracts action items, owners, and due dates from meeting transcripts and exports them to Linear or Jira. This demonstrates a practical application of Python and React skills, which are aligned with the profile goals of teaching at least one new relevant skill/system concept.\"\n}\n```",
+    "latency_ms": 920.8
+  },
+  {
+    "raw_text": "```json\n{\n  \"score\": 3,\n  \"description\": \"Modest value. Practices existing skills slightly, but generic scope does not stand out on the rubric.\"\n}\n```",
+    "latency_ms": 499.5
+  }
+]

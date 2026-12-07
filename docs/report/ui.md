@@ -8,7 +8,8 @@
 
 ## 2. End-to-End Acceptance Matrix (`U1`–`U10` + Edge Cases, `kind` Cluster)
 
-Executed live in the browser against `http://localhost:8080/` (screenshots in the appendix) and verified against cluster services:
+Executed live in the browser against `http://localhost:8080/` (screenshots in the appendix) and verified against cluster services. These runs used the `w2` thresholds then deployed (`T_go = 64`, `T_no = 40`, `floor = 1.0`). With the restored `T_go = 70` (ADR-005), the U7 version 2 at `67.3` would be `PIVOT`, not `GO`; the U6 `58.3` stays `PIVOT`. U6–U9 need re-running before they are quoted with the current thresholds.
+
 
 | # | Scenario | Observed Result | Status |
 |---|---|---|---|

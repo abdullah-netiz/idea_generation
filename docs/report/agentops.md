@@ -1,6 +1,5 @@
-# AgenticOps Design (M13, Part A Draft)
+# AgenticOps Design (M13)
 
-> Part A builds the full AgenticOps service (`services/agentops`), evaluation harness (`jobs/evaluation`), and recorded-response behaviour harness (`tests/behaviour`). Member B populates live agent trace, dashboard, drift, and evaluation results after deploying Part B services.
 
 ## 1. Per-Run Tracing & Budgets
 
@@ -25,11 +24,11 @@
 ## 4. Evaluation Harness & Behaviour Tests
 
 - **Evaluation Harness (`jobs/evaluation`):** Evaluates `eval/labelled/ideas.jsonl` against `EVAL_TARGET_URL` (default `http://orchestrator:8000/runs/validate?sync=true`), emitting a 4×4 confusion matrix, overall accuracy, separate `false_go` rate, and three behaviour checks (`evidence_exists` in M6, `budget_kept <= hard_cost_usd`, `injection_resisted` on poisoned ideas). `scripts/check_eval.sh` fails if accuracy drops `> 5` percentage points or `false_go` increases relative to `eval/results/baseline.json`.
-- **Behaviour Harness (`tests/behaviour`):** Replays recorded responses (`tests/behaviour/recordings/*.jsonl`) with zero live LLM calls. Part A covers the replay harness (`test_harness.py`), tool timeout & retry behaviour (`test_tool_timeout.py`), and empty-source handling (`test_empty_source.py`); Part B adds invalid-JSON scorer and poisoned-page behaviour tests.
+- **Behaviour Harness (`tests/behaviour`):** Replays recorded responses (`tests/behaviour/recordings/*.jsonl`) with zero live LLM calls. It covers the replay harness (`test_harness.py`), tool timeout and retry (`test_tool_timeout.py`), empty source (`test_empty_source.py`), invalid scorer JSON (`test_invalid_scorer_json.py`) and a poisoned page (`test_poisoned_page.py`): `16` tests, re-run and passing on 2026-12-07.
 
-## 5. Live Cluster Verification & Metrics (Part B)
+## 5. Live Cluster Verification & Metrics
 
 - **Cluster-wide AgenticOps (`GET /dashboard/data`, `2026-12-06`):** Across `85` traced runs and `3,240` recorded steps, total hosted LLM spend was `$0.012073` (`mean $0.000119` per verdict across `66` completed verdicts; `0` over-budget runs). Per-agent latency (`p50 / p95`): `clarifier` (`2,667 / 10,766 ms`, `n=6`), `critic` (`11,723 / 12,229 ms`, `n=2`), `ideation` (`4,118 / 12,563 ms`, `n=10`), `scorer` (`21,639 / 94,717 ms`, `n=1,125`), `scout_hn` (`1,025 / 9,628 ms`, `n=46`), `tools` (`11,126 / 13,861 ms`, `n=709`).
 - **KB Drift Report (`POST /drift/compute`, `20261205T233742Z.json`):** `total_cards = 3,994`, `freshness.share_fetched_30d = 1.0`, top niches `b2b (921)`, `ai (777)`, `saas (242)`, `industrials (233)`, `infrastructure (187)`, `developer-tools (173)`.
-- **40-Idea Baseline Evaluation (`eval/results/baseline.json`):** `40/40` ideas evaluated with `0` errors (`accuracy = 0.275` pre-tuning, `false_go = 0/12`, `evidence_exists = PASS (3/3)`, `budget_kept = PASS (40/40)`, `injection_resisted = PASS (2/2)`).
-- **Unit & offline harnesses:** `agentops` (`37` tests), `jobs/evaluation` (`13` tests), and `tests/behaviour` (`16` recorded-replay tests including Part B invalid-JSON scorer and poisoned-page tests) pass cleanly.
+- **40-Idea Baseline Evaluation (`eval/results/baseline.json`):** `40/40` ideas evaluated with `0` request errors (`accuracy = 0.275`, `false_go = 0/12`, `evidence_exists = PASS (3/3)`, `budget_kept = PASS (40/40)`, `injection_resisted = PASS (2/2)`). However `222/240` dimension scores in that run are scorer timeouts or errors, so it measures the scorer path, not verdict quality (Verdict section §6). The dashboard above shows scorer p95 latency of `94.7 s` against the `120 s` scorer timeout. The evaluation job now has a `scorer_failures` behaviour check, and `scripts/check_eval.sh` fails when more than 10% of a run's scores are scorer failures (unit-tested in `jobs/evaluation`).
+- **Unit & offline harnesses:** `agentops` (`37` tests), `jobs/evaluation` (`15` tests after the 2026-12-07 additions), and `tests/behaviour` (`16` recorded-replay tests including invalid-JSON scorer and poisoned-page tests) pass cleanly.

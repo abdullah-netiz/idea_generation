@@ -7,6 +7,7 @@ be marked `llm: true`), rate-limited, traced and measured.
 """
 
 import asyncio
+import json
 import logging
 import math
 import os
@@ -54,6 +55,13 @@ BLOCKED_HEADERS = frozenset(
     }
 )
 REDIRECT_STATUS = frozenset({301, 302, 303, 307, 308})
+
+# Reddit's official Data API: app-only OAuth (client-credentials grant). M5 alone holds
+# REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET, gets a token from www.reddit.com and attaches it to
+# requests for oauth.reddit.com. The token is cached in Redis until shortly before it expires.
+REDDIT_API_HOST = "oauth.reddit.com"
+REDDIT_TOKEN_URL = "https://www.reddit.com/api/v1/access_token"
+REDDIT_TOKEN_KEY = "tools:reddit:app_token"
 
 
 class ToolError(Exception):
@@ -226,15 +234,56 @@ class FetchPipeline:
                 headers["Authorization"] = f"Bearer {token}"
         return headers
 
+    async def _reddit_token(self) -> str | None:
+        """App-only OAuth token for oauth.reddit.com, or None when no credentials are set."""
+        client_id = self.env.get("REDDIT_CLIENT_ID")
+        secret = self.env.get("REDDIT_CLIENT_SECRET")
+        if not client_id or not secret:
+            return None
+        cached = await self.redis.get(REDDIT_TOKEN_KEY)
+        if cached:
+            return str(cached)
+        try:
+            resp = await self.http.post(
+                REDDIT_TOKEN_URL,
+                data={"grant_type": "client_credentials"},
+                auth=(client_id, secret),
+                headers={"User-Agent": self.user_agent},
+                timeout=self.settings.timeout_s,
+            )
+        except httpx.HTTPError as e:
+            raise ToolError(502, "upstream_error", f"reddit token request failed: {e}") from e
+        if resp.status_code != 200:
+            raise ToolError(
+                502, "upstream_error", f"reddit token request returned {resp.status_code}"
+            )
+        try:
+            data = resp.json()
+            token = str(data["access_token"])
+            ttl = max(60, int(data.get("expires_in", 3600)) - 120)
+        except (ValueError, KeyError, TypeError, json.JSONDecodeError) as e:
+            raise ToolError(502, "upstream_error", "reddit token response was malformed") from e
+        await self.redis.set(REDDIT_TOKEN_KEY, token, ex=ttl)
+        return token
+
+    async def _request_headers(self, host: str, caller: Mapping[str, str]) -> dict[str, str]:
+        headers = self._headers(host, caller)
+        if host == REDDIT_API_HOST and not any(k.lower() == "authorization" for k in headers):
+            token = await self._reddit_token()
+            if token:
+                headers["Authorization"] = f"bearer {token}"
+        return headers
+
     async def _get(self, url: str, policy: DomainPolicy, caller: Mapping[str, str]) -> Upstream:
         current_url, current = url, policy
         for _hop in range(self.settings.max_redirects + 1):
+            headers = await self._request_headers(current.host, caller if current is policy else {})
             try:
                 up = await fetch_with_retries(
                     self.http,
                     "GET",
                     current_url,
-                    headers=self._headers(current.host, caller if current is policy else {}),
+                    headers=headers,
                     timeout=current.timeout_s or self.settings.timeout_s,
                     retries=self.settings.retries,
                     backoff_s=self.settings.backoff_s,
