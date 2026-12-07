@@ -7,6 +7,7 @@ be marked `llm: true`), rate-limited, traced and measured.
 """
 
 import asyncio
+import hashlib
 import json
 import logging
 import math
@@ -152,6 +153,8 @@ class FetchPipeline:
 
         if req.kind == "llm":
             return await self._llm(req, policy, rec)
+        if req.graphql is not None and not policy.graphql:
+            raise ToolError(403, "graphql_not_allowed", f"{policy.host} does not accept GraphQL")
 
         # 2. budget (one page per network fetch)
         budget = Budget(self.redis, req.run_id) if req.run_id else None
@@ -163,7 +166,11 @@ class FetchPipeline:
 
         # 3. cache
         target = effective_url(req.url, req.params)
-        key = fetch_key(target)
+        if req.graphql is not None:
+            gql = json.dumps(req.graphql, sort_keys=True, separators=(",", ":"))
+            key = fetch_key(f"{target}#graphql:{hashlib.sha1(gql.encode()).hexdigest()}")
+        else:
+            key = fetch_key(target)
         cached = await get_json(self.redis, key, "fetch")
         if isinstance(cached, dict) and cached.get("kind") == req.kind:
             data = dict(cached["response"])
@@ -178,7 +185,7 @@ class FetchPipeline:
         await self._throttle(policy)
 
         # 6. fetch (following redirects only to allow-listed hosts)
-        upstream = await self._get(target, policy, req.headers)
+        upstream = await self._get(target, policy, req.headers, graphql=req.graphql)
         if budget is not None:
             await budget.record(pages=1)
         rec.retries = upstream.retries
@@ -274,16 +281,24 @@ class FetchPipeline:
                 headers["Authorization"] = f"bearer {token}"
         return headers
 
-    async def _get(self, url: str, policy: DomainPolicy, caller: Mapping[str, str]) -> Upstream:
+    async def _get(
+        self,
+        url: str,
+        policy: DomainPolicy,
+        caller: Mapping[str, str],
+        *,
+        graphql: dict[str, Any] | None = None,
+    ) -> Upstream:
         current_url, current = url, policy
         for _hop in range(self.settings.max_redirects + 1):
             headers = await self._request_headers(current.host, caller if current is policy else {})
             try:
                 up = await fetch_with_retries(
                     self.http,
-                    "GET",
+                    "POST" if graphql is not None else "GET",
                     current_url,
                     headers=headers,
+                    json_body=graphql,
                     timeout=current.timeout_s or self.settings.timeout_s,
                     retries=self.settings.retries,
                     backoff_s=self.settings.backoff_s,
@@ -296,6 +311,8 @@ class FetchPipeline:
             location = up.headers.get("location")
             if up.status not in REDIRECT_STATUS or not location:
                 return up
+            if graphql is not None:
+                raise ToolError(502, "upstream_error", f"{current.host} redirected a GraphQL POST")
             next_url = urljoin(current_url, location)
             next_policy = self.allowlist.policy_for(next_url)
             if next_policy is None or next_policy.llm:

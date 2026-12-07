@@ -7,7 +7,7 @@ domains:
   api.github.com:             {rate_per_s: 0.5, burst: 3,  robots: false}   # 30 search req/min with token
   www.ycombinator.com:        {rate_per_s: 0.5, burst: 2,  robots: true}
   yc-oss.github.io:           {rate_per_s: 1,   burst: 3,  robots: true, max_bytes: 25000000, timeout_s: 30}    # public YC company dataset (~11 MB JSON)
-  api.producthunt.com:        {rate_per_s: 0.5, burst: 2,  robots: false}
+  api.producthunt.com:        {rate_per_s: 0.5, burst: 2,  robots: false, graphql: true}   # GraphQL, POST only
   oauth.reddit.com:           {rate_per_s: 0.5, burst: 2,  robots: false}
   www.reddit.com:             {rate_per_s: 0.5, burst: 2,  robots: true}
   dev.to:                     {rate_per_s: 0.5, burst: 2,  robots: true}    # Forem API, free, no key; robots.txt allows /api

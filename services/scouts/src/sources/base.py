@@ -103,6 +103,7 @@ class HttpSource:
         url: str,
         params: dict[str, Any] | None = None,
         headers: dict[str, str] | None = None,
+        graphql: dict[str, Any] | None = None,
     ) -> Any:
         await self._space_calls()
         self.requests += 1
@@ -116,6 +117,7 @@ class HttpSource:
                 agent=self.agent,
                 params={k: str(v) for k, v in (params or {}).items()},
                 headers=headers,
+                graphql=graphql,
             )
             status = int(resp.get("status", 200))
             rec.cache_hit = bool(resp.get("from_cache", False))

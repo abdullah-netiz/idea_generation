@@ -350,3 +350,47 @@ def test_reddit_token_failure_is_upstream_error(client, monkeypatch):
         r = _post(client, url="https://oauth.reddit.com/r/SaaS/new")
     assert r.status_code == 502
     assert "reddit token" in r.text
+
+
+PH_URL = "https://api.producthunt.com/v2/api/graphql"
+
+
+def test_graphql_is_posted_with_token_and_cached_per_query(client, monkeypatch):
+    monkeypatch.setenv("PRODUCTHUNT_TOKEN", "ph-test-token")
+    q1 = {"query": "query { posts(first: 1) { edges { node { id } } } }", "variables": {"a": 1}}
+    q2 = {"query": q1["query"], "variables": {"a": 2}}
+    with respx.mock() as mock:
+        route = mock.post(PH_URL).mock(return_value=httpx.Response(200, json={"data": {}}))
+        r1 = _post(client, url=PH_URL, graphql=q1)
+        r1_again = _post(client, url=PH_URL, graphql=q1)
+        r2 = _post(client, url=PH_URL, graphql=q2)
+    assert r1.status_code == 200 and r1.json()["from_cache"] is False
+    assert r1_again.json()["from_cache"] is True  # same query + variables -> cache
+    assert r2.json()["from_cache"] is False  # other variables -> other cache entry
+    assert route.call_count == 2
+    sent = route.calls[0].request
+    assert sent.method == "POST"
+    assert json.loads(sent.content) == q1
+    assert sent.headers["Authorization"] == "Bearer ph-test-token"
+
+
+def test_graphql_refused_for_hosts_without_the_flag(client):
+    with respx.mock(assert_all_called=False) as mock:
+        r = _post(client, url="https://api.github.com/graphql", graphql={"query": "{ viewer }"})
+        assert mock.calls.call_count == 0
+    assert r.status_code == 403
+    assert r.json()["error"] == "graphql_not_allowed"
+
+
+def test_graphql_needs_json_kind_and_a_query(client):
+    assert _post(client, url=PH_URL, kind="html", graphql={"query": "{ a }"}).status_code == 422
+    assert _post(client, url=PH_URL, graphql={"variables": {}}).status_code == 422
+
+
+def test_graphql_post_is_not_redirected(client):
+    with respx.mock() as mock:
+        mock.post(PH_URL).mock(
+            return_value=httpx.Response(302, headers={"location": "https://api.github.com/x"})
+        )
+        r = _post(client, url=PH_URL, graphql={"query": "{ a }"})
+    assert r.status_code == 502

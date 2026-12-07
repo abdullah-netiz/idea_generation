@@ -150,12 +150,17 @@ async def test_producthunt_without_token_yields_nothing(monkeypatch):
 @respx.mock
 async def test_producthunt_with_token(monkeypatch):
     monkeypatch.setenv("PRODUCTHUNT_TOKEN", "set-in-tools-pod")
+    calls: list[dict] = []
     respx.post(f"{TOOLS_URL}/fetch").mock(
-        side_effect=tools_handler(lambda u, p: fixture("producthunt_posts.json"))
+        side_effect=tools_handler(lambda u, p: fixture("producthunt_posts.json"), calls)
     )
     cfg = {"graphql_url": "https://api.producthunt.com/v2/api/graphql", "max_pages": 2}
-    items = await collect(ProductHuntSource(tools_client(), cfg))
+    items = await collect(ProductHuntSource(tools_client(), cfg), since=date(2025, 1, 1))
     assert [i.title for i in items] == ["MeetSlot", "ReceiptSnap"]
+    # the query goes to M5 as a GraphQL body (M5 POSTs it), not as GET params
+    assert calls[0]["params"] == {}
+    assert "posts(order: NEWEST" in calls[0]["graphql"]["query"]
+    assert calls[0]["graphql"]["variables"]["postedAfter"] == "2025-01-01T00:00:00Z"
     assert items[0].url == "https://meetslot.example.com?ref=producthunt"
     assert items[1].url == "https://www.producthunt.com/posts/receiptsnap"
     assert items[0].extra["topics"] == ["Education", "Productivity"]
