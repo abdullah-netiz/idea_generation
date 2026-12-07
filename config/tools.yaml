@@ -16,6 +16,9 @@ domains:
   api.openai.com:             {rate_per_s: 1,   burst: 3,  robots: false, llm: true}
   generativelanguage.googleapis.com: {rate_per_s: 0.5, burst: 3, robots: false, llm: true}
   openrouter.ai:              {rate_per_s: 0.5, burst: 3,  robots: false, llm: true}
+  # local Ollama on the host GPU, reached from kind through a socat bridge on the kind network
+  # (k8s/overlays/local, docs/ollama-local.md). Plain HTTP inside the machine, no key.
+  172.18.0.100:               {rate_per_s: 2,   burst: 4,  robots: false, llm: true, timeout_s: 120}
   # used only by the NetworkPolicy test / smoke test
   example.com:                {rate_per_s: 1,   burst: 2,  robots: true}
 

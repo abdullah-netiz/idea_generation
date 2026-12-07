@@ -1,0 +1,9 @@
+# Local overlay only: the "hosted LLM" (clarifier, ideation debate, critic, scorer fallback) is
+# Ollama with qwen2.5:7b-instruct on this machine's GPU, not Groq. See docs/ollama-local.md.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: services-config
+data:
+  HOSTED_LLM_BASE_URL: "http://172.18.0.100:11434/v1"
+  HOSTED_LLM_MODEL: "qwen2.5:7b-instruct"
