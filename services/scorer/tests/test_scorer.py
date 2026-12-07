@@ -415,3 +415,22 @@ def test_llama_inflight_limit_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LLAMA_MAX_INFLIGHT", "3")
     assert engine.llama_semaphore()._value == 3
     monkeypatch.setattr(engine, "_LLAMA_SEM", None)
+
+
+@respx.mock
+def test_ready_with_ollama_backend_without_health(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SCORER_MODE", "local")
+    monkeypatch.setenv("LLAMA_URL", "http://ollama.test:11434")
+    respx.get("http://ollama.test:11434/health").mock(return_value=httpx.Response(404))
+    respx.get("http://ollama.test:11434/v1/models").mock(
+        return_value=httpx.Response(200, json={"data": [{"id": "scorer-lora:v2"}]})
+    )
+    assert TestClient(app).get("/ready").status_code == 200
+
+
+@respx.mock
+def test_not_ready_when_llama_is_loading(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SCORER_MODE", "local")
+    monkeypatch.setenv("LLAMA_URL", "http://llama.test:8081")
+    respx.get("http://llama.test:8081/health").mock(return_value=httpx.Response(503))
+    assert TestClient(app).get("/ready").status_code == 503
