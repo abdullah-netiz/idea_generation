@@ -20,7 +20,17 @@ from contracts.score import Dimension
 from .rubric_loader import render_prompts
 
 log = logging.getLogger(__name__)
-_LLAMA_SEM = asyncio.Semaphore(1)
+_LLAMA_SEM: asyncio.Semaphore | None = None
+
+
+def llama_semaphore() -> asyncio.Semaphore:
+    """Calls in flight to the model server: 1 for the CPU llama.cpp sidecar (default);
+    LLAMA_MAX_INFLIGHT raises it when LLAMA_URL is a GPU server that runs requests in
+    parallel (local overlay: Ollama on the host GPU)."""
+    global _LLAMA_SEM
+    if _LLAMA_SEM is None:
+        _LLAMA_SEM = asyncio.Semaphore(max(1, int(os.environ.get("LLAMA_MAX_INFLIGHT", "1"))))
+    return _LLAMA_SEM
 
 
 def scorer_mode() -> str:
@@ -113,7 +123,7 @@ async def _call_llama(
         "response_format": {"type": "json_object"},
     }
     timeout = float(os.environ.get("LLAMA_TIMEOUT_S", "60"))
-    async with _LLAMA_SEM:
+    async with llama_semaphore():
         async with tracer.step(
             "llm_call", tool="llama_server", input=json.dumps(messages), parent=parent_step
         ) as rec:

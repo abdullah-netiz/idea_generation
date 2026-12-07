@@ -402,3 +402,16 @@ def test_hosted_failure_without_local_answer_still_raises(monkeypatch: pytest.Mo
     client = TestClient(app, raise_server_exceptions=False)
     resp = client.post("/score", json=_sample_request())
     assert resp.status_code >= 500
+
+
+def test_llama_inflight_limit_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    from src import engine
+
+    monkeypatch.setattr(engine, "_LLAMA_SEM", None)
+    monkeypatch.delenv("LLAMA_MAX_INFLIGHT", raising=False)
+    assert engine.llama_semaphore()._value == 1
+    assert engine.llama_semaphore() is engine.llama_semaphore()
+    monkeypatch.setattr(engine, "_LLAMA_SEM", None)
+    monkeypatch.setenv("LLAMA_MAX_INFLIGHT", "3")
+    assert engine.llama_semaphore()._value == 3
+    monkeypatch.setattr(engine, "_LLAMA_SEM", None)

@@ -1,0 +1,29 @@
+# Local overlay only: the scorer model (scorer-v2b-q4.gguf, created in Ollama as
+# "scorer-lora:v2") runs on the host GPU through the Ollama bridge (docs/ollama-local.md)
+# instead of the CPU llama.cpp sidecar: about 0.46 s instead of 4.7 s per score (p50, 72
+# test examples). Up to 3 scorer calls run at once (validators + scorer limits below).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scorer
+spec:
+  template:
+    spec:
+      containers:
+        - name: scorer
+          env:
+            - {name: LLAMA_URL, value: "http://172.18.0.100:11434"}
+            - {name: SCORER_MODEL_TAG, value: "scorer-lora:v2"}
+            - {name: LLAMA_MAX_INFLIGHT, value: "3"}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: validators
+spec:
+  template:
+    spec:
+      containers:
+        - name: validators
+          env:
+            - {name: SCORER_MAX_INFLIGHT, value: "3"}

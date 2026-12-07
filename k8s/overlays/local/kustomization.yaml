@@ -6,10 +6,12 @@ kind: Kustomization
 resources:
   - ../../base
   - allow-tools-ollama.yaml
+  - allow-scorer-ollama.yaml
 
 # The hosted LLM is local Ollama (docs/ollama-local.md).
 patches:
   - path: hosted-llm-ollama.yaml
+  - path: scorer-gpu-ollama.yaml
 
 # Part B: enable the gateway HPA once deploy/gateway exists.
 components:
