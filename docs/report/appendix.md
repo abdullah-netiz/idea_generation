@@ -176,6 +176,48 @@
 *Same idea, `20h` solo: feasibility gate returns `NO-GO` (`needs 46 h, has 20 h`).*
 
 
+### ui_w4_u6_verdict_card.png
+
+![UI `U6` (2026-12-07, `w4`): `PIVOT (BORDERLINE) 73.9/100` for the textbook-marketplace idea, with gates, sensitivity flips and the what-if list.](screenshots/ui_w4_u6_verdict_card.png)
+
+*UI `U6` (2026-12-07, `w4`): `PIVOT (BORDERLINE) 73.9/100` for the textbook-marketplace idea, with gates, sensitivity flips and the what-if list.*
+
+
+### ui_w4_u7_whatif_v2.png
+
+![UI `U7` (`w4`): Apply `raise demand_pain 2.84→4.34` stored version 2, `GO (STABLE) 81.4/100`.](screenshots/ui_w4_u7_whatif_v2.png)
+
+*UI `U7` (`w4`): Apply `raise demand_pain 2.84→4.34` stored version 2, `GO (STABLE) 81.4/100`.*
+
+
+### ui_w4_u8_challenge.png
+
+![UI `U8` (`w4`): version 3 after challenging the `demand_pain` claim; no objection accepted, score unchanged.](screenshots/ui_w4_u8_challenge.png)
+
+*UI `U8` (`w4`): version 3 after challenging the `demand_pain` claim; no objection accepted, score unchanged.*
+
+
+### ui_w4_u9_compare.png
+
+![UI `U9` (`w4`): side-by-side comparison of the two invoice-chaser runs.](screenshots/ui_w4_u9_compare.png)
+
+*UI `U9` (`w4`): side-by-side comparison of the two invoice-chaser runs.*
+
+
+### ui_w4_20h_nogo.png
+
+![`w4`: invoice chaser at `20h` solo, feasibility gate fails, `NO-GO` without a score.](screenshots/ui_w4_20h_nogo.png)
+
+*`w4`: invoice chaser at `20h` solo, feasibility gate fails, `NO-GO` without a score.*
+
+
+### ui_w4_200h_verdict.png
+
+![`w4`: same idea at `200h` (`20 h/wk × 5 wk × 2`), all gates pass, `NO-GO (BORDERLINE) 53.2/100`.](screenshots/ui_w4_200h_verdict.png)
+
+*`w4`: same idea at `200h` (`20 h/wk × 5 wk × 2`), all gates pass, `NO-GO (BORDERLINE) 53.2/100`.*
+
+
 ### agentops_dashboard.png
 
 ![AgenticOps `/dashboard`: 85 runs, 3,240 steps, cost/latency charts.](screenshots/agentops_dashboard.png)

@@ -1,0 +1,51 @@
+{
+  "started": "2026-12-07T18:59:28+0500",
+  "steps": [
+    {
+      "email": "ui-check-1796651969@example.com",
+      "step": "registered",
+      "t": "18:59:29"
+    },
+    {
+      "hours_per_week": 20,
+      "weeks": 1,
+      "team": 1,
+      "step": "profile",
+      "t": "18:59:31"
+    },
+    {
+      "card": "NO-GO\nVersion 1 \u2014 Score: N/A / 100\n\nConfidence: 0.95 | Sources: 13 (4 platforms) | Weakest: none\n\nHard Gates\nEvidence: pass\nFeasibility: fail\nRisk: skipped\nDuplicate: skipped\nSix Dimensions\ndemand_pain (weight 15%)\n2.5 / 5 (conf 0.85)\n\nEvidence shows isolated mentions of overdue invoices and reminder generators; no direct complaints or demand for a specific MVP like the one described. [Evidence: card_a76012e8#c0, card_afd6f3cb#c0]\n\nChallenge\ncompetition (weight 15%)\n1.2 / 5 (conf 0.90)\n\nThe idea is a direct competitor to existing funded products like Alder, which dominate the space. [Evidence: card_a76012e8#c0, card_afd6f3cb#c0, card_ad9dbab7#c0, card_31531828#c0]\n\nChallenge\ndifferentiation (weight 15%)\n0.8 / 5 (conf 1.00)\n\nThe idea is a direct copy of existing products with no stated difference. [Evidence: card_a76012e8#c0, card_afd6f3cb#c0, card_ad9dbab7#c0, card_31531828#c0]\n\nChalleng",
+      "step": "ui_20h_solo",
+      "t": "19:00:03"
+    },
+    {
+      "hours_per_week": 20,
+      "weeks": 5,
+      "team": 2,
+      "step": "profile",
+      "t": "19:00:05"
+    },
+    {
+      "card": "NO-GOBORDERLINE\nVersion 1 \u2014 Score: 53.2 / 100\n\nConfidence: 0.95 | Sources: 13 (4 platforms) | Weakest: differentiation\n\nHard Gates\nEvidence: pass\nFeasibility: pass\nRisk: pass\nDuplicate: pass\nSensitivity Flips (1/14)\ndemand_pain score +1 (2.5\u21923.5) \u2192 PIVOT (56.2)\nSix Dimensions\ndemand_pain (weight 15%)\n2.5 / 5 (conf 0.85)\n\nEvidence shows isolated mentions of overdue invoices and reminder generators; no direct complaints or feature requests for a specific MVP. [Evidence: card_a76012e8#c0, card_afd6f3cb#c0]\n\nChallenge\ncompetition (weight 15%)\n1.2 / 5 (conf 0.90)\n\nThe idea is a direct competitor to existing funded products like Alder, which dominate the space. [Evidence: card_a76012e8#c0, card_afd6f3cb#c0, card_ad9dbab7#c0, card_31531828#c0]\n\nChallenge\ndifferentiation (weight 15%)\n0.8 / 5 (conf 1.00)\n\nThe idea is a direct copy of existing products with no stated difference. [Evidence: card_a7",
+      "step": "u6_verdict_card",
+      "t": "19:00:13"
+    },
+    {
+      "card": "no what-if suggestions shown",
+      "step": "u7_whatif",
+      "t": "19:00:13"
+    },
+    {
+      "card": "NO-GOBORDERLINE\nVersion 2 \u2014 Score: 53.2 / 100\n\nConfidence: 0.95 | Sources: 13 (4 platforms) | Weakest: differentiation\n\nHard Gates\nEvidence: pass\nFeasibility: pass\nRisk: pass\nDuplicate: pass\nSensitivity Flips (1/14)\ndemand_pain score +1 (2.5\u21923.5) \u2192 PIVOT (56.2)\nSix Dimensions\ndemand_pain (weight 15%)\n2.5 / 5 (conf 0.85)\n\nEvidence shows isolated mentions of overdue invoices and reminder generators; no direct complaints or feature requests for a specific MVP. [Evidence: card_a76012e8#c0, card_afd6f3cb#c0]\n\nChallenge\ncompetition (weight 15%)\n1.2 / 5 (conf 0.90)\n\nThe idea is a direct competitor to existing funded products like Alder, which dominate the space. [Evidence: card_a76012e8#c0, card_afd6f3cb#c0, card_ad9dbab7#c0, card_31531828#c0]\n\nChallenge\ndifferentiation (weight 15%)\n0.8 / 5 (conf 1.00)\n\nThe idea is a direct copy of existing products with no stated difference. [Evidence: card_a7",
+      "changed": true,
+      "step": "u8_challenge",
+      "t": "19:00:23"
+    },
+    {
+      "view": "Side-by-Side Comparison (U9)\nDimension\tOverdue invoice chaser for freelancers\tOverdue invoice chaser for freelancers\nVerdict / Score\tNO-GO (53.2)\tNO-GO (\u2014)\ndemand_pain\t2.5\t2.5\ncompetition\t1.22\t1.22\ndifferentiation\t0.76\t0.76\nfeasibility\t3.98\t3.08\nrisk\t4.4\t4.4\nlearning\t2.76\t2.76",
+      "step": "u9_compare",
+      "t": "19:00:26"
+    }
+  ],
+  "finished": "2026-12-07T19:00:26+0500"
+}

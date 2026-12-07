@@ -54,3 +54,23 @@ Manifests are structured as `k8s/base` (StatefulSets for `postgres`, `kb-db`, `r
 | `redis` | `24m` / `16Mi` | `35m` / `16Mi` | `50m` / `64Mi` | `500m` / `256Mi` |
 
 *Note: All verification passes (`smoke_test.sh`, `netpol_test.sh` blocking `verdict -> example.com` while permitting `tools -> example.com` and `verdict -> tools:8000`, plus `http://localhost:8080/` Ingress HTTP `200`) were re-verified after tuning.*
+
+## 5. Local GPU Path: Ollama for the Hosted LLM and the Scorer (2026-12-07)
+
+The cluster on this laptop is a **rootless** `kind` cluster (rootless Docker, Calico). Two changes moved the language models onto the laptop GPU (an RTX 4000 Ada, 20 GB). Both live only in `k8s/overlays/local`; `k8s/base` is unchanged (Groq and the CPU llama.cpp sidecar).
+
+- **Hosted LLM = local Ollama `qwen2.5:7b-instruct`, not Groq.** The Groq key was rejected (`401`), and on 2026-12-06 Groq's free-tier limits had cost `171/240` scores. Ollama (standalone build in the home directory, no `sudo`, user service, `0.0.0.0:11434`) exposes an OpenAI-compatible API, so only `HOSTED_LLM_BASE_URL`/`HOSTED_LLM_MODEL` change (`hosted-llm-ollama.yaml`). Calls still go through M5 (`kind=llm`): the endpoint `172.18.0.100` is in the M5 allow-list (`config/tools.yaml`, `llm: true`, `timeout_s 120`), and `allow-tools-ollama.yaml` lets only the tools pod reach that address and port.
+- **Scorer v2b on the GPU.** `scorer-gpu-ollama.yaml` points the scorer at the same Ollama (model `scorer-lora:v2`, made from the `model-v2` GGUF) with `LLAMA_MAX_INFLIGHT=3`, and sets **`SCORER_MAX_INFLIGHT=3`** in validators (one process-wide semaphore; before, each request had its own, so the limit was not enforced). `allow-scorer-ollama.yaml` opens only that address to the scorer pod. Per-score p50 latency fell from `4.7 s` (llama.cpp, 4 CPU threads) to `463 ms`; a 40-idea evaluation fell from about 30 to about 5 minutes with `0/240` scorer failures. The CPU fallback (more llama.cpp threads and a CPU limit of 12) was not needed.
+- **Why a bridge container.** Rootless Docker's networks (`172.17.0.0/16`, `172.18.0.0/16`) overlap this laptop's own addresses, so pods cannot reach any host IP. A `socat` user service exposes Ollama on a Unix socket, and a small `alpine/socat` container on the `kind` network at the fixed address `172.18.0.100` forwards TCP to that socket. Setup and limits: `docs/ollama-local.md`.
+
+**Bugs found and fixed on the live cluster (2026-12-07):**
+
+| Problem | Effect | Fix |
+|---|---|---|
+| `k8s/overlays/local` had no `namespace:` | Overlay-only resources (gateway HPA, the Ollama NetworkPolicies) were created in `default`, so they never applied | `namespace: idea-validator` in the overlay; stray objects in `default` deleted |
+| Scorer returned `502` when the hosted fallback failed after a local abstention | One hosted error lost a score the local model had already given | Keep the local abstention (metric reason `hosted_failed_kept_local`) |
+| Ollama has no `/health` | Scorer never became ready | Readiness falls back to `/v1/models` on `404` |
+| Product Hunt API answers only `POST` | Scout got `404` | GraphQL `POST` mode in M5 for allow-listed hosts |
+| Jenkins base image `2.479` too old for the pinned plugins | Jenkins image did not build | `jenkins/jenkins:2.580.3-lts-jdk21` |
+| `scripts/check_eval.sh` changed directory before reading a relative path | The Jenkins nightly evaluation gate could not find its input | Resolve paths against the caller's directory first |
+| Evaluation run ids reused across runs | Per-run budget carried over; 19 ideas failed in one run | UTC stamp in every evaluation run id |

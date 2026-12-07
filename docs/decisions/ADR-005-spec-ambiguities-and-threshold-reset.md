@@ -1,4 +1,4 @@
-# ADR-005: How we read the ambiguous parts of the brief, and why the thresholds went back to 70 / 50 / 1.5
+# ADR-005: How we read the ambiguous parts of the brief, and why the thresholds went back to 70 / 50 / 1.5 (then tuned to 75 / 55 / 1.5, see addendum)
 
 | Field | Content |
 |-------|---------|
@@ -11,3 +11,9 @@
 | **Why** | (1)–(5): each choice keeps M11 consistent with the worked example in §5.4 and its unit tests (`services/verdict/tests`). (6): in `baseline.json` 222 of 240 dimension scores are scorer timeouts (`model: "abstained"`, reason "Scorer unavailable or timed out"), only 3 are real scores, and 37 of 40 verdicts are INSUFFICIENT_EVIDENCE, so no threshold can change any verdict. `w2` won only because the tie-break preferred the lowest `T_go` and the first grid entry. Lowering `T_go` without evidence makes GO easier, which Guide §10 calls the worse error. `tune_verdict.py` now keeps the current thresholds on a tie and warns when the baseline is mostly scorer failures. |
 | **Cost** | (1) six scorer calls per idea instead of four (more latency on the CPU scorer). (6) tuning has to be redone once an evaluation run has real scores; until then the before and after confusion matrices are the same. |
 | **AI use** | Drafted by an AI assistant from the two PDFs, the engine code and `baseline.json`; the team must check the readings with the instructor. |
+
+## Addendum (2026-12-07, later the same day): `w4` = `T_go 75, T_no 55, floor 1.5`
+
+The cost noted in (6) has now been paid. With the scorer on the GPU (Ollama serving the same Q4_K_M GGUF, `SCORER_MAX_INFLIGHT=3`) the 40 labelled ideas were re-run with **0 scorer failures out of 240** (run 2, `eval/results/runs/2026-12-07/run2-v2b-gpu.json`, scorer v2b). On that run `tune_verdict.py` (5-fold CV, objective `accuracy − 2 × false_go_rate`) found `75 / 55 / 1.5` strictly better than `70 / 50 / 1.5`: CV objective `0.325` vs `−0.158`, CV false-GO rate `0` (3 grid candidates tied, all with `T_go 75`). The new values are recorded as `weights_version: w4`, so verdicts cached under `w3` are not reused.
+
+Run 4 is the same setup under `w4`: accuracy `0.250`, false GO `0/12`, all behaviour checks pass. It is the new `eval/results/baseline.json`. Accuracy is below the tuner's in-sample `0.325` because scores are not bit-for-bit reproducible between runs and 40 ideas is a small set; raising `T_go` chiefly removed false GOs, which Guide §10 ranks first. GO recall is `0/11`, so the next change should come from the scorer (more scored training examples), not from lower thresholds. Run 3 (v1 scorer, accuracy `0.375` but 4 false GOs, almost all scores from the hosted fallback) was not chosen for the same reason.
