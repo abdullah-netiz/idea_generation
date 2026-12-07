@@ -22,9 +22,37 @@
 *Merge-conflict exercise (`PR #3`: `chore/tune-tgo-b` vs `PR #2` on `config/verdict.yaml`) resolved cleanly.*
 
 
+### jenkins_stage_view.png
+
+![Jenkins stage view, job `idea-validator`: build #4 green (Build, Push, Migrate, Deploy, Smoke); #3 failed in Deploy and rolled back; #1–#2 failed in Push (GHCR `denied`).](screenshots/jenkins_stage_view.png)
+
+*Jenkins stage view, job `idea-validator`: build #4 green (Build, Push, Migrate, Deploy, Smoke); #3 failed in Deploy and rolled back; #1–#2 failed in Push (GHCR `denied`).*
+
+
+### jenkins_green_console.png
+
+![Jenkins build #4 console: `SMOKE PASSED (0 failure(s))`, `Deployed 729f066 to namespace idea-validator`.](screenshots/jenkins_green_console.png)
+
+*Jenkins build #4 console: `SMOKE PASSED (0 failure(s))`, `Deployed 729f066 to namespace idea-validator`.*
+
+
+### jenkins_failing_stage_view.png
+
+![Jenkins deliberate failing run (`idea-validator-failing-demo` #1): Deploy fails (verdict `CrashLoopBackOff`), later stages skipped.](screenshots/jenkins_failing_stage_view.png)
+
+*Jenkins deliberate failing run (`idea-validator-failing-demo` #1): Deploy fails (verdict `CrashLoopBackOff`), later stages skipped.*
+
+
+### jenkins_failing_rollback_console.png
+
+![Failing run console: `rollback.sh` undid all 14 deployments, `rollback finished`, `Pipeline failed, nothing promoted`.](screenshots/jenkins_failing_rollback_console.png)
+
+*Failing run console: `rollback.sh` undid all 14 deployments, `rollback finished`, `Pipeline failed, nothing promoted`.*
+
+
 ### green_run.png
 
-![Green GitHub Actions `pr-checks` workflow run.](screenshots/green_run.png)
+![Green GitHub Actions `pr-checks` workflow run (GitHub Actions, not Jenkins).](screenshots/green_run.png)
 
 *Green GitHub Actions `pr-checks` workflow run.*
 
