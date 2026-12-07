@@ -306,3 +306,47 @@ def test_llm_payload_required(client):
 def test_unknown_fields_rejected(client):
     r = _post(client, url="https://api.github.com/x", kind="json", surprise=1)
     assert r.status_code == 422
+
+
+def test_reddit_api_gets_app_only_oauth_token_once(client, monkeypatch):
+    monkeypatch.setenv("REDDIT_CLIENT_ID", "rid")
+    monkeypatch.setenv("REDDIT_CLIENT_SECRET", "rsecret")
+    with respx.mock() as mock:
+        token = mock.post("https://www.reddit.com/api/v1/access_token").mock(
+            return_value=httpx.Response(200, json={"access_token": "tok-1", "expires_in": 3600})
+        )
+        api = mock.get("https://oauth.reddit.com/r/SaaS/new").mock(
+            return_value=httpx.Response(200, json={"data": {"children": []}})
+        )
+        r1 = _post(client, url="https://oauth.reddit.com/r/SaaS/new", params={"limit": "1"})
+        r2 = _post(client, url="https://oauth.reddit.com/r/SaaS/new", params={"limit": "2"})
+    assert r1.status_code == 200 and r2.status_code == 200
+    assert token.call_count == 1  # cached in Redis
+    tok_req = token.calls.last.request
+    assert tok_req.headers["Authorization"].startswith("Basic ")
+    assert b"grant_type=client_credentials" in tok_req.content
+    assert api.calls.last.request.headers["Authorization"] == "bearer tok-1"
+
+
+def test_reddit_api_without_credentials_sends_no_token(client, monkeypatch):
+    monkeypatch.delenv("REDDIT_CLIENT_ID", raising=False)
+    monkeypatch.delenv("REDDIT_CLIENT_SECRET", raising=False)
+    with respx.mock() as mock:
+        api = mock.get("https://oauth.reddit.com/r/SaaS/new").mock(
+            return_value=httpx.Response(401, json={"error": 401})
+        )
+        r = _post(client, url="https://oauth.reddit.com/r/SaaS/new")
+    assert r.status_code == 200 and r.json()["status"] == 401
+    assert "Authorization" not in api.calls.last.request.headers
+
+
+def test_reddit_token_failure_is_upstream_error(client, monkeypatch):
+    monkeypatch.setenv("REDDIT_CLIENT_ID", "rid")
+    monkeypatch.setenv("REDDIT_CLIENT_SECRET", "bad")
+    with respx.mock() as mock:
+        mock.post("https://www.reddit.com/api/v1/access_token").mock(
+            return_value=httpx.Response(401, json={"error": "invalid_grant"})
+        )
+        r = _post(client, url="https://oauth.reddit.com/r/SaaS/new")
+    assert r.status_code == 502
+    assert "reddit token" in r.text

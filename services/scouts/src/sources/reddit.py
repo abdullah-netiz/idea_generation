@@ -1,10 +1,28 @@
-"""Reddit public listing JSON (/r/<sub>/new.json) for SideProject, startups, SaaS."""
+"""Reddit via the official Data API (oauth.reddit.com /r/<sub>/new) for SideProject, startups, SaaS.
 
+The scraping endpoint www.reddit.com/r/<sub>/new.json is disallowed by Reddit's robots.txt (M5
+refused it with robots_disallowed), so the source uses the OAuth API host. M5 holds
+REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET and attaches an app-only token; the scouts pod never sees
+them. The source runs only when REDDIT_ENABLED=1 (set on the scout-reddit CronJob) or when the
+credentials happen to be in this pod's environment (docker compose passes .env to every service).
+"""
+
+import logging
+import os
 from collections.abc import AsyncIterator
 from datetime import date
 from typing import Any
 
 from .base import HttpSource, RawItem, iso_date_from_ts
+
+log = logging.getLogger(__name__)
+API_BASE = "https://oauth.reddit.com"
+LINK_BASE = "https://www.reddit.com"
+
+
+def enabled() -> bool:
+    flag = os.environ.get("REDDIT_ENABLED", "").strip().lower() in {"1", "true", "yes"}
+    return flag or bool(os.environ.get("REDDIT_CLIENT_ID", "").strip())
 
 
 def parse_post(d: dict[str, Any], base_url: str = "https://www.reddit.com") -> RawItem | None:
@@ -39,8 +57,14 @@ class RedditSource(HttpSource):
     async def fetch(
         self, since: date | None, query: str | None, limit: int | None
     ) -> AsyncIterator[RawItem]:
+        if not enabled():
+            log.info("reddit: REDDIT_ENABLED not set (no API credentials), skipping source")
+            return
         cfg = self.config
-        base = cfg.get("base_url", "https://www.reddit.com").rstrip("/")
+        base = cfg.get("base_url", API_BASE).rstrip("/")
+        link_base = cfg.get("link_base_url", LINK_BASE).rstrip("/")
+        # the API host serves JSON at /new; the old public host needed the .json suffix
+        suffix = "" if base.startswith(API_BASE) else ".json"
         count = 0
         q = query.lower() if query else None
         for sub in cfg.get("subreddits", []):
@@ -49,12 +73,12 @@ class RedditSource(HttpSource):
                 params: dict[str, Any] = {"limit": int(cfg.get("page_size", 100)), "raw_json": 1}
                 if after:
                     params["after"] = after
-                data = await self.get_json(f"{base}/r/{sub}/new.json", params)
+                data = await self.get_json(f"{base}/r/{sub}/new{suffix}", params)
                 listing = (data or {}).get("data") or {}
                 children = listing.get("children") or []
                 too_old = False
                 for child in children:
-                    item = parse_post(child.get("data") or {}, base)
+                    item = parse_post(child.get("data") or {}, link_base)
                     if item is None:
                         continue
                     published = date.fromisoformat(item.published_at) if item.published_at else None

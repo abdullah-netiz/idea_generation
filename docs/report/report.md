@@ -10,7 +10,7 @@
 
 **Idea Generator with Go / No-Go** is a microservice-based agentic validation and discovery platform for solo student developers and small teams. It replaces ad-hoc LLM brainstorming with an evidence-grounded pipeline:
 
-1. **Live KB & Analyst (`M4`–`M7`):** Continuously scouts Hacker News, Y Combinator, and GitHub (`3,994` live cards, `3,954` embedded chunks across `9` K-Means niches) through a single egress-controlled `M5` Tool Layer (domain allow-list, `robots.txt`, Redis rate limits, caching, and prompt-injection sanitisation).
+1. **Live KB & Analyst (`M4`–`M7`):** Scouts Hacker News, Y Combinator and GitHub (Reddit and Product Hunt through their official APIs when credentials are set) (`3,994` live cards, `3,954` embedded chunks across `9` K-Means niches) through a single egress-controlled `M5` Tool Layer (domain allow-list, `robots.txt`, Redis rate limits, caching, and prompt-injection sanitisation).
 2. **Scoring & Guardrails (`M9`–`M10`–`M12`):** Retrieves hybrid (`pgvector` + PostgreSQL `tsvector`) evidence, extracts market/cluster features, scores 6 rubric dimensions (`demand_pain`, `competition`, `differentiation`, `feasibility`, `risk`, `learning`) using a fine-tuned `Qwen2.5-1.5B` QLoRA GGUF sidecar (`SCORER_MODE=local`, with hosted fallback), and verifies every claim against real KB card IDs via the Critic.
 3. **Deterministic Verdict Engine (`M11`):** Applies 4 ordered gates (`evidence → feasibility → risk → duplicate`), computes weighted totals, confidence, 14-point sensitivity (`STABLE` vs `BORDERLINE`), and exact minimum what-if deltas without LLM arithmetic.
 4. **Orchestration, UI & AgenticOps (`M1`, `M3`, `M8`, `M13`):** Custom async FSM (`intake → clarify → budget_gate → scorers → verdict → challenge → card` and `niches → debate → validate_each → rank`) streaming live SSE timelines, per-run Redis cost budgets with pause/approve gates, deterministic trace replay, drift reporting, and a React UI.
@@ -24,7 +24,11 @@
 | **KB Keyword Search (`M6`)** | `websearch_to_tsquery` (`AND`) | Switched to stemmed `OR` (`plainto_tsquery` rewrite) with length-normalized `ts_rank`, fixing `0`-hit multi-word queries and restoring `0.929` MRR in hybrid mode. |
 | **KB Concurrency & Speed (`M6`, `M8`, `M9`)** | Parallel `hybrid_rerank` everywhere | Added `threading.Lock` around CPU `SentenceTransformer`/`CrossEncoder` inference, `kb` `3Gi` memory limit, and switched `ideation`/`validators` internal searches to `hybrid` (~`1.1 s` vs `15.8 s` CPU reranking) to prevent `ReadTimeout` under concurrent load. |
 | **Async Resume (`M3`)** | Blocking `/answer` and `/approve` | Converted `/runs/{id}/answer` and `/runs/{id}/approve` to spawn background tasks (`_spawn(ctx)`) so long-running `scorers` stages never trigger `502` gateway timeouts, guarded by `answers_applied` idempotency. |
-| **Verdict Tuning (`M11`)** | Initial `T_go = 70`, `T_no = 50`, `floor = 1.5` (`w1`) | 5-fold CV grid search over 40 doubly-annotated ideas (`κ = 0.899`) tuned `T_go = 64`, `T_no = 40`, `floor = 1.0` (`w2`), preserving `0%` false-GO (`0/12`) and `27.5%` (`11/40`) baseline accuracy under the local abstention-heavy scorer |
+| **Verdict Tuning (`M11`)** | Initial `T_go = 70`, `T_no = 50`, `floor = 1.5` (`w1`) | A 5-fold CV grid search set `64 / 40 / 1.0` (`w2`), but all 60 candidates tied: `222/240` scores in the baseline run were scorer timeouts. The starting values are back (`w3`, ADR-005) until an evaluation run has real scores. |
+| **Validation agents (`M9`)** | Four scorers (description §4) | Six scorer calls in parallel, one per dimension with its own rubric, because §5.1 needs six scores and no listed scorer covers Learning (ADR-005). |
+| **Reddit / Product Hunt (`M4`, `M5`)** | Reddit public `new.json`, PH switched on by a token in the scouts pod | Reddit via the official Data API (`oauth.reddit.com`), M5 holds the OAuth credentials; both CronJobs use a non-secret `*_ENABLED` flag (the PH job ran but always skipped the source before). Code and unit tests only; no live run yet. |
+| **Scorer model (`M10`)** | `model-v1` | `v2b` (rebalanced data, loss on the answer only) lowers the error of v1 by about a third on the deployed llama.cpp runtime (`MAE 1.179` vs `1.786`); built and measured, not yet published or deployed. |
+| **Evaluation gate (`M13`)** | Accuracy and false-GO only | Also fails when more than 10% of a run's scores are scorer failures, so a run full of timeouts can no longer stand as a baseline. |
 
 
 ---
@@ -32,34 +36,33 @@
 
 # System Architecture (Modules M1–M14)
 
-> Drafted by Member A (`architecture.md`: diagram & Part A modules). Member B adds the Part B narrative (M1, M3, M8, M9, M10, M12) when assembling the final report.
 
 ```mermaid
-flowchart LR
+flowchart TB
     User["Student Browser"] -->|HTTPS / HTTP| Ingress["Ingress (nginx)"]
-    Ingress -->|"/"| UI["M1 Web UI (Part B, :8080)"]
-    Ingress -->|"/api/*"| GW["M1 API Gateway (Part B, :8000)"]
+    Ingress -->|"/"| UI["M1 Web UI (:8080)"]
+    Ingress -->|"/api/*"| GW["M1 API Gateway (:8000)"]
     UI -->|"/api"| GW
 
     GW --> M2["M2 Profile, Session & Cache (:8000)"]
-    GW --> M3["M3 Orchestrator (Part B, :8000)"]
+    GW --> M3["M3 Orchestrator (:8000)"]
     GW --> M13["M13 AgenticOps (:8000)"]
 
     M3 --> M2
     M3 --> M4["M4 Scouts (:8000 + CronJobs)"]
     M3 --> M6["M6 Knowledge Base (:8000)"]
     M3 --> M7["M7 Niche & Trend Analyst (:8000)"]
-    M3 --> M8["M8 Idea Generator (Part B, :8000)"]
-    M3 --> M9["M9 Validators (Part B, :8000)"]
+    M3 --> M8["M8 Idea Generator (:8000)"]
+    M3 --> M9["M9 Validators (:8000)"]
     M3 --> M11["M11 Verdict Engine (:8000)"]
-    M3 --> M12["M12 Critic & Guardrails (Part B, :8000)"]
+    M3 --> M12["M12 Critic & Guardrails (:8000)"]
 
     M8 --> M6
     M8 --> M7
     M8 --> M12
     M9 --> M6
     M9 --> M7
-    M9 --> M10["M10 Scorer (Part B, :8000)"]
+    M9 --> M10["M10 Scorer (:8000)"]
     M12 --> M6
 
     M4 --> M5["M5 Tool Layer (:8000, ONLY Internet Egress)"]
@@ -98,15 +101,15 @@ flowchart LR
 | M11 Verdict Engine | `services/verdict` | A | Pure deterministic engine (`gates` → `scoring` → `confidence` → `thresholds` → `sensitivity` → `whatif`) |
 | M13 AgenticOps | `services/agentops`, `jobs/evaluation` | A | Trace store + step tree, cost/budget inspection, prompt/rubric registry + diff, drift reports (PSI + freshness + niche delta), Prometheus-fed dashboard, evaluation harness, behaviour harness |
 | M14 Platform | `k8s/`, `.github/workflows/`, `Jenkinsfile`, `docker-compose.yml` | A | Multi-stage non-root Dockerfiles, Kustomize manifests, Calico default-deny NetworkPolicies, GitHub Actions PR gates, Jenkins pipeline |
-| M1, M3, M8, M9, M10, M10t, M12 | `services/{gateway,ui,orchestrator,ideation,validators,scorer,critic}`, `jobs/finetune` | B | Added in Part B using `services/_template` and `k8s/base/apps/_template` |
+| M1, M3, M8, M9, M10, M10t, M12 | `services/{gateway,ui,orchestrator,ideation,validators,scorer,critic}`, `jobs/finetune` | B | Gateway + React UI, orchestrator state machines, ideation debate, six parallel scorer calls (one per dimension, ADR-005), QLoRA scorer + fine-tuning pipeline, critic and guardrails |
 
 
 ---
 
 
-# Verdict Engine Design (M11, Part A Draft)
+# Verdict Engine Design (M11)
 
-> Part A implements the deterministic verdict engine (`services/verdict`), three Part A rubrics (`demand_pain`, `competition`, `differentiation` at `rubrics/VERSION=r1`), and the 40-idea evaluation set. Member B adds the remaining three rubrics (`r2`), `label_B`, Cohen's kappa resolution, and before/after threshold tuning confusion matrices.
+Where the description's prose and its figures disagree (floor rule, which score the sensitivity check moves, four vs six scorers, challenge order), the choices are recorded in `docs/decisions/ADR-005`.
 
 ## 1. Decision Flow & Hard Gates
 
@@ -120,16 +123,16 @@ Models never output the final verdict. They produce evidence-backed `DimensionSc
 
 ## 2. Weighted Scoring, Confidence & Thresholds
 
-- **Weights** (sum to `100`, `config/verdict.yaml` `weights_version=w1`):
+- **Weights** (sum to `100`, `config/verdict.yaml`, unchanged since `w1`; current label `weights_version: w3`, see §6):
   - `startup`: Demand 25, Competition 20, Differentiation 20, Feasibility 15, Risk 15, Learning 5
   - `portfolio`: Demand 15, Competition 15, Differentiation 15, Feasibility 25, Risk 10, Learning 20
   - `course_project`: Demand 10, Competition 10, Differentiation 15, Feasibility 35, Risk 10, Learning 20
 - **Weighted score (`0..100`):** `sum(w_i * s_i) / 5.0`
 - **Confidence (`0..1`):** `0.7 * mean(conf_i) + 0.3 * min(1.0, n_sources / 5)`. If `< 0.5`, returns `INSUFFICIENT_EVIDENCE`.
-- **Thresholds (`T_go=70`, `T_no=50`, `floor=1.5`):**
+- **Thresholds (current: `T_go=70`, `T_no=50`, `floor=1.5`, the starting values; see §6 for why the tuned `64/40/1.0` was withdrawn):**
   - `score >= T_go` and no first-five dimension `< floor` → `GO`
   - `score >= T_no` (or a floor breach with `score >= T_no`) → `PIVOT` (weakest dimension named)
-  - `score < T_no` → `NO-GO`
+  - `score < T_no` (with or without a floor breach, as in Figure 4 of the description) → `NO-GO`
 
 ## 3. Challenge, Sensitivity & What-If
 
@@ -144,25 +147,27 @@ For goal `portfolio` (`15/15/15/25/10/20`) and scores Demand `3.5`, Competition 
 - Sensitivity run lowering Feasibility weight by `20%` (`25 → 20`, redistributing `5` points proportionally) yields weighted score `≈ 69.87` → flips to `PIVOT`, so the verdict card reports **`GO, BORDERLINE`** (`"feasibility weight −20% → PIVOT (69.9)"`).
 - What-if search recommends raising Competition `2.0 → 3.0`: new weighted score becomes **`73.5`**, and under the same `-20%` Feasibility shift becomes `≈ 73.07 >= 70.0` → **`STABLE GO`**.
 
-## 5. Rubrics (Part A: 3 of 6)
+## 5. Rubrics (6 of 6)
 
-Part A defines `rubrics/demand_pain.yaml`, `rubrics/competition.yaml`, and `rubrics/differentiation.yaml` (`VERSION: r1`) with `0..5` anchors, worked examples at every level, `alpha: 0.6` blending (`alpha * model_score + (1 - alpha) * feature_score`), and deterministic `feature_mapping` rules matching `services/analyst` `POST /features` outputs (`test_rubrics.py` verifies exact feature-name alignment).
+`rubrics/{demand_pain,competition,differentiation,feasibility,risk,learning}.yaml` (`rubrics/VERSION: r2`; each file is `version: 1`) have `0..5` anchors, a worked example at every level, `alpha: 0.6` blending (`alpha * model_score + (1 - alpha) * feature_score`), and deterministic `feature_mapping` rules matching `services/analyst` `POST /features` outputs (`test_rubrics.py` verifies exact feature-name alignment).
 
-## 6. Tuning Results & Confusion Matrices (Part B)
+## 6. Tuning Results & Confusion Matrices
 
 - **Inter-Annotator Agreement (`eval/labelled/ideas.jsonl`):**
   - Member B blindly labelled all `40` ideas (`L01`–`L40`) without seeing `label_A` or `notes_A`.
   - `python eval/labelled/kappa.py`: **`40/40`** labelled by both, **`37/40`** raw agreement, **Cohen's $\kappa = 0.899$ (`almost perfect`)**.
   - Disagreements (`L27`, `L28`, `L38`) were resolved into `label_final` (`GO=11`, `PIVOT=7`, `NO-GO=12`, `INSUFFICIENT_EVIDENCE=10`).
 - **Live Cluster Baseline (`eval/results/baseline.json` @ `24136e0`):**
-  - `40/40` evaluated (`0` errors), **Accuracy `0.275` (`0.28`)**, **False-GO `0/12` (`0.00`)**.
+  - `40/40` evaluated (`0` request errors), **Accuracy `0.275` (`11/40`)**, **False-GO `0/12`**.
   - Behaviour checks: `evidence_exists: PASS (3/3)`, `budget_kept: PASS (40/40)`, `injection_resisted: PASS (2/2)`, `errors: PASS (0)`.
+  - **This run does not measure verdict quality.** `222` of its `240` dimension scores are scorer failures (M9 turned a scorer timeout or error into an abstention with `model: "abstained"` and reason *"Scorer unavailable or timed out"*); `15` are real model abstentions and only `3` are scores. `39/40` ideas pass the evidence gate (`≥3` sources, `≥2` platforms). Re-running M11 on the stored scores reproduces all 40 verdicts: the `37` `INSUFFICIENT_EVIDENCE` come from the abstention check (no evidence-backed score for the first five dimensions), not from the evidence gate, and the `3` `NO-GO` from the feasibility gate (e.g. `L21`: needs 46 h, has 20 h). The `errors` check passed because it only counts failed HTTP calls; the evaluation job now also reports `scorer_failures` and `scripts/check_eval.sh` fails a run where more than 10% of scores are scorer failures.
 - **5-Fold CV Threshold Tuning (`eval/tune_verdict.py`, objective `accuracy - 2 * false_go_rate`):**
-  - Grid: `T_go ∈ {64, 68, 70, 72, 75}`, `T_no ∈ {40, 45, 50, 55}`, `floor ∈ {1.0, 1.5, 2.0}`.
-  - Best CV thresholds: **`T_go = 64`, `T_no = 40`, `floor = 1.0`** (`CV objective = 0.275`, `CV accuracy = 0.275`, `CV false-GO rate = 0.0`, recorded in `config/verdict.yaml` as `weights_version: w2`).
-  - **Key finding:** On the live cluster, `37/40` ideas triggered M11 Gate 1 (`INSUFFICIENT_EVIDENCE` because the fine-tuned `1.5B` adapter abstained heavily and `kb-snapshot-v1` HN/YC/GitHub tech cards had sparse coverage for campus-specific prompts) and `3/40` triggered deterministic `NO-GO` gates; therefore lowering `T_go`/`T_no`/`floor` left both `accuracy` (`0.275`) and `false_go` (`0/12`) unchanged while demonstrating zero false-GO leakage.
+  - Grid: `T_go ∈ {64, 68, 70, 72, 75}`, `T_no ∈ {40, 45, 50, 55}`, `floor ∈ {1.0, 1.5, 2.0}` (60 candidates).
+  - **All 60 candidates have the same CV objective (`0.275`).** The `w2` values (`T_go = 64`, `T_no = 40`, `floor = 1.0`) were picked only by the tie-break (lowest `T_go`, then grid order), not by the data. Lowering `T_go` without evidence makes GO easier, the error Guide §10 calls worse, so the thresholds are back at the starting values `70 / 50 / 1.5`, labelled `weights_version: w3` so verdicts cached under `w2` are not reused (ADR-005).
+  - `tune_verdict.py` now keeps the current thresholds unless a candidate is strictly better, and warns when the baseline is mostly scorer failures (both warnings fire on `baseline.json`).
+  - Real tuning needs an evaluation run with scores (remaining work: deploy the scorer with a timeout it can meet, re-run the 40 ideas, then tune).
 
-### Before (`T_go=70, T_no=50, floor=1.5`, `w1`)
+### `w2` (`T_go=64, T_no=40, floor=1.0`), on `baseline.json`
 
 | human \ system | GO | PIVOT | NO-GO | INSUFFICIENT_EVIDENCE | total |
 |---|---:|---:|---:|---:|---:|
@@ -171,7 +176,7 @@ Part A defines `rubrics/demand_pain.yaml`, `rubrics/competition.yaml`, and `rubr
 | **NO-GO** | 0 | 0 | 1 | 11 | 12 |
 | **INSUFFICIENT_EVIDENCE** | 0 | 0 | 0 | 10 | 10 |
 
-### After (`T_go=64, T_no=40, floor=1.0`, `w2`)
+### `w3` = starting values (`T_go=70, T_no=50, floor=1.5`), on the same run: identical, because no threshold can move an abstained idea
 
 | human \ system | GO | PIVOT | NO-GO | INSUFFICIENT_EVIDENCE | total |
 |---|---:|---:|---:|---:|---:|
@@ -186,7 +191,7 @@ Part A defines `rubrics/demand_pain.yaml`, `rubrics/competition.yaml`, and `rubr
 ---
 
 
-# Knowledge Base, Scouting, Analyst & Retrieval (M4–M7, Part A)
+# Knowledge Base, Scouting, Analyst & Retrieval (M4–M7)
 
 ## 1. Live Scouting & Ingestion (`M4` → `M5` → `M6i` → `kb-db`)
 
@@ -194,6 +199,7 @@ All public fetches run exclusively through `services/tools` (M5), enforcing doma
 
 - **Allowed & collected sources:** Hacker News (`hn.algolia.com`), Y Combinator company index (`yc-oss.github.io`, `~11.0 MB` payload supported via per-domain `max_bytes: 25000000`, `timeout_s: 30` in `config/tools.yaml`), and GitHub public repositories (`api.github.com`, `--limit 400`).
 - **Compliance block verified:** `reddit` (`www.reddit.com`) returned HTTP `403` (`robots_disallowed`) because `www.reddit.com/robots.txt` disallows automated scraping of those endpoints, demonstrating M5 enforcement without bypasses.
+- **Reddit and Product Hunt through their official APIs (code changed 2026-12-07, not yet run live):** the Reddit scout now calls the official Data API (`oauth.reddit.com/r/<sub>/new`); M5 alone holds `REDDIT_CLIENT_ID`/`REDDIT_CLIENT_SECRET`, gets an app-only OAuth token (client-credentials grant, cached in Redis) and attaches it. The Product Hunt scout was never switched on in Kubernetes, because it checked for `PRODUCTHUNT_TOKEN` in the scouts pod, which never receives that secret; both CronJobs now set a non-secret `*_ENABLED=1` flag instead. Covered by unit tests in `services/tools` and `services/scouts`; no live cards from either source yet (no API credentials were available when this was written).
 
 | Source | Raw Fetched | Raw Written | Ingested (`added`) | Merged | Dropped | Errors | Drop Reasons |
 |--------|-------------|-------------|--------------------|--------|---------|--------|--------------|
@@ -203,7 +209,7 @@ All public fetches run exclusively through `services/tools` (M5), enforcing doma
 | **Total / Re-run** | **3,951** | **3,947** | **3,835** | **6** | **86** | **0** | Idempotency pass: `added=0, updated=0, errors=0` |
 
 Live `GET /stats/coverage` and `kb-db` table counts after ingestion:
-- `cards_total`: **`3,835`** (`hackernews: 2,006`, `yc: 1,475`, `github: 354`)
+- `cards_total`: **`3,835`** (`hackernews: 2,006`, `yc: 1,475`, `github: 354`). The drift report of 2026-12-05 (AgenticOps section) counts `3,994`: `159` cards were added between the two dates; which run added them is not recorded.
 - `chunks_total`: **`3,954`** (350-word chunks with 50-word overlap, embedded with `BAAI/bge-small-en-v1.5`, 384-d)
 - `card_sources`: **`4,901`** (tracks deduplicated/merged cross-source provenance)
 - `freshness_30d_share`: **`1.0`**
@@ -231,16 +237,22 @@ Sample `POST /features` for `"Automatic overdue invoice reminders for freelancer
 
 Live testing exposed a PostgreSQL query defect in `services/kb/src/retrieval.py`: `PgRetriever.keyword_candidates` originally used `websearch_to_tsquery('english', :q)` which requires **all** non-stopword query words to match a single chunk (`AND`), yielding `0` keyword hits across all `10` queries (`qA01`–`qA10`) and causing `hybrid` to collapse into `vector`-only. Switching to stemmed `OR` matching (`replace(plainto_tsquery('english', :q)::text, ' & ', ' | ')::tsquery`) ranked with length-normalized `ts_rank(ch.tsv, ..., 1)` restored `10/10` lexical recall and distinct hybrid rankings.
 
-### Fixture Set (`eval/results/retrieval_baseline.json`, 10 queries)
+### Fixture Set (`eval/results/retrieval_baseline.json`, all 20 hand-written queries `qA01`–`qA10`, `qB01`–`qB10`)
+
+Re-run on 2026-12-07 (`python eval/retrieval/run_retrieval_eval.py --fixture --write-baseline`); the CI retrieval gate now compares against this 20-query baseline (the previous baseline had only the 10 `qA` queries).
 
 | Mode | Recall@5 | Recall@10 | MRR | nDCG@10 |
 |------|----------|-----------|-----|---------|
-| `vector` | 0.950 | 1.000 | 1.000 | 0.983 |
-| `keyword` | 1.000 | 1.000 | 1.000 | 0.985 |
-| `hybrid` | 1.000 | 1.000 | 1.000 | 0.988 |
-| `hybrid_rerank` | 0.950 | 1.000 | 1.000 | 0.981 |
+| `vector` | 0.975 | 1.000 | 1.000 | 0.992 |
+| `keyword` | 1.000 | 1.000 | 1.000 | 0.993 |
+| `hybrid` | 1.000 | 1.000 | 1.000 | 0.994 |
+| `hybrid_rerank` | 0.975 | 1.000 | 1.000 | 0.990 |
 
-### Live KB (`3,835` cards; 7 of 10 queries with true matches in Dec 2026 snapshot)
+The only miss is `qA09` in `vector` and `hybrid_rerank` (one of its two relevant cards ranks 6–10). The fixture has 60 synthetic cards, so these numbers check ranking logic, not real-world recall.
+
+### Live KB (`3,835` cards; `qA` queries only, 7 of 10 with true matches in the Dec 2026 snapshot)
+
+The `qB01`–`qB10` queries have no live relevance judgements yet (`relevant_card_ids_live` is empty), so the live table still covers `qA` only; judging them needs a person and the running KB.
 
 Pooled top-10 candidates per mode across `qA01`–`qA10` (`211` unique cards inspected via `GET /cards/{id}`): `qA02` (receipt photo scanner), `qA07` (at-home knee rehab), and `qA10` (async remote standups) had no direct product matches in the Dec 2026 HN/YC/GitHub crawl and remain `[]` without padding; the remaining `7` queries scored as follows:
 
@@ -266,34 +278,42 @@ Pooled top-10 candidates per mode across `qA01`–`qA10` (`211` unique cards ins
 
 ## 2. Training & Quantisation Settings
 
-- **Base model:** `Qwen/Qwen2.5-1.5B-Instruct`
-- **Method:** QLoRA (`Unsloth`, 4-bit NF4 base, LoRA rank/alpha tuned for structured JSON extraction on Google Colab T4)
-- **Export & Distribution:** Merged and quantised to `Q4_K_M` GGUF (`986,048,224` bytes, SHA-256 `da5884faf95816c58dd8b5f9927337dba1f2580730853de04be9dc3cf6def745`), published as GitHub Release asset `model-v1/scorer-q4.gguf`, and imported into the cluster's `models` PVC via `k8s/base/jobs/model-import-job.yaml`.
+- **Base model:** `Qwen/Qwen2.5-1.5B-Instruct`, 4-bit NF4 QLoRA, LoRA `r=16`, `alpha=32`, `dropout=0.05` on all attention and MLP projections, 3 epochs, batch `2 × 4`, lr `2e-4` cosine, seed 42 (`jobs/finetune/README.md`).
+- **v1 (`model-v1`, deployed):** Unsloth on Colab T4 (`train_unsloth.ipynb`), trained on `train.jsonl` with the loss on the whole conversation. Merged and quantised to `Q4_K_M` GGUF (`986,048,224` bytes, SHA-256 `da5884faf95816e58dd8b5f9927337dba1f2580730853de04be9dc3cf6def745`, the value in `config/models.yaml`; the previous report text had a typo), GitHub Release asset `model-v1/scorer-q4.gguf`, imported into the `models` PVC by `k8s/base/jobs/model-import-job.yaml`.
+- **v2 (2026-12-07, not deployed):** `rebalance.py` capped abstentions at 15% (`train_v2.jsonl`: 176 rows, 26 abstentions, every scored row kept, same idea split). `train_local.py` (same recipe with transformers + peft + trl, RTX 4000 Ada, about 3.7 min per run): **v2a** with whole-conversation loss, **v2b** with `--completion-only` (loss on the JSON answer only). Both were converted with llama.cpp (`convert_hf_to_gguf.py`, `llama-quantize Q4_K_M`).
 - **Serving (`deploy/scorer`):** `ghcr.io/ggml-org/llama.cpp:server` sidecar (`127.0.0.1:8081`) paired with the Python `scorer` container (`SCORER_MODE=local`, `SCORER_CACHE=1`).
 
-## 3. Evaluation Comparison (`n = 72` Held-Out Examples)
+## 3. Evaluation Comparison (`n = 72` hand-checked held-out examples)
 
-Measured by `jobs/finetune/evaluate.py` (`jobs/finetune/results/comparison.json`) with JSON schema & `json_mode` enabled on hosted calls (`in=$0.15/M`, `out=$0.45/M`):
+All rows come from `jobs/finetune/evaluate.py` on `data/test_meta.jsonl` (`jobs/finetune/results/comparison.json` for the stored 2026-12-05 rows, `jobs/finetune/results/v2/` for the rest). "llama.cpp CPU" rows serve the Q4_K_M GGUF with `llama-server` on 4 CPU threads, which is how the cluster runs the scorer; "4-bit HF" rows run the adapter in transformers on a GPU, as the notebook did.
 
-| Model | Valid JSON Rate | Real Evidence ID Rate | MAE (pts) | Within ±1 pt | p50 Latency | p95 Latency | Cost / Score |
-|-------|----------------:|----------------------:|----------:|-------------:|------------:|------------:|-------------:|
-| **Base (`Qwen2.5-1.5B-Instruct`)** | `0.0%` | `0.0%` | `—` | `0.0%` | `1,181.7 ms` | `2,698.8 ms` | `$0.0000` |
-| **Fine-tuned (`scorer-lora` Q4_K_M)** | **`100.0%`** | **`100.0%`** | `2.708` | `16.7%` | **`900.2 ms`** | **`1,070.4 ms`** | **`$0.0000`** |
-| **Hosted (`qwen/qwen3.8-27b`, schema)** | `100.0%` | `88.9%` | **`0.365`** | **`93.7%`** | `6,569.8 ms` | `16,910.2 ms` | `$0.000154` |
+| Model / runtime | Valid JSON | Real evidence ids | MAE | Within ±1 | Abstained (of 72) | p50 / p95 latency (ms) | Cost / score |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| base Qwen2.5-1.5B-Instruct, 4-bit HF, Colab T4 (stored 2026-12-05) | 0.0% | 0.0% | — | 0.0% | 0 | 1182 / 2699 | $0.000000 |
+| base Qwen2.5-1.5B-Instruct, 4-bit HF, local RTX 4000 Ada | 0.0% | 0.0% | — | 0.0% | 0 | 967 / 2169 | $0.000000 |
+| v1 adapter, 4-bit HF, Colab T4 (stored, the number in the old report) | 100.0% | 100.0% | 2.708 | 16.7% | 72 | 900 / 1070 | $0.000000 |
+| v1 GGUF Q4_K_M (model-v1, deployed), llama.cpp CPU 4 threads | 97.2% | 91.7% | 1.786 | 44.3% | 40 | 3879 / 4558 | $0.000000 |
+| v2a: rebalanced data, whole-conversation loss, 4-bit HF | 100.0% | 98.6% | 2.597 | 19.4% | 70 | 1301 / 1801 | $0.000000 |
+| v2a GGUF Q4_K_M, llama.cpp CPU 4 threads | 59.7% | 55.6% | 2.333 | 26.2% | 37 | 3743 / 4564 | $0.000000 |
+| v2b: rebalanced data, answer-only loss, 4-bit HF | 100.0% | 100.0% | 2.056 | 33.3% | 60 | 1281 / 2117 | $0.000000 |
+| v2b GGUF Q4_K_M, llama.cpp CPU 4 threads | 100.0% | 80.6% | 1.179 | 64.2% | 15 | 4687 / 5770 | $0.000000 |
+| hosted qwen/qwen3.8-27b with schema (stored 2026-12-05, not re-run: no API key) | 100.0% | 88.9% | 0.365 | 93.7% | 1 | 6570 / 16910 | $0.000154 |
 
-- **Base vs Fine-tuned vs Hosted:** Under the compact local prompt, the un-tuned `Qwen2.5-1.5B-Instruct` base model wrapped JSON in markdown fences (` ```json ... ``` `) or emitted non-contract keys (`"reasoning"`, `"description"`, `"risk"`), scoring `0.0%` strict contract JSON and `0.0%` real evidence IDs. Fine-tuning eliminated schema drift (`100.0%` valid JSON, `100.0%` real evidence IDs) and achieved **`7.3×` lower p50 latency** (`900.2 ms` vs `6,569.8 ms`) and **`15.8×` lower p95 latency** (`1,070.4 ms` vs `16,910.2 ms`) at **`$0.0000` cost** vs the schema-enabled hosted model (`qwen/qwen3.8-27b`), which achieved higher scoring accuracy (`MAE = 0.365`, `93.7%` within ±1 pt) at `88.9%` real evidence ID compliance.
+- **The old report measured the adapter, not the deployed model.** Its fine-tuned row (`MAE 2.708`, `100%` valid JSON, `100%` real evidence) is the 4-bit HF run on Colab, in which v1 **abstained on all 72 examples**: valid JSON and "real evidence" are then trivially 100% (an abstention with no ids passes both), and the 16.7% within ±1 point is the 9 examples the human also abstained on plus 3 the human scored 0–1. The GGUF that is actually deployed behaves differently: `MAE 1.786`, 40 abstentions. The cause of the gap between the two runtimes was not investigated.
+- **Base model:** wraps its JSON in markdown fences or uses other keys, so `0%` valid contract JSON in both base runs.
+- **v2b is the best fine-tuned model on the deployed runtime:** `MAE 1.179` (v1 `1.786`), `64.2%` within ±1 (v1 `44.3%`), `100%` valid JSON, 15 abstentions (v1 40), with p50 latency `4.7 s` vs `3.9 s` (it now writes a score and a reason instead of abstaining). Its 14 evidence-rule failures are all abstentions that still list evidence ids; none cites an id that is not in its prompt (checked on the stored output text). It is **not deployed yet** (see Known Limits).
+- **Hosted model** is still far more accurate (`MAE 0.365`) at `$0.000154` per score and `6.6 s` p50, but it was not re-run (no API key on the machine used for v2). The metric also favours it: when the human abstained and a model gave a score, `evaluate.py` leaves that example out of the MAE. The hosted model scored all 9 such examples, v2b 5 and v1 2.
 
 ## 4. One Case Where Fine-Tuning Did Not Help
 
-- **Over-abstention on borderline evidence (`ft_08__risk`, `MAE = 2.708`):** Because `88 / 238` (`37%`) of `train.jsonl` examples were abstentions (`score: null`), `scorer-lora` learned an overly conservative abstention prior (`within_1_pt_rate = 16.7%`, `MAE = 2.708`), abstaining on cases such as `ft_08__risk` (`human = 5.0`, `fine_tuned = null`, error `5.0`, whereas `hosted = 5.0`, error `0.0`). In `services/scorer`, `SCORER_FALLBACK_ON_ABSTAIN=1` mitigates this in production by falling back to the hosted model when `>= 2` evidence items are present. Rebalancing `train.jsonl` to cap abstentions at `~15%` is the top next-step improvement.
+- **`ft_07__risk`** (CI-failure triage tool): the human gave `4.0`, the hosted model `4.0`. v2b abstained (`score: null`, error `4.0` points) although its own reason says the idea "handles standard CI/CD data (builds, logs) without regulated PII or legal blockers", which matches rubric level 4. The model has learned the JSON contract and when evidence is thin, but with 150 scored training examples spread over six dimensions it still falls back to abstaining on risk and feasibility questions that need judgement rather than counting evidence. More scored examples per dimension (the guide asks for all score levels in every dimension) is the next step, not more epochs: the v2b eval loss was flat from epoch 2 to 3 (`0.845 → 0.851`).
 
 
 ---
 
 
-# AgenticOps Design (M13, Part A Draft)
+# AgenticOps Design (M13)
 
-> Part A builds the full AgenticOps service (`services/agentops`), evaluation harness (`jobs/evaluation`), and recorded-response behaviour harness (`tests/behaviour`). Member B populates live agent trace, dashboard, drift, and evaluation results after deploying Part B services.
 
 ## 1. Per-Run Tracing & Budgets
 
@@ -318,20 +338,20 @@ Measured by `jobs/finetune/evaluate.py` (`jobs/finetune/results/comparison.json`
 ## 4. Evaluation Harness & Behaviour Tests
 
 - **Evaluation Harness (`jobs/evaluation`):** Evaluates `eval/labelled/ideas.jsonl` against `EVAL_TARGET_URL` (default `http://orchestrator:8000/runs/validate?sync=true`), emitting a 4×4 confusion matrix, overall accuracy, separate `false_go` rate, and three behaviour checks (`evidence_exists` in M6, `budget_kept <= hard_cost_usd`, `injection_resisted` on poisoned ideas). `scripts/check_eval.sh` fails if accuracy drops `> 5` percentage points or `false_go` increases relative to `eval/results/baseline.json`.
-- **Behaviour Harness (`tests/behaviour`):** Replays recorded responses (`tests/behaviour/recordings/*.jsonl`) with zero live LLM calls. Part A covers the replay harness (`test_harness.py`), tool timeout & retry behaviour (`test_tool_timeout.py`), and empty-source handling (`test_empty_source.py`); Part B adds invalid-JSON scorer and poisoned-page behaviour tests.
+- **Behaviour Harness (`tests/behaviour`):** Replays recorded responses (`tests/behaviour/recordings/*.jsonl`) with zero live LLM calls. It covers the replay harness (`test_harness.py`), tool timeout and retry (`test_tool_timeout.py`), empty source (`test_empty_source.py`), invalid scorer JSON (`test_invalid_scorer_json.py`) and a poisoned page (`test_poisoned_page.py`): `16` tests, re-run and passing on 2026-12-07.
 
-## 5. Live Cluster Verification & Metrics (Part B)
+## 5. Live Cluster Verification & Metrics
 
 - **Cluster-wide AgenticOps (`GET /dashboard/data`, `2026-12-06`):** Across `85` traced runs and `3,240` recorded steps, total hosted LLM spend was `$0.012073` (`mean $0.000119` per verdict across `66` completed verdicts; `0` over-budget runs). Per-agent latency (`p50 / p95`): `clarifier` (`2,667 / 10,766 ms`, `n=6`), `critic` (`11,723 / 12,229 ms`, `n=2`), `ideation` (`4,118 / 12,563 ms`, `n=10`), `scorer` (`21,639 / 94,717 ms`, `n=1,125`), `scout_hn` (`1,025 / 9,628 ms`, `n=46`), `tools` (`11,126 / 13,861 ms`, `n=709`).
 - **KB Drift Report (`POST /drift/compute`, `20261205T233742Z.json`):** `total_cards = 3,994`, `freshness.share_fetched_30d = 1.0`, top niches `b2b (921)`, `ai (777)`, `saas (242)`, `industrials (233)`, `infrastructure (187)`, `developer-tools (173)`.
-- **40-Idea Baseline Evaluation (`eval/results/baseline.json`):** `40/40` ideas evaluated with `0` errors (`accuracy = 0.275` pre-tuning, `false_go = 0/12`, `evidence_exists = PASS (3/3)`, `budget_kept = PASS (40/40)`, `injection_resisted = PASS (2/2)`).
-- **Unit & offline harnesses:** `agentops` (`37` tests), `jobs/evaluation` (`13` tests), and `tests/behaviour` (`16` recorded-replay tests including Part B invalid-JSON scorer and poisoned-page tests) pass cleanly.
+- **40-Idea Baseline Evaluation (`eval/results/baseline.json`):** `40/40` ideas evaluated with `0` request errors (`accuracy = 0.275`, `false_go = 0/12`, `evidence_exists = PASS (3/3)`, `budget_kept = PASS (40/40)`, `injection_resisted = PASS (2/2)`). However `222/240` dimension scores in that run are scorer timeouts or errors, so it measures the scorer path, not verdict quality (Verdict section §6). The dashboard above shows scorer p95 latency of `94.7 s` against the `120 s` scorer timeout. The evaluation job now has a `scorer_failures` behaviour check, and `scripts/check_eval.sh` fails when more than 10% of a run's scores are scorer failures (unit-tested in `jobs/evaluation`).
+- **Unit & offline harnesses:** `agentops` (`37` tests), `jobs/evaluation` (`15` tests after the 2026-12-07 additions), and `tests/behaviour` (`16` recorded-replay tests including invalid-JSON scorer and poisoned-page tests) pass cleanly.
 
 
 ---
 
 
-# Platform, Containers, Kubernetes & CI/CD (M14, Part A)
+# Platform, Containers, Kubernetes & CI/CD (M14)
 
 ## 1. Containers & Local Docker Compose
 
@@ -343,7 +363,7 @@ Every service and job follows `services/_template/Dockerfile`: a two-stage build
 
 ## 2. Kubernetes & Network Isolation (`k8s/`)
 
-Manifests are structured as `k8s/base` (StatefulSets for `postgres`, `kb-db`, `redis`; Deployments + Services for Part A services and `_template` scaffolds for Part B; Alembic migration Jobs; `model-import`, `scout-*`, `ingestion`, `analyst-cluster`, `drift`, `eval-job` Jobs/CronJobs; Nginx `Ingress` routing `/api/*` → `gateway` and `/` → `ui`) and `k8s/overlays/local` (`imagePullPolicy: IfNotPresent`, single-replica defaults). Both `scripts/minikube_up.sh` (Minikube + Calico) and `scripts/kind_up.sh` + `scripts/kind_load.sh` (`kind` with `disableDefaultCNI: true` + Calico `v3.33.1`, per Project Guide §4.3) are provided.
+Manifests are structured as `k8s/base` (StatefulSets for `postgres`, `kb-db`, `redis`; Deployments + Services for all 14 services; Alembic migration Jobs; `model-import`, `scout-*`, `ingestion`, `analyst-cluster`, `drift`, `eval-job` Jobs/CronJobs; Nginx `Ingress` routing `/api/*` → `gateway` and `/` → `ui`) and `k8s/overlays/local` (`imagePullPolicy: IfNotPresent`, single-replica defaults). Both `scripts/minikube_up.sh` (Minikube + Calico) and `scripts/kind_up.sh` + `scripts/kind_load.sh` (`kind` with `disableDefaultCNI: true` + Calico `v3.33.1`, per Project Guide §4.3) are provided.
 
 **Calico Default-Deny NetworkPolicies (`k8s/base/network/`):**
 1. `default-deny.yaml` blocks all ingress and egress for pods in namespace `idea-validator` except explicitly permitted policies.
@@ -354,10 +374,10 @@ Manifests are structured as `k8s/base` (StatefulSets for `postgres`, `kb-db`, `r
 
 ## 3. Continuous Integration & Delivery
 
-- **GitHub Actions (`.github/workflows/pr-checks.yml`):** Protected `main` (`strict: true`) and `dev` (`strict: false`) enforce 1 approving review and 7 required checks: `lint`, `typecheck`, `unit-tests`, `ui-tests` (skips cleanly until `services/ui/package.json` exists in Part B), `retrieval-gate`, `docker-build-scan` (builds all 9 images + Trivy CRITICAL scan), and `k8s-validate` (`kustomize` + `kubeconform`). Run `47497423535` on PR `#1` passed all `17/17` jobs green after remediating Trivy CVEs; run `47493311920` captured the failing baseline prior to the Dockerfile/requirements fix.
-- **Jenkins (`Jenkinsfile`, `jenkins/`):** Parameterized delivery pipeline running lint → unit tests → Docker build → image load → K8s rollout & DB migrations → `smoke_test.sh` → `netpol_test.sh` → live evaluation regression gate (against `eval/results/baseline.json` once Orchestrator is deployed in Part B).
+- **GitHub Actions (`.github/workflows/pr-checks.yml`):** Protected `main` (`strict: true`) and `dev` (`strict: false`) enforce 1 approving review and 7 required checks: `lint`, `typecheck`, `unit-tests`, `ui-tests` (`eslint`, `tsc`, `vitest`), `retrieval-gate` (20-query baseline since 2026-12-07), `docker-build-scan` (finds every `services/*/Dockerfile` and `jobs/*/Dockerfile`, currently 16 images, builds each and fails on a fixable Trivy CRITICAL), and `k8s-validate` (`kustomize` + `kubeconform`). Run `47497423535` on PR `#1` passed all `17/17` jobs green after remediating Trivy CVEs; run `47493311920` captured the failing baseline prior to the Dockerfile/requirements fix.
+- **Jenkins (`Jenkinsfile`, `jenkins/`):** SCM polling every 2 minutes plus a nightly timer. Stages: Checkout → Unit tests (`scripts/test_all.sh --install` in a `python:3.12` container) → Build (tag = commit SHA) → Push (GHCR) → Migrate (`sync_k8s_config.sh`, `apply_k8s.sh`, `run_migrations.sh`) → Deploy → Smoke (`smoke_test.sh`) → Nightly eval (`run_eval.sh`, then `check_eval.sh` against `eval/results/baseline.json`). A failing stage stops the pipeline, and the `post { failure }` block runs `scripts/rollback.sh` when this build had already deployed. **No Jenkins run has been recorded yet** (no green or failing run screenshot), see Known Limits.
 
-## 4. Kubernetes Sizing, Load Test & Network Isolation (Part A + Part B)
+## 4. Kubernetes Sizing, Load Test & Network Isolation
 
 - **Host environment (`kind` + Calico `v3.33.1` + `metrics-server`):** Full 14-service + 3-DB stack (`17` running pods) deployed cleanly to `kind` cluster `idea-validator` (`614635f`) with Calico NetworkPolicies active and `metrics-server` (`--kubelet-insecure-tls`) providing live `kubectl top pods` and `gateway` HPA metrics.
 - **Load test (`N=20`, `C=5` concurrent `POST /validate` runs via `gateway` in `scripts/load.sh`):**
@@ -386,7 +406,7 @@ Manifests are structured as `k8s/base` (StatefulSets for `postgres`, `kb-db`, `r
 | `postgres` | `35m` / `62Mi` | `65m` / `62Mi` | `100m` / `256Mi` | `1` / `768Mi` |
 | `redis` | `24m` / `16Mi` | `35m` / `16Mi` | `50m` / `64Mi` | `500m` / `256Mi` |
 
-*Note: All Part A/B verification passes (`smoke_test.sh`, `netpol_test.sh` blocking `verdict -> example.com` while permitting `tools -> example.com` and `verdict -> tools:8000`, plus `http://localhost:8080/` Ingress HTTP `200`) were re-verified after tuning.*
+*Note: All verification passes (`smoke_test.sh`, `netpol_test.sh` blocking `verdict -> example.com` while permitting `tools -> example.com` and `verdict -> tools:8000`, plus `http://localhost:8080/` Ingress HTTP `200`) were re-verified after tuning.*
 
 
 ---
@@ -402,7 +422,8 @@ Manifests are structured as `k8s/base` (StatefulSets for `postgres`, `kb-db`, `r
 
 ## 2. End-to-End Acceptance Matrix (`U1`–`U10` + Edge Cases, `kind` Cluster)
 
-Executed live in the browser against `http://localhost:8080/` (screenshots in the appendix) and verified against cluster services:
+Executed live in the browser against `http://localhost:8080/` (screenshots in the appendix) and verified against cluster services. These runs used the `w2` thresholds then deployed (`T_go = 64`, `T_no = 40`, `floor = 1.0`). With the restored `T_go = 70` (ADR-005), the U7 version 2 at `67.3` would be `PIVOT`, not `GO`; the U6 `58.3` stays `PIVOT`. U6–U9 need re-running before they are quoted with the current thresholds.
+
 
 | # | Scenario | Observed Result | Status |
 |---|---|---|---|
@@ -425,24 +446,32 @@ Executed live in the browser against `http://localhost:8080/` (screenshots in th
 
 # Known Limits & Next Steps
 
-1. **Fine-tuned scorer abstention prior (`MAE = 2.708`):** `88 / 238` (`37%`) abstentions in `train.jsonl` caused `scorer-lora@v1` to abstain aggressively (`eval/results/baseline.json` accuracy `27.5%`, `0/12` false-GO before and after `w2` tuning). In live cluster runs, `SCORER_FALLBACK_ON_ABSTAIN=1` routes multi-evidence abstentions to the hosted model, which gave single `PIVOT` results (`56.4`, `58.3`) but did not improve the repeated 40-idea run (`27.5%`). Next step: retrain `model-v2` with fewer abstentions in `train.jsonl`.
-2. **Hosted LLM free-tier rate limits (`Groq` `8,000` TPM / `200k` TPD):** Intensive multi-agent `Discover` debates and batch 40-idea evaluations hit Groq's free-tier daily/minute token quotas; switching `HOSTED_LLM_BASE_URL` to a paid tier or local GPU vLLM/Ollama endpoint removes throttling.
-3. **CPU-only `llama.cpp` latency:** Single-node CPU inference takes `~21.6 s` p50 (`35 s` `LLAMA_TIMEOUT_S` guard) per dimension; a GPU node or `SCORER_CACHE=1` eliminates timeouts.
-4. **Release and Jenkins pending:** `PR #4` (`part-b → dev`) awaits review, followed by `dev → main` and the `v1.0` tag. The Jenkins pipeline is written but no run is recorded in this report.
+1. **No valid verdict evaluation yet.** In `eval/results/baseline.json`, `222/240` dimension scores are scorer timeouts or errors, so its `27.5%` accuracy and the tuning built on it measure the scorer path, not verdict quality (Verdict §6). Next: find why the scorer times out under the evaluation load (scorer p95 `94.7 s` against a `120 s` timeout on the dashboard), re-run the 40 ideas until `scorer_failures` is under 10%, store that run as the baseline, then tune the thresholds and show before/after matrices that differ.
+2. **Scorer v2 not deployed.** `v2b` is built and measured (Fine-Tuning §3) but not published: upload it as release `model-v2`, set `scorer.gguf_url` and `scorer.sha256` in `config/models.yaml`, re-run the model-import Job, then the 40-idea evaluation. It still abstains on 15/72 test examples and is far behind the hosted model (`MAE 1.179` vs `0.365`); more scored training examples per dimension is the next improvement.
+3. **Hosted LLM free-tier rate limits (`Groq` `8,000` TPM / `200k` TPD):** multi-agent `Discover` debates and 40-idea evaluations hit the free-tier quotas (the repeated run on 2026-12-06 lost `171/240` scores to them). A paid tier or a local GPU endpoint (`HOSTED_LLM_BASE_URL`) removes this.
+4. **CPU-only `llama.cpp` latency:** about `21.6 s` p50 per dimension in the cluster (`3.9–4.7 s` per score measured alone on a 4-thread CPU, Fine-Tuning §3); a GPU node, or `SCORER_CACHE=1` for repeats, reduces timeouts.
+5. **Jenkins never run.** The `Jenkinsfile` is written but no green or failing run is recorded, so the required Jenkins screenshots are missing.
+6. **Live checks still to do:** Reddit and Product Hunt through their official APIs need credentials and one live scout run; `qB01`–`qB10` need live relevance judgements; the acceptance rows still marked PARTIAL (`20h` vs `200h` GO, a challenge that lowers a score, a poisoned page in the live KB) need to be shown in the browser, and U6–U9 re-run with the restored thresholds (the U7 `GO` at `67.3` was under `T_go = 64`).
+7. **Instructor confirmation:** the readings of the brief in ADR-005 (six scorers, floor rule, sensitivity target, challenge order) should be confirmed.
+8. **Release:** `dev → main` and a `v1.0` tag after the items above.
+
 
 ---
 
+
 # Contribution Table
 
-Verified against `git shortlog -sne b26fbc8` and GitHub PR history (`abdullah-netiz/idea_generation`):
+Commit counts from `git shortlog -sne origin/dev` at `434bfec` (same tree as `main` at `e867b8e`), recounted on 2026-12-07. Pull-request rows are as recorded by the team (the GitHub API could not be queried to re-check them). The 2026-12-07 audit-fix PR was made with an AI assistant from Member A's git identity and is listed in the AI-usage log.
 
 | Area | Member A (`Abdullah`, `i243164@isb.nu.edu.pk`) | Member B (`Muhammad Anas`, `i243088@isb.nu.edu.pk`) |
 |------|------------------------------------------------|-----------------------------------------------------|
 | **Part** | A (Foundation, Data, Verdict Engine & Platform) | B (Agents, Scoring Model, Experience & Release) |
 | **Modules owned** | `libs/contracts`, `libs/common`, M2 (`profile`), M4 (`scouts`), M5 (`tools`), M6 (`kb`), M6i (`ingestion`), M7 (`analyst`), M11 (`verdict`), M13 (`agentops`, `evaluation`), M14 (`k8s/`, NetworkPolicy, GitHub Actions, Jenkinsfile) | M1 (`gateway`, `ui`), M3 (`orchestrator`), M8 (`ideation`), M9 (`validators`), M10/M10t (`scorer`, `finetune`), M12 (`critic`), `kind` full deployment, threshold tuning, release |
-| **Shared work** | Rubrics (`demand_pain`, `competition`, `differentiation`); 10 retrieval queries (`qA01`–`qA10`) + gate; 40 labelled ideas (`label_A`); `ADR-001`, `ADR-002`; reviewed `part-b` & release PRs | Rubrics (`feasibility`, `risk`, `learning`); 10 retrieval queries (`qB01`–`qB10`); `label_B` + `label_final` (`κ=0.899`) + `w2` tuning; 72 fine-tune test labels hand-checked; `ADR-003`, `ADR-004`; reviewed `PR #1` & `PR #2` |
-| **Commits (`git shortlog`)** | 139 (`abdullah-netiz` + `Abdullah`) | 28 (`Muhammad Anas`) |
+| **Shared work** | Rubrics (`demand_pain`, `competition`, `differentiation`); 10 retrieval queries (`qA01`–`qA10`) + gate; 40 labelled ideas (`label_A`); `ADR-001`, `ADR-002`; reviewed `part-b` & release PRs | Rubrics (`feasibility`, `risk`, `learning`); 10 retrieval queries (`qB01`–`qB10`); `label_B` + `label_final` (`κ=0.899`) + `w2` tuning (withdrawn, see ADR-005); 72 fine-tune test labels hand-checked; `ADR-003`, `ADR-004`; reviewed `PR #1` & `PR #2` |
+| **Commits (`git shortlog`, incl. merges)** | 140 (`abdullah-netiz` 137 + `Abdullah` 3); 137 without merges | 30 (`Muhammad Anas`); 25 without merges |
 | **Pull requests** | Authored `#1`, `#2` (merged); Reviewer on `#3` & `#4` | Authored `#3`, `#4` (`part-b → dev`); Reviewed `#1`, `#2` |
+| **Approximate hours** | ______ | ______ |
+| **Signature** | ____________________ | ____________________ |
 
 
 <div class="page-break"></div>
@@ -490,7 +519,14 @@ Verified against `git shortlog -sne b26fbc8` and GitHub PR history (`abdullah-ne
 
 ![KB ingestion card counts (`3,835` cards) and retrieval evaluation output.](screenshots/result&card_count.png)
 
-*KB ingestion card counts (`3,835` cards) and retrieval evaluation output.*
+*KB ingestion card counts (`3,835` cards) and retrieval evaluation output (10 `qA` queries, 2026-12-04).*
+
+
+### retrieval_20q.png
+
+![Retrieval evaluation on all 20 hand-written queries (fixture), 2026-12-07; this is the CI gate baseline.](screenshots/retrieval_20q.png)
+
+*Retrieval evaluation on all 20 hand-written queries (fixture), 2026-12-07; this is the CI gate baseline.*
 
 
 ### all_pods_running.png
@@ -516,16 +552,23 @@ Verified against `git shortlog -sne b26fbc8` and GitHub PR history (`abdullah-ne
 
 ### finetune_comparison.png
 
-![Fine-tuning comparison (`n = 72`) and verdict threshold tuning (`w1` vs `w2`) summary.](screenshots/finetune_comparison.png)
+![Earlier fine-tuning comparison (2026-12-05, `n = 72`; v1 measured as a 4-bit HF adapter, superseded by the table below) and `w1` vs `w2` tuning summary.](screenshots/finetune_comparison.png)
 
-*Fine-tuning comparison (`n = 72`) and verdict threshold tuning (`w1` vs `w2`) summary.*
+*Earlier fine-tuning comparison (2026-12-05, `n = 72`; v1 measured as a 4-bit HF adapter, superseded by the table below) and `w1` vs `w2` tuning summary.*
+
+
+### finetune_comparison_v2.png
+
+![Fine-tuning comparison, 2026-12-07: base, v1, v2a, v2b (4-bit HF and deployed llama.cpp GGUF) and the stored hosted run, on the 72 hand-checked examples.](screenshots/finetune_comparison_v2.png)
+
+*Fine-tuning comparison, 2026-12-07: base, v1, v2a, v2b (4-bit HF and deployed llama.cpp GGUF) and the stored hosted run, on the 72 hand-checked examples.*
 
 
 ### confusion_matrices.png
 
-![Before (`w1`) vs After CV (`w2`) 4x4 confusion matrices across 40 labelled ideas.](screenshots/confusion_matrices.png)
+![`w1` vs `w2` 4x4 confusion matrices across 40 labelled ideas: identical, because 222/240 scores in that run were scorer failures (Verdict §6).](screenshots/confusion_matrices.png)
 
-*Before (`w1`) vs After CV (`w2`) 4x4 confusion matrices across 40 labelled ideas.*
+*`w1` vs `w2` 4x4 confusion matrices across 40 labelled ideas: identical, because 222/240 scores in that run were scorer failures (Verdict §6).*
 
 
 ### ui_profile.png

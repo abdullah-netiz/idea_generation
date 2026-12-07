@@ -1,4 +1,4 @@
-# Knowledge Base, Scouting, Analyst & Retrieval (M4–M7, Part A)
+# Knowledge Base, Scouting, Analyst & Retrieval (M4–M7)
 
 ## 1. Live Scouting & Ingestion (`M4` → `M5` → `M6i` → `kb-db`)
 
@@ -6,6 +6,7 @@ All public fetches run exclusively through `services/tools` (M5), enforcing doma
 
 - **Allowed & collected sources:** Hacker News (`hn.algolia.com`), Y Combinator company index (`yc-oss.github.io`, `~11.0 MB` payload supported via per-domain `max_bytes: 25000000`, `timeout_s: 30` in `config/tools.yaml`), and GitHub public repositories (`api.github.com`, `--limit 400`).
 - **Compliance block verified:** `reddit` (`www.reddit.com`) returned HTTP `403` (`robots_disallowed`) because `www.reddit.com/robots.txt` disallows automated scraping of those endpoints, demonstrating M5 enforcement without bypasses.
+- **Reddit and Product Hunt through their official APIs (code changed 2026-12-07, not yet run live):** the Reddit scout now calls the official Data API (`oauth.reddit.com/r/<sub>/new`); M5 alone holds `REDDIT_CLIENT_ID`/`REDDIT_CLIENT_SECRET`, gets an app-only OAuth token (client-credentials grant, cached in Redis) and attaches it. The Product Hunt scout was never switched on in Kubernetes, because it checked for `PRODUCTHUNT_TOKEN` in the scouts pod, which never receives that secret; both CronJobs now set a non-secret `*_ENABLED=1` flag instead. Covered by unit tests in `services/tools` and `services/scouts`; no live cards from either source yet (no API credentials were available when this was written).
 
 | Source | Raw Fetched | Raw Written | Ingested (`added`) | Merged | Dropped | Errors | Drop Reasons |
 |--------|-------------|-------------|--------------------|--------|---------|--------|--------------|
@@ -15,7 +16,7 @@ All public fetches run exclusively through `services/tools` (M5), enforcing doma
 | **Total / Re-run** | **3,951** | **3,947** | **3,835** | **6** | **86** | **0** | Idempotency pass: `added=0, updated=0, errors=0` |
 
 Live `GET /stats/coverage` and `kb-db` table counts after ingestion:
-- `cards_total`: **`3,835`** (`hackernews: 2,006`, `yc: 1,475`, `github: 354`)
+- `cards_total`: **`3,835`** (`hackernews: 2,006`, `yc: 1,475`, `github: 354`). The drift report of 2026-12-05 (AgenticOps section) counts `3,994`: `159` cards were added between the two dates; which run added them is not recorded.
 - `chunks_total`: **`3,954`** (350-word chunks with 50-word overlap, embedded with `BAAI/bge-small-en-v1.5`, 384-d)
 - `card_sources`: **`4,901`** (tracks deduplicated/merged cross-source provenance)
 - `freshness_30d_share`: **`1.0`**
@@ -43,16 +44,22 @@ Sample `POST /features` for `"Automatic overdue invoice reminders for freelancer
 
 Live testing exposed a PostgreSQL query defect in `services/kb/src/retrieval.py`: `PgRetriever.keyword_candidates` originally used `websearch_to_tsquery('english', :q)` which requires **all** non-stopword query words to match a single chunk (`AND`), yielding `0` keyword hits across all `10` queries (`qA01`–`qA10`) and causing `hybrid` to collapse into `vector`-only. Switching to stemmed `OR` matching (`replace(plainto_tsquery('english', :q)::text, ' & ', ' | ')::tsquery`) ranked with length-normalized `ts_rank(ch.tsv, ..., 1)` restored `10/10` lexical recall and distinct hybrid rankings.
 
-### Fixture Set (`eval/results/retrieval_baseline.json`, 10 queries)
+### Fixture Set (`eval/results/retrieval_baseline.json`, all 20 hand-written queries `qA01`–`qA10`, `qB01`–`qB10`)
+
+Re-run on 2026-12-07 (`python eval/retrieval/run_retrieval_eval.py --fixture --write-baseline`); the CI retrieval gate now compares against this 20-query baseline (the previous baseline had only the 10 `qA` queries).
 
 | Mode | Recall@5 | Recall@10 | MRR | nDCG@10 |
 |------|----------|-----------|-----|---------|
-| `vector` | 0.950 | 1.000 | 1.000 | 0.983 |
-| `keyword` | 1.000 | 1.000 | 1.000 | 0.985 |
-| `hybrid` | 1.000 | 1.000 | 1.000 | 0.988 |
-| `hybrid_rerank` | 0.950 | 1.000 | 1.000 | 0.981 |
+| `vector` | 0.975 | 1.000 | 1.000 | 0.992 |
+| `keyword` | 1.000 | 1.000 | 1.000 | 0.993 |
+| `hybrid` | 1.000 | 1.000 | 1.000 | 0.994 |
+| `hybrid_rerank` | 0.975 | 1.000 | 1.000 | 0.990 |
 
-### Live KB (`3,835` cards; 7 of 10 queries with true matches in Dec 2026 snapshot)
+The only miss is `qA09` in `vector` and `hybrid_rerank` (one of its two relevant cards ranks 6–10). The fixture has 60 synthetic cards, so these numbers check ranking logic, not real-world recall.
+
+### Live KB (`3,835` cards; `qA` queries only, 7 of 10 with true matches in the Dec 2026 snapshot)
+
+The `qB01`–`qB10` queries have no live relevance judgements yet (`relevant_card_ids_live` is empty), so the live table still covers `qA` only; judging them needs a person and the running KB.
 
 Pooled top-10 candidates per mode across `qA01`–`qA10` (`211` unique cards inspected via `GET /cards/{id}`): `qA02` (receipt photo scanner), `qA07` (at-home knee rehab), and `qA10` (async remote standups) had no direct product matches in the Dec 2026 HN/YC/GitHub crawl and remain `[]` without padding; the remaining `7` queries scored as follows:
 

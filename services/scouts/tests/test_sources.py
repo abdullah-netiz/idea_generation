@@ -140,6 +140,7 @@ def test_yc_batch_and_stage_helpers():
 @respx.mock
 async def test_producthunt_without_token_yields_nothing(monkeypatch):
     monkeypatch.delenv("PRODUCTHUNT_TOKEN", raising=False)
+    monkeypatch.delenv("PRODUCTHUNT_ENABLED", raising=False)
     route = respx.post(f"{TOOLS_URL}/fetch")
     items = await collect(ProductHuntSource(tools_client(), {"graphql_url": "x"}))
     assert items == [] and not route.called
@@ -160,7 +161,8 @@ async def test_producthunt_with_token(monkeypatch):
 
 
 @respx.mock
-async def test_reddit_posts_stop_at_since():
+async def test_reddit_posts_stop_at_since(monkeypatch):
+    monkeypatch.setenv("REDDIT_ENABLED", "1")
     calls: list[dict] = []
     respx.post(f"{TOOLS_URL}/fetch").mock(
         side_effect=tools_handler(lambda u, p: fixture("reddit_new.json"), calls)
@@ -171,6 +173,39 @@ async def test_reddit_posts_stop_at_since():
     assert items[0].url.startswith("https://www.reddit.com/r/SideProject/comments/")
     assert items[1].extra["link_url"] == "https://latepay.example.com"
     assert calls[0]["url"] == "https://www.reddit.com/r/SideProject/new.json"
+
+
+@respx.mock
+async def test_reddit_uses_official_api_host_by_default(monkeypatch):
+    monkeypatch.setenv("REDDIT_ENABLED", "1")
+    calls: list[dict] = []
+    respx.post(f"{TOOLS_URL}/fetch").mock(
+        side_effect=tools_handler(lambda u, p: fixture("reddit_new.json"), calls)
+    )
+    cfg = {"subreddits": ["SideProject"], "max_pages": 1}
+    items = await collect(RedditSource(tools_client(), cfg), since=date(2025, 1, 1))
+    assert calls[0]["url"] == "https://oauth.reddit.com/r/SideProject/new"
+    # cards keep the public permalink, not the API host
+    assert items[0].url.startswith("https://www.reddit.com/r/SideProject/comments/")
+
+
+async def test_reddit_disabled_without_flag_or_credentials(monkeypatch):
+    monkeypatch.delenv("REDDIT_ENABLED", raising=False)
+    monkeypatch.delenv("REDDIT_CLIENT_ID", raising=False)
+    items = await collect(RedditSource(tools_client(), {"subreddits": ["SaaS"]}))
+    assert items == []
+
+
+@respx.mock
+async def test_producthunt_enabled_by_flag_without_token(monkeypatch):
+    monkeypatch.delenv("PRODUCTHUNT_TOKEN", raising=False)
+    monkeypatch.setenv("PRODUCTHUNT_ENABLED", "1")
+    respx.post(f"{TOOLS_URL}/fetch").mock(
+        side_effect=tools_handler(lambda u, p: fixture("producthunt_posts.json"))
+    )
+    cfg = {"graphql_url": "https://api.producthunt.com/v2/api/graphql", "max_pages": 1}
+    items = await collect(ProductHuntSource(tools_client(), cfg))
+    assert len(items) >= 1
 
 
 @respx.mock

@@ -131,3 +131,10 @@ k8s/         Kustomize base + overlays, NetworkPolicies, jobs, monitoring values
 scripts/     build, deploy, rollback, smoke, netpol, load, snapshot, test helpers
 docs/        decision records, AI-usage log, report
 ```
+
+The report PDF is generated: edit the section files in `docs/report/*.md` (not `report.md`), then
+
+```bash
+pip install markdown==3.7 && npm install --prefix /tmp/mermaid mermaid@11
+python scripts/build_report.py --mermaid-js /tmp/mermaid/node_modules/mermaid/dist/mermaid.min.js
+```

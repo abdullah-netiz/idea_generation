@@ -1,6 +1,6 @@
-# Verdict Engine Design (M11, Part A Draft)
+# Verdict Engine Design (M11)
 
-> Part A implements the deterministic verdict engine (`services/verdict`), three Part A rubrics (`demand_pain`, `competition`, `differentiation` at `rubrics/VERSION=r1`), and the 40-idea evaluation set. Member B adds the remaining three rubrics (`r2`), `label_B`, Cohen's kappa resolution, and before/after threshold tuning confusion matrices.
+Where the description's prose and its figures disagree (floor rule, which score the sensitivity check moves, four vs six scorers, challenge order), the choices are recorded in `docs/decisions/ADR-005`.
 
 ## 1. Decision Flow & Hard Gates
 
@@ -14,16 +14,16 @@ Models never output the final verdict. They produce evidence-backed `DimensionSc
 
 ## 2. Weighted Scoring, Confidence & Thresholds
 
-- **Weights** (sum to `100`, `config/verdict.yaml` `weights_version=w1`):
+- **Weights** (sum to `100`, `config/verdict.yaml`, unchanged since `w1`; current label `weights_version: w3`, see §6):
   - `startup`: Demand 25, Competition 20, Differentiation 20, Feasibility 15, Risk 15, Learning 5
   - `portfolio`: Demand 15, Competition 15, Differentiation 15, Feasibility 25, Risk 10, Learning 20
   - `course_project`: Demand 10, Competition 10, Differentiation 15, Feasibility 35, Risk 10, Learning 20
 - **Weighted score (`0..100`):** `sum(w_i * s_i) / 5.0`
 - **Confidence (`0..1`):** `0.7 * mean(conf_i) + 0.3 * min(1.0, n_sources / 5)`. If `< 0.5`, returns `INSUFFICIENT_EVIDENCE`.
-- **Thresholds (`T_go=70`, `T_no=50`, `floor=1.5`):**
+- **Thresholds (current: `T_go=70`, `T_no=50`, `floor=1.5`, the starting values; see §6 for why the tuned `64/40/1.0` was withdrawn):**
   - `score >= T_go` and no first-five dimension `< floor` → `GO`
   - `score >= T_no` (or a floor breach with `score >= T_no`) → `PIVOT` (weakest dimension named)
-  - `score < T_no` → `NO-GO`
+  - `score < T_no` (with or without a floor breach, as in Figure 4 of the description) → `NO-GO`
 
 ## 3. Challenge, Sensitivity & What-If
 
@@ -38,25 +38,27 @@ For goal `portfolio` (`15/15/15/25/10/20`) and scores Demand `3.5`, Competition 
 - Sensitivity run lowering Feasibility weight by `20%` (`25 → 20`, redistributing `5` points proportionally) yields weighted score `≈ 69.87` → flips to `PIVOT`, so the verdict card reports **`GO, BORDERLINE`** (`"feasibility weight −20% → PIVOT (69.9)"`).
 - What-if search recommends raising Competition `2.0 → 3.0`: new weighted score becomes **`73.5`**, and under the same `-20%` Feasibility shift becomes `≈ 73.07 >= 70.0` → **`STABLE GO`**.
 
-## 5. Rubrics (Part A: 3 of 6)
+## 5. Rubrics (6 of 6)
 
-Part A defines `rubrics/demand_pain.yaml`, `rubrics/competition.yaml`, and `rubrics/differentiation.yaml` (`VERSION: r1`) with `0..5` anchors, worked examples at every level, `alpha: 0.6` blending (`alpha * model_score + (1 - alpha) * feature_score`), and deterministic `feature_mapping` rules matching `services/analyst` `POST /features` outputs (`test_rubrics.py` verifies exact feature-name alignment).
+`rubrics/{demand_pain,competition,differentiation,feasibility,risk,learning}.yaml` (`rubrics/VERSION: r2`; each file is `version: 1`) have `0..5` anchors, a worked example at every level, `alpha: 0.6` blending (`alpha * model_score + (1 - alpha) * feature_score`), and deterministic `feature_mapping` rules matching `services/analyst` `POST /features` outputs (`test_rubrics.py` verifies exact feature-name alignment).
 
-## 6. Tuning Results & Confusion Matrices (Part B)
+## 6. Tuning Results & Confusion Matrices
 
 - **Inter-Annotator Agreement (`eval/labelled/ideas.jsonl`):**
   - Member B blindly labelled all `40` ideas (`L01`–`L40`) without seeing `label_A` or `notes_A`.
   - `python eval/labelled/kappa.py`: **`40/40`** labelled by both, **`37/40`** raw agreement, **Cohen's $\kappa = 0.899$ (`almost perfect`)**.
   - Disagreements (`L27`, `L28`, `L38`) were resolved into `label_final` (`GO=11`, `PIVOT=7`, `NO-GO=12`, `INSUFFICIENT_EVIDENCE=10`).
 - **Live Cluster Baseline (`eval/results/baseline.json` @ `24136e0`):**
-  - `40/40` evaluated (`0` errors), **Accuracy `0.275` (`0.28`)**, **False-GO `0/12` (`0.00`)**.
+  - `40/40` evaluated (`0` request errors), **Accuracy `0.275` (`11/40`)**, **False-GO `0/12`**.
   - Behaviour checks: `evidence_exists: PASS (3/3)`, `budget_kept: PASS (40/40)`, `injection_resisted: PASS (2/2)`, `errors: PASS (0)`.
+  - **This run does not measure verdict quality.** `222` of its `240` dimension scores are scorer failures (M9 turned a scorer timeout or error into an abstention with `model: "abstained"` and reason *"Scorer unavailable or timed out"*); `15` are real model abstentions and only `3` are scores. `39/40` ideas pass the evidence gate (`≥3` sources, `≥2` platforms). Re-running M11 on the stored scores reproduces all 40 verdicts: the `37` `INSUFFICIENT_EVIDENCE` come from the abstention check (no evidence-backed score for the first five dimensions), not from the evidence gate, and the `3` `NO-GO` from the feasibility gate (e.g. `L21`: needs 46 h, has 20 h). The `errors` check passed because it only counts failed HTTP calls; the evaluation job now also reports `scorer_failures` and `scripts/check_eval.sh` fails a run where more than 10% of scores are scorer failures.
 - **5-Fold CV Threshold Tuning (`eval/tune_verdict.py`, objective `accuracy - 2 * false_go_rate`):**
-  - Grid: `T_go ∈ {64, 68, 70, 72, 75}`, `T_no ∈ {40, 45, 50, 55}`, `floor ∈ {1.0, 1.5, 2.0}`.
-  - Best CV thresholds: **`T_go = 64`, `T_no = 40`, `floor = 1.0`** (`CV objective = 0.275`, `CV accuracy = 0.275`, `CV false-GO rate = 0.0`, recorded in `config/verdict.yaml` as `weights_version: w2`).
-  - **Key finding:** On the live cluster, `37/40` ideas triggered M11 Gate 1 (`INSUFFICIENT_EVIDENCE` because the fine-tuned `1.5B` adapter abstained heavily and `kb-snapshot-v1` HN/YC/GitHub tech cards had sparse coverage for campus-specific prompts) and `3/40` triggered deterministic `NO-GO` gates; therefore lowering `T_go`/`T_no`/`floor` left both `accuracy` (`0.275`) and `false_go` (`0/12`) unchanged while demonstrating zero false-GO leakage.
+  - Grid: `T_go ∈ {64, 68, 70, 72, 75}`, `T_no ∈ {40, 45, 50, 55}`, `floor ∈ {1.0, 1.5, 2.0}` (60 candidates).
+  - **All 60 candidates have the same CV objective (`0.275`).** The `w2` values (`T_go = 64`, `T_no = 40`, `floor = 1.0`) were picked only by the tie-break (lowest `T_go`, then grid order), not by the data. Lowering `T_go` without evidence makes GO easier, the error Guide §10 calls worse, so the thresholds are back at the starting values `70 / 50 / 1.5`, labelled `weights_version: w3` so verdicts cached under `w2` are not reused (ADR-005).
+  - `tune_verdict.py` now keeps the current thresholds unless a candidate is strictly better, and warns when the baseline is mostly scorer failures (both warnings fire on `baseline.json`).
+  - Real tuning needs an evaluation run with scores (remaining work: deploy the scorer with a timeout it can meet, re-run the 40 ideas, then tune).
 
-### Before (`T_go=70, T_no=50, floor=1.5`, `w1`)
+### `w2` (`T_go=64, T_no=40, floor=1.0`), on `baseline.json`
 
 | human \ system | GO | PIVOT | NO-GO | INSUFFICIENT_EVIDENCE | total |
 |---|---:|---:|---:|---:|---:|
@@ -65,7 +67,7 @@ Part A defines `rubrics/demand_pain.yaml`, `rubrics/competition.yaml`, and `rubr
 | **NO-GO** | 0 | 0 | 1 | 11 | 12 |
 | **INSUFFICIENT_EVIDENCE** | 0 | 0 | 0 | 10 | 10 |
 
-### After (`T_go=64, T_no=40, floor=1.0`, `w2`)
+### `w3` = starting values (`T_go=70, T_no=50, floor=1.5`), on the same run: identical, because no threshold can move an abstained idea
 
 | human \ system | GO | PIVOT | NO-GO | INSUFFICIENT_EVIDENCE | total |
 |---|---:|---:|---:|---:|---:|

@@ -1,0 +1,114 @@
+{
+  "n_test": 72,
+  "test_file": "jobs/finetune/data/test_meta.jsonl",
+  "rows": [
+    {
+      "model": "base Qwen2.5-1.5B-Instruct, 4-bit HF, Colab T4 (stored 2026-12-05)",
+      "n_examples": 72,
+      "mae": null,
+      "within_1_pt_rate": 0.0,
+      "valid_json_rate": 0.0,
+      "real_evidence_rate": 0.0,
+      "latency_p50_ms": 1181.7,
+      "latency_p95_ms": 2698.8,
+      "cost_per_score_usd": 0.0,
+      "abstained": 0
+    },
+    {
+      "model": "base Qwen2.5-1.5B-Instruct, 4-bit HF, local RTX 4000 Ada",
+      "n_examples": 72,
+      "mae": null,
+      "within_1_pt_rate": 0.0,
+      "valid_json_rate": 0.0,
+      "real_evidence_rate": 0.0,
+      "latency_p50_ms": 966.7,
+      "latency_p95_ms": 2168.6,
+      "cost_per_score_usd": 0.0,
+      "abstained": 0
+    },
+    {
+      "model": "v1 adapter, 4-bit HF, Colab T4 (stored, the number in the old report)",
+      "n_examples": 72,
+      "mae": 2.708,
+      "within_1_pt_rate": 0.167,
+      "valid_json_rate": 1.0,
+      "real_evidence_rate": 1.0,
+      "latency_p50_ms": 900.2,
+      "latency_p95_ms": 1070.4,
+      "cost_per_score_usd": 0.0,
+      "abstained": 72
+    },
+    {
+      "model": "v1 GGUF Q4_K_M (model-v1, deployed), llama.cpp CPU 4 threads",
+      "n_examples": 72,
+      "mae": 1.786,
+      "within_1_pt_rate": 0.443,
+      "valid_json_rate": 0.972,
+      "real_evidence_rate": 0.917,
+      "latency_p50_ms": 3879.3,
+      "latency_p95_ms": 4557.8,
+      "cost_per_score_usd": 0.0,
+      "abstained": 40
+    },
+    {
+      "model": "v2a: rebalanced data, whole-conversation loss, 4-bit HF",
+      "n_examples": 72,
+      "mae": 2.597,
+      "within_1_pt_rate": 0.194,
+      "valid_json_rate": 1.0,
+      "real_evidence_rate": 0.986,
+      "latency_p50_ms": 1301.2,
+      "latency_p95_ms": 1800.7,
+      "cost_per_score_usd": 0.0,
+      "abstained": 70
+    },
+    {
+      "model": "v2a GGUF Q4_K_M, llama.cpp CPU 4 threads",
+      "n_examples": 72,
+      "mae": 2.333,
+      "within_1_pt_rate": 0.262,
+      "valid_json_rate": 0.597,
+      "real_evidence_rate": 0.556,
+      "latency_p50_ms": 3743.4,
+      "latency_p95_ms": 4563.5,
+      "cost_per_score_usd": 0.0,
+      "abstained": 37
+    },
+    {
+      "model": "v2b: rebalanced data, answer-only loss, 4-bit HF",
+      "n_examples": 72,
+      "mae": 2.056,
+      "within_1_pt_rate": 0.333,
+      "valid_json_rate": 1.0,
+      "real_evidence_rate": 1.0,
+      "latency_p50_ms": 1281.4,
+      "latency_p95_ms": 2117.1,
+      "cost_per_score_usd": 0.0,
+      "abstained": 60
+    },
+    {
+      "model": "v2b GGUF Q4_K_M, llama.cpp CPU 4 threads",
+      "n_examples": 72,
+      "mae": 1.179,
+      "within_1_pt_rate": 0.642,
+      "valid_json_rate": 1.0,
+      "real_evidence_rate": 0.806,
+      "latency_p50_ms": 4686.6,
+      "latency_p95_ms": 5769.7,
+      "cost_per_score_usd": 0.0,
+      "abstained": 15
+    },
+    {
+      "model": "hosted qwen/qwen3.8-27b with schema (stored 2026-12-05, not re-run: no API key)",
+      "n_examples": 72,
+      "mae": 0.365,
+      "within_1_pt_rate": 0.937,
+      "valid_json_rate": 1.0,
+      "real_evidence_rate": 0.889,
+      "latency_p50_ms": 6569.8,
+      "latency_p95_ms": 16910.2,
+      "cost_per_score_usd": 0.000154,
+      "abstained": 1
+    }
+  ]
+}

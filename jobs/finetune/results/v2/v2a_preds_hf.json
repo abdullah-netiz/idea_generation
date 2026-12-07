@@ -1,0 +1,290 @@
+[
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence suggests any 'InvoiceChaser' type product exists or is a real pain point.\", \"abstained\": true}",
+    "latency_ms": 1447.2
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct competitors found for this specific use case of automated reminders for late payments.\", \"abstained\": true}",
+    "latency_ms": 1278.2
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence provided about existing tools targeting late payments or automated reminders.\", \"abstained\": true}",
+    "latency_ms": 1142.8
+  },
+  {
+    "raw_text": "{\"score\": 4.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_afd6f3cb#c0\", \"card_a76012e8#c0\"], \"reason\": \"Python/React/FastAPI stack fits well; 100h laptop time can build a robust UI + scheduler.\", \"abstained\": false}",
+    "latency_ms": 2125.3
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No sensitive PII or regulated domains found; standard Python/React/FastAPI setup.\", \"abstained\": true}",
+    "latency_ms": 1313.0
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence provided; no valid comparison items.\", \"abstained\": true}",
+    "latency_ms": 1111.7
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence of receipt parsing or Xero integration pain.\", \"abstained\": true}",
+    "latency_ms": 1155.5
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct competitors found in evidence. Existing tools like Xero and QuickBooks handle receipt parsing.\", \"abstained\": true}",
+    "latency_ms": 1323.0
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence suggests a unique gap or under-served user group for automated receipt parsing.\", \"abstained\": true}",
+    "latency_ms": 1335.4
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"Existing Python libraries like pyodbc, pandas, and open-source OCR tools (like Tesseract) already handle receipt parsing and extraction.\", \"abstained\": true}",
+    "latency_ms": 1618.4
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No sensitive PII involved; standard Python/PostgreSQL stack avoids legal blockers.\", \"abstained\": true}",
+    "latency_ms": 1311.4
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No receipt parsing or Xero integration; this is just an abstract 'parser' idea.\", \"abstained\": true}",
+    "latency_ms": 1419.5
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct evidence of 'Lecture2Anki' needing improvement found.\", \"abstained\": true}",
+    "latency_ms": 1301.2
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct competitors found for this specific use case of converting lecture materials to Anki cards.\", \"abstained\": true}",
+    "latency_ms": 1368.2
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence suggests a unique gap or under-served user group for this specific use case.\", \"abstained\": true}",
+    "latency_ms": 1297.6
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"Leverages Python, NLP, FastAPI; 96h laptop compute fits comfortably within portfolio scope.\", \"abstained\": true}",
+    "latency_ms": 1412.7
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No sensitive PII or regulated domains involved; standard Python/FFmpeg/Pandas stack.\", \"abstained\": true}",
+    "latency_ms": 1286.9
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence of academic content or deep learning system development.\", \"abstained\": true}",
+    "latency_ms": 1135.5
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence suggests any Docker log anomaly or spike detection issue.\", \"abstained\": true}",
+    "latency_ms": 1156.6
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct competitors found in evidence. This is an open space where self-hosting tools can fill gaps.\", \"abstained\": true}",
+    "latency_ms": 1399.8
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence suggests a gap or unmet need for a self-hosted log anomaly detection system.\", \"abstained\": true}",
+    "latency_ms": 1365.7
+  },
+  {
+    "raw_text": "{\"score\": 4.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_25b2ace4#c0\", \"card_f8286468#c0\"], \"reason\": \"Self-hosted Docker log analysis fits well within 100h laptop compute; Python/Docker/Linux combo is strong enough.\", \"abstained\": false}",
+    "latency_ms": 2325.2
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No sensitive PII or regulated domains found; standard Python/Docker/Linux setup with minimal risk.\", \"abstained\": true}",
+    "latency_ms": 1427.0
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence provided; no valid comparison items.\", \"abstained\": true}",
+    "latency_ms": 1111.1
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [\"card_02577713#c0\", \"card_e9690424#c0\"], \"reason\": \"No direct evidence of end-to-end encryption or .env secret sharing needs.\", \"abstained\": true}",
+    "latency_ms": 1890.6
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [\"card_02577713#c0\", \"card_e9690424#c0\"], \"reason\": \"No direct competitors found for end-to-end encryption .env vaults. Evidence shows no similar tools.\", \"abstained\": false}",
+    "latency_ms": 1992.4
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.8, \"evidence_ids\": [], \"reason\": \"No evidence provided about existing end-to-end encryption tools for .env files.\", \"abstained\": true}",
+    "latency_ms": 1227.5
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"Existing tools already provide end-to-end encryption for .env files; no new feature is needed.\", \"abstained\": true}",
+    "latency_ms": 1309.5
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence provided; lack of direct risk indicators.\", \"abstained\": true}",
+    "latency_ms": 1125.3
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence provided; no valid comparison items.\", \"abstained\": true}",
+    "latency_ms": 1126.5
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence suggests any schema comparison/migration tool exists for PostgreSQL databases.\", \"abstained\": true}",
+    "latency_ms": 1228.5
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct competitors found for schema diff migrators in PostgreSQL.\", \"abstained\": true}",
+    "latency_ms": 1208.8
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence suggests a unique schema diff migrator for PostgreSQL.\", \"abstained\": true}",
+    "latency_ms": 1256.5
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"Existing tools like pg-dog already handle schema diffs; no new feature needed.\", \"abstained\": true}",
+    "latency_ms": 1369.7
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No sensitive PII or regulated domains found; standard Python/PostgreSQL project with minimal risk.\", \"abstained\": true}",
+    "latency_ms": 1421.7
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence provided; no valid comparison schema.\", \"abstained\": true}",
+    "latency_ms": 1160.9
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence suggests any CI/CD team is dealing with flaky test failures or needing an app to track them.\", \"abstained\": true}",
+    "latency_ms": 1562.9
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct competitors found for FlakyCI Quarantine. Evidence shows no similar tools exist.\", \"abstained\": true}",
+    "latency_ms": 1381.5
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"Existing tools like Flakey CI already track flaky tests and provide automated quarantine features. No evidence suggests a unique, unmet need for this specific GitHub app.\", \"abstained\": true}",
+    "latency_ms": 1800.7
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"FlakyCI already exists; no new feature needed.\", \"abstained\": true}",
+    "latency_ms": 1220.4
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence provided; lack of direct risk assessment.\", \"abstained\": true}",
+    "latency_ms": 1166.3
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence provided to score.\", \"abstained\": true}",
+    "latency_ms": 1058.3
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence suggests any 'OpenAPI MockSandbox' specific pain.\", \"abstained\": true}",
+    "latency_ms": 1280.4
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct evidence provided to assess this idea's competition.\", \"abstained\": true}",
+    "latency_ms": 1182.3
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence provided to evaluate differentiation.\", \"abstained\": true}",
+    "latency_ms": 1071.8
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"Existing tools exist; no new feasibility score needed.\", \"abstained\": true}",
+    "latency_ms": 1187.6
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No sensitive PII or regulated domains involved; standard TypeScript/node.js project with minimal risk.\", \"abstained\": true}",
+    "latency_ms": 1400.4
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence provided to score.\", \"abstained\": true}",
+    "latency_ms": 1046.5
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct competitors found for group slot scheduling.\", \"abstained\": true}",
+    "latency_ms": 1176.4
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"The idea aligns well with existing open-source projects in the space (like MirotalkWebrtc) and fits within the scope of a course project.\", \"abstained\": true}",
+    "latency_ms": 1765.1
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No sensitive PII or regulated domains involved; standard web app with public APIs.\", \"abstained\": true}",
+    "latency_ms": 1309.2
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence provided; no valid comparison or learning metric found.\", \"abstained\": true}",
+    "latency_ms": 1262.8
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct competitors found for this specific use case.\", \"abstained\": true}",
+    "latency_ms": 1203.7
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No sensitive PII or regulated domains found; standard Python/Postgres setup poses minimal risk.\", \"abstained\": true}",
+    "latency_ms": 1396.6
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence suggests any need for an AI transcript note-taker.\", \"abstained\": true}",
+    "latency_ms": 1272.9
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence suggests a unique gap or unmet need for extracting action items from meeting transcripts.\", \"abstained\": true}",
+    "latency_ms": 1416.4
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No sensitive PII or regulated domains found; standard text parsing poses minimal risk.\", \"abstained\": true}",
+    "latency_ms": 1340.1
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence suggests asynchronous standups are a real pain point.\", \"abstained\": true}",
+    "latency_ms": 1228.9
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct competitors found for an asynchronous standup bot in Slack.\", \"abstained\": true}",
+    "latency_ms": 1262.4
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence provided about existing competitors offering asynchronous standups.\", \"abstained\": true}",
+    "latency_ms": 1254.2
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"The idea aligns well with existing asynchronous frameworks like Redis/Slack, but lacks specific technical depth required for robust real-time operation.\", \"abstained\": true}",
+    "latency_ms": 1670.0
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No sensitive PII or regulated domains involved; standard Python/Slack/Redis stack.\", \"abstained\": true}",
+    "latency_ms": 1449.5
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence of group slot scheduling pain.\", \"abstained\": true}",
+    "latency_ms": 1175.3
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence suggests a specific gap or unmet need for a university project team availability scheduler.\", \"abstained\": true}",
+    "latency_ms": 1445.9
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct evidence of a 'KitchenWaste Scale Tracker' specific problem found.\", \"abstained\": true}",
+    "latency_ms": 1397.2
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence supports a unique 'waste scale' tracker for restaurants.\", \"abstained\": true}",
+    "latency_ms": 1277.2
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"Existing POS systems like Shire cover this scope well; no single feature stands out enough to justify building from scratch.\", \"abstained\": true}",
+    "latency_ms": 1537.5
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence provided; no valid comparison or evaluation found.\", \"abstained\": true}",
+    "latency_ms": 1232.1
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct competitors found for this specific use case of extracting action items from meeting transcripts.\", \"abstained\": true}",
+    "latency_ms": 1378.4
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"Existing tools like Fastrepl already handle this; no new feature required.\", \"abstained\": true}",
+    "latency_ms": 1308.5
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence provided; no valid comparison possible.\", \"abstained\": true}",
+    "latency_ms": 1181.1
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence provided; no valid comparison items.\", \"abstained\": true}",
+    "latency_ms": 1174.6
+  }
+]
