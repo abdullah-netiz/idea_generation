@@ -1,0 +1,37 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "user_id": {
+      "title": "User Id",
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 200,
+      "minLength": 3,
+      "title": "Title",
+      "type": "string"
+    },
+    "text": {
+      "maxLength": 2000,
+      "minLength": 20,
+      "title": "Text",
+      "type": "string"
+    },
+    "source": {
+      "default": "own",
+      "enum": [
+        "own",
+        "generated"
+      ],
+      "title": "Source",
+      "type": "string"
+    }
+  },
+  "required": [
+    "user_id",
+    "title",
+    "text"
+  ],
+  "title": "IdeaCreate",
+  "type": "object"
+}

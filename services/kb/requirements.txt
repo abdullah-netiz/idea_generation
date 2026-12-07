@@ -1,0 +1,17 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+pydantic-settings==2.7.1
+httpx==0.28.1
+redis==5.2.1
+prometheus-client==0.21.1
+PyYAML==6.0.2
+SQLAlchemy==2.0.36
+alembic==1.14.0
+psycopg[binary]==3.2.3
+pgvector==0.3.6
+numpy==2.2.1
+torch==2.6.0+cpu; sys_platform == "linux"
+torch==2.6.0; sys_platform != "linux"
+sentence-transformers==5.6.0

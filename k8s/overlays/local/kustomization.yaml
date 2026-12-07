@@ -1,0 +1,71 @@
+# Local minikube overlay. Render: scripts/sync_k8s_config.sh && kubectl kustomize k8s/overlays/local
+# Apply with scripts/apply_k8s.sh <tag> (keeps the images that are already running);
+# image changes are made by scripts/deploy.sh <tag>. The tag below is only a placeholder.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+
+# Part B: enable the gateway HPA once deploy/gateway exists.
+components:
+  - ../../components/gateway-hpa
+
+# Entries for images that are not used yet are ignored by kustomize.
+images:
+  - name: ghcr.io/abdullah-netiz/idea-gen-profile
+    newName: ghcr.io/abdullah-netiz/idea-gen-profile
+    newTag: dev
+  - name: ghcr.io/abdullah-netiz/idea-gen-tools
+    newName: ghcr.io/abdullah-netiz/idea-gen-tools
+    newTag: dev
+  - name: ghcr.io/abdullah-netiz/idea-gen-kb
+    newName: ghcr.io/abdullah-netiz/idea-gen-kb
+    newTag: dev
+  - name: ghcr.io/abdullah-netiz/idea-gen-analyst
+    newName: ghcr.io/abdullah-netiz/idea-gen-analyst
+    newTag: dev
+  - name: ghcr.io/abdullah-netiz/idea-gen-verdict
+    newName: ghcr.io/abdullah-netiz/idea-gen-verdict
+    newTag: dev
+  - name: ghcr.io/abdullah-netiz/idea-gen-agentops
+    newName: ghcr.io/abdullah-netiz/idea-gen-agentops
+    newTag: dev
+  - name: ghcr.io/abdullah-netiz/idea-gen-scouts
+    newName: ghcr.io/abdullah-netiz/idea-gen-scouts
+    newTag: dev
+  - name: ghcr.io/abdullah-netiz/idea-gen-ingestion
+    newName: ghcr.io/abdullah-netiz/idea-gen-ingestion
+    newTag: dev
+  - name: ghcr.io/abdullah-netiz/idea-gen-evaluation
+    newName: ghcr.io/abdullah-netiz/idea-gen-evaluation
+    newTag: dev
+  - name: ghcr.io/abdullah-netiz/idea-gen-gateway
+    newName: ghcr.io/abdullah-netiz/idea-gen-gateway
+    newTag: dev
+  - name: ghcr.io/abdullah-netiz/idea-gen-ui
+    newName: ghcr.io/abdullah-netiz/idea-gen-ui
+    newTag: dev
+  - name: ghcr.io/abdullah-netiz/idea-gen-orchestrator
+    newName: ghcr.io/abdullah-netiz/idea-gen-orchestrator
+    newTag: dev
+  - name: ghcr.io/abdullah-netiz/idea-gen-ideation
+    newName: ghcr.io/abdullah-netiz/idea-gen-ideation
+    newTag: dev
+  - name: ghcr.io/abdullah-netiz/idea-gen-validators
+    newName: ghcr.io/abdullah-netiz/idea-gen-validators
+    newTag: dev
+  - name: ghcr.io/abdullah-netiz/idea-gen-scorer
+    newName: ghcr.io/abdullah-netiz/idea-gen-scorer
+    newTag: dev
+  - name: ghcr.io/abdullah-netiz/idea-gen-critic
+    newName: ghcr.io/abdullah-netiz/idea-gen-critic
+    newTag: dev
+
+replicas:
+  - {name: profile, count: 1}
+  - {name: tools, count: 1}
+  - {name: kb, count: 1}
+  - {name: analyst, count: 1}
+  - {name: verdict, count: 1}
+  - {name: agentops, count: 1}
+  - {name: scouts, count: 1}

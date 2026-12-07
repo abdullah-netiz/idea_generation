@@ -1,0 +1,9 @@
+# Optional component, enabled by Part B once deploy/gateway exists: in
+# k8s/overlays/local/kustomization.yaml uncomment
+#   components:
+#     - ../../components/gateway-hpa
+# Requires the metrics-server addon (scripts/minikube_up.sh enables it).
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - hpa-gateway.yaml

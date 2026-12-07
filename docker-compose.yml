@@ -1,0 +1,317 @@
+# Local development only (Kubernetes manifests live in k8s/).
+#   cp .env.example .env      # fill POSTGRES_PASSWORD, KB_DB_PASSWORD (+ keys you have)
+#   docker compose up -d --build
+#   docker compose --profile jobs run --rm ingestion            # raw JSONL -> kb-db
+#   docker compose exec scouts python -m src.cli run --source hn
+#   docker compose exec analyst python -m src.cluster
+# Every service listens on 8000 inside its container; host ports below.
+# Part B: add your services at the end of "services:" (marked below).
+
+x-app: &app
+  env_file: .env
+  restart: unless-stopped
+  environment:
+    DATA_DIR: /data
+    TRACE_DIR: /data/traces
+  volumes:
+    - ./config:/app/config:ro,z
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+    interval: 15s
+    timeout: 5s
+    retries: 5
+    start_period: 20s
+
+services:
+  # ---------------- data stores ----------------
+  postgres:
+    image: postgres:16.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  kb-db:
+    image: pgvector/pgvector:0.7.4-pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${KB_DB_NAME:-kb}
+      POSTGRES_USER: ${KB_DB_USER:-kb}
+      POSTGRES_PASSWORD: ${KB_DB_PASSWORD:?set KB_DB_PASSWORD in .env}
+    ports:
+      - "5433:5432"
+    volumes:
+      - kb-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "300", "10", "--appendonly", "no"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Named volumes are created root-owned; the app images run as uid 10001.
+  volume-init:
+    image: busybox:1.37
+    user: "0:0"
+    command: ["sh", "-c", "mkdir -p /data/raw /traces/traces && chown -R 10001:10001 /data /traces"]
+    volumes:
+      - raw-data:/data
+      - traces:/traces
+    restart: "no"
+
+  # ---------------- one-shot migrations ----------------
+  migrate-app:
+    build:
+      context: .
+      dockerfile: services/profile/Dockerfile
+      args: {SERVICE: profile}
+    image: idea-gen-profile:dev
+    env_file: .env
+    command: ["alembic", "-c", "/app/alembic.ini", "upgrade", "head"]
+    restart: "no"
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  migrate-kb:
+    build:
+      context: .
+      dockerfile: services/kb/Dockerfile
+      args: {SERVICE: kb}
+    image: idea-gen-kb:dev
+    env_file: .env
+    command: ["alembic", "-c", "/app/alembic.ini", "upgrade", "head"]
+    restart: "no"
+    depends_on:
+      kb-db: {condition: service_healthy}
+
+  # ---------------- Part A services ----------------
+  profile:
+    <<: *app
+    build:
+      context: .
+      dockerfile: services/profile/Dockerfile
+      args: {SERVICE: profile}
+    image: idea-gen-profile:dev
+    ports:
+      - "8102:8000"
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      migrate-app: {condition: service_completed_successfully}
+
+  tools:
+    <<: *app
+    build:
+      context: .
+      dockerfile: services/tools/Dockerfile
+      args: {SERVICE: tools}
+    image: idea-gen-tools:dev
+    ports:
+      - "8105:8000"
+    depends_on:
+      redis: {condition: service_healthy}
+
+  kb:
+    <<: *app
+    build:
+      context: .
+      dockerfile: services/kb/Dockerfile
+      args: {SERVICE: kb}
+    image: idea-gen-kb:dev
+    ports:
+      - "8106:8000"
+    depends_on:
+      kb-db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      migrate-kb: {condition: service_completed_successfully}
+
+  analyst:
+    <<: *app
+    build:
+      context: .
+      dockerfile: services/analyst/Dockerfile
+      args: {SERVICE: analyst}
+    image: idea-gen-analyst:dev
+    ports:
+      - "8107:8000"
+    depends_on:
+      kb-db: {condition: service_healthy}
+      migrate-kb: {condition: service_completed_successfully}
+      kb: {condition: service_started}
+
+  verdict:
+    <<: *app
+    build:
+      context: .
+      dockerfile: services/verdict/Dockerfile
+      args: {SERVICE: verdict}
+    image: idea-gen-verdict:dev
+    ports:
+      - "8111:8000"
+
+  agentops:
+    <<: *app
+    build:
+      context: .
+      dockerfile: services/agentops/Dockerfile
+      args: {SERVICE: agentops}
+    image: idea-gen-agentops:dev
+    ports:
+      - "8113:8000"
+    volumes:
+      - ./config:/app/config:ro,z
+      - traces:/data
+    depends_on:
+      volume-init: {condition: service_completed_successfully}
+      postgres: {condition: service_healthy}
+      migrate-app: {condition: service_completed_successfully}
+
+  scouts:
+    <<: *app
+    build:
+      context: .
+      dockerfile: services/scouts/Dockerfile
+      args: {SERVICE: scouts}
+    image: idea-gen-scouts:dev
+    ports:
+      - "8104:8000"
+    volumes:
+      - ./config:/app/config:ro,z
+      - raw-data:/data
+    depends_on:
+      volume-init: {condition: service_completed_successfully}
+      tools: {condition: service_healthy}
+
+  # ---------------- jobs (docker compose --profile jobs run --rm <name>) ----------------
+  ingestion:
+    profiles: ["jobs"]
+    build:
+      context: .
+      dockerfile: jobs/ingestion/Dockerfile
+      args: {SERVICE: ingestion}
+    image: idea-gen-ingestion:dev
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+    command: ["python", "-m", "src.run", "--data-dir", "/data"]
+    volumes:
+      - ./config:/app/config:ro,z
+      - raw-data:/data
+    restart: "no"
+    depends_on:
+      volume-init: {condition: service_completed_successfully}
+      kb-db: {condition: service_healthy}
+      migrate-kb: {condition: service_completed_successfully}
+      kb: {condition: service_healthy}
+
+  # ---- Part B services below ----
+  scorer:
+    <<: *app
+    build: {context: ., dockerfile: services/scorer/Dockerfile, args: {SERVICE: scorer}}
+    image: idea-gen-scorer:dev
+    environment:
+      SCORER_MODE: hosted
+    ports: ["8110:8000"]
+    volumes:
+      - ./config:/app/config:ro,z
+    depends_on:
+      tools: {condition: service_healthy}
+
+  critic:
+    <<: *app
+    build: {context: ., dockerfile: services/critic/Dockerfile, args: {SERVICE: critic}}
+    image: idea-gen-critic:dev
+    ports: ["8112:8000"]
+    volumes:
+      - ./config:/app/config:ro,z
+    depends_on:
+      kb: {condition: service_healthy}
+      tools: {condition: service_healthy}
+
+  validators:
+    <<: *app
+    build: {context: ., dockerfile: services/validators/Dockerfile, args: {SERVICE: validators}}
+    image: idea-gen-validators:dev
+    ports: ["8109:8000"]
+    volumes:
+      - ./config:/app/config:ro,z
+    depends_on:
+      kb: {condition: service_healthy}
+      analyst: {condition: service_healthy}
+      scorer: {condition: service_healthy}
+      critic: {condition: service_healthy}
+
+  ideation:
+    <<: *app
+    build: {context: ., dockerfile: services/ideation/Dockerfile, args: {SERVICE: ideation}}
+    image: idea-gen-ideation:dev
+    ports: ["8108:8000"]
+    volumes:
+      - ./config:/app/config:ro,z
+    depends_on:
+      kb: {condition: service_healthy}
+      analyst: {condition: service_healthy}
+      critic: {condition: service_healthy}
+      tools: {condition: service_healthy}
+
+  orchestrator:
+    <<: *app
+    build: {context: ., dockerfile: services/orchestrator/Dockerfile, args: {SERVICE: orchestrator}}
+    image: idea-gen-orchestrator:dev
+    ports: ["8103:8000"]
+    volumes:
+      - ./config:/app/config:ro,z
+    depends_on:
+      redis: {condition: service_healthy}
+      profile: {condition: service_healthy}
+      validators: {condition: service_healthy}
+      ideation: {condition: service_healthy}
+      verdict: {condition: service_healthy}
+
+  gateway:
+    <<: *app
+    build: {context: ., dockerfile: services/gateway/Dockerfile, args: {SERVICE: gateway}}
+    image: idea-gen-gateway:dev
+    ports: ["8101:8000"]
+    depends_on:
+      redis: {condition: service_healthy}
+      profile: {condition: service_healthy}
+      orchestrator: {condition: service_healthy}
+      critic: {condition: service_healthy}
+
+  ui:
+    build: {context: ., dockerfile: services/ui/Dockerfile}
+    image: idea-gen-ui:dev
+    ports: ["8088:8080"]
+    depends_on:
+      gateway: {condition: service_healthy}
+
+volumes:
+  postgres-data:
+  kb-db-data:
+  redis-data:
+  raw-data:
+  traces:

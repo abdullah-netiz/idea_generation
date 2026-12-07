@@ -1,0 +1,20 @@
+# One folder per service (copied from _template/). Part A services below.
+# Part B: append one line per new service folder, e.g. "  - gateway". Nothing else changes.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - profile
+  - tools
+  - kb
+  - analyst
+  - verdict
+  - agentops
+  - scouts
+  # ---- Part B services below ----
+  - scorer
+  - critic
+  - validators
+  - ideation
+  - orchestrator
+  - gateway
+  - ui

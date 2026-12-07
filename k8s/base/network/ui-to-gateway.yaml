@@ -1,0 +1,35 @@
+# M1 UI (Part B). Label the ui pods "app: ui, tier: edge" (NOT tier=app), so allow-internal
+# does not apply: the UI may only talk to the gateway.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ui-to-gateway
+spec:
+  podSelector:
+    matchLabels:
+      app: ui
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: gateway
+      ports:
+        - {protocol: TCP, port: 8000}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: gateway-from-ui
+spec:
+  podSelector:
+    matchLabels:
+      app: gateway
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: ui
+      ports:
+        - {protocol: TCP, port: 8000}

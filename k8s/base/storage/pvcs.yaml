@@ -1,0 +1,35 @@
+# Shared volumes. minikube's default StorageClass (hostPath) supports ReadWriteOnce for
+# several pods on the single node, which is how raw-data is shared by scouts + ingestion.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: raw-data
+  labels: {app.kubernetes.io/part-of: idea-validator}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: traces
+  labels: {app.kubernetes.io/part-of: idea-validator}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+# Filled by the model-import Job (jobs/model-import-job.yaml); mounted by scorer (Part B).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: models
+  labels: {app.kubernetes.io/part-of: idea-validator}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 4Gi

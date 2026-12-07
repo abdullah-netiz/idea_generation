@@ -1,0 +1,56 @@
+# secrets
+.env
+*.pem
+kubeconfig*
+
+# python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+.coverage
+htmlcov/
+
+# node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# models and data (published as release assets, never committed)
+*.gguf
+*.safetensors
+*.bin
+/models/
+data/raw/
+data/snapshots/
+traces/
+
+# generated results (baselines are committed)
+eval/results/*.json
+!eval/results/baseline.json
+!eval/results/retrieval_baseline.json
+
+# deploy / eval scratch
+.deploy-state*
+eval/results/*.log
+eval/results/*.txt
+eval/results/*.csv
+eval/results/*.md
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# local planning, handoff, progress, and course PDFs (never committed)
+ProgressTrackingOnly/
+HANDOFF.md
+PROGRESS.md
+Project.pdf
+Project_Guide.pdf

@@ -1,0 +1,44 @@
+{
+  "hits": [
+    {
+      "objectID": "42110001",
+      "title": "Show HN: Invoicely – automatic payment reminders for freelancers",
+      "url": "https://www.invoicely.example.com/?utm_source=hn",
+      "author": "mira_dev",
+      "points": 142,
+      "num_comments": 61,
+      "story_text": null,
+      "created_at": "2025-11-04T15:22:10Z",
+      "created_at_i": 1762269730,
+      "_tags": ["story", "author_mira_dev", "story_42110001", "show_hn"]
+    },
+    {
+      "objectID": "42110002",
+      "title": "Show HN: I built a CLI that turns lecture PDFs into Anki decks",
+      "url": null,
+      "author": "studentcoder",
+      "points": 57,
+      "num_comments": 18,
+      "story_text": "<p>Hi HN! I kept losing hours making flashcards before exams, so I wrote a small CLI that extracts headings and definitions from lecture PDFs and exports an Anki deck.</p><p>Feedback welcome.</p>",
+      "created_at": "2025-10-30T09:01:44Z",
+      "created_at_i": 1761814904,
+      "_tags": ["story", "author_studentcoder", "story_42110002", "show_hn"]
+    },
+    {
+      "objectID": "42110003",
+      "title": "",
+      "url": "https://broken.example.com",
+      "author": "nobody",
+      "points": 1,
+      "num_comments": 0,
+      "story_text": null,
+      "created_at": "2025-10-29T09:01:44Z",
+      "created_at_i": 1761728504,
+      "_tags": ["story", "show_hn"]
+    }
+  ],
+  "nbHits": 3,
+  "page": 0,
+  "nbPages": 1,
+  "hitsPerPage": 100
+}

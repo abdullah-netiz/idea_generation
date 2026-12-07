@@ -1,0 +1,80 @@
+# Downloads the fine-tuned scorer GGUF (config/models.yaml -> scorer.gguf_url, file, sha256;
+# ConfigMap models-config) into the "models" PVC. Used by Part B (scorer). Run manually after
+# gguf_url is filled in:
+#   scripts/sync_k8s_config.sh && scripts/apply_k8s.sh      # refresh models-config
+#   kubectl -n idea-validator delete job model-import --ignore-not-found
+#   kubectl -n idea-validator apply -f k8s/base/jobs/model-import-job.yaml
+#   kubectl -n idea-validator wait --for=condition=complete job/model-import --timeout=900s
+# Internet egress for this pod only: k8s/base/network/allow-model-import-egress.yaml.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: model-import
+  labels: {app: model-import, tier: app, component: model-import}
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 1800
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {app: model-import, tier: app, component: model-import}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: model-import
+          image: curlimages/curl:8.11.1
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              cfg=/config/models.yaml
+              val() {
+                grep -E "^[[:space:]]+$1:" "$cfg" | head -n 1 | tr -d '\r' \
+                  | sed -E -e 's/^[^:]+:[[:space:]]*//' -e 's/[[:space:]]+#.*$//' -e 's/^"//' -e 's/"$//'
+              }
+              url="`val gguf_url`"
+              file="`val file`"
+              sum="`val sha256`"
+              if [ -z "$url" ] || [ -z "$file" ]; then
+                echo "config/models.yaml scorer.gguf_url/file is empty: nothing to import"; exit 1
+              fi
+              if [ -f "/models/$file" ] && [ -n "$sum" ] \
+                 && echo "$sum  /models/$file" | sha256sum -c - >/dev/null 2>&1; then
+                echo "/models/$file already present and verified"; exit 0
+              fi
+              echo "downloading $url -> /models/$file"
+              curl -fL --retry 3 --retry-delay 5 -o "/models/$file.part" "$url"
+              if [ -n "$sum" ]; then
+                echo "$sum  /models/$file.part" | sha256sum -c -
+              else
+                echo "WARNING: no sha256 in models.yaml, file not verified"
+              fi
+              mv "/models/$file.part" "/models/$file"
+              ls -l /models
+          env:
+            - {name: HOME, value: /tmp}
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {cpu: 500m, memory: 128Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+            - {name: models, mountPath: /models}
+            - {name: models-config, mountPath: /config, readOnly: true}
+      volumes:
+        - {name: tmp, emptyDir: {sizeLimit: 16Mi}}
+        - {name: models, persistentVolumeClaim: {claimName: models}}
+        - {name: models-config, configMap: {name: models-config}}

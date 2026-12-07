@@ -1,0 +1,14 @@
+# CronJobs only. The one-shot Jobs in this folder (migrate-app, migrate-kb, eval-job,
+# model-import-job) are NOT listed: a Job's pod template is immutable, so scripts apply them
+# with an image tag (scripts/run_migrations.sh, scripts/run_eval.sh, see model-import-job.yaml).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - scout-hn.yaml
+  - scout-github.yaml
+  - scout-yc.yaml
+  - scout-producthunt.yaml
+  - scout-reddit.yaml
+  - ingestion.yaml
+  - analyst-cluster.yaml
+  - drift.yaml

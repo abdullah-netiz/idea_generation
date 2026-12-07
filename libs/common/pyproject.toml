@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "common"
+version = "0.1.0"
+description = "Shared helpers: settings, HTTP client, tracing, metrics, health, cache, budget, LLM client, replay"
+requires-python = ">=3.12"
+dependencies = [
+  "contracts",
+  "fastapi>=0.115,<0.116",
+  "httpx>=0.28,<0.29",
+  "pydantic>=2.10,<3",
+  "pydantic-settings>=2.7,<3",
+  "redis>=5.2,<6",
+  "prometheus-client>=0.21,<0.22",
+  "PyYAML>=6.0,<7",
+]
+
+[tool.setuptools.packages.find]
+include = ["common*"]

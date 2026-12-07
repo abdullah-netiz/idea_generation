@@ -1,0 +1,10 @@
+# USD per million tokens. Used to compute cost_usd in traces and budgets.
+# Check your provider's price page and update; "default" is used for unknown models.
+models:
+  default:                 {input_per_mtok: 0.50, output_per_mtok: 1.50}
+  llama-3.1-8b-instant:    {input_per_mtok: 0.05, output_per_mtok: 0.08}
+  qwen/qwen3.8-27b:        {input_per_mtok: 0.15, output_per_mtok: 0.45}
+  llama-3.3-70b-versatile: {input_per_mtok: 0.59, output_per_mtok: 0.79}
+  gpt-4o-mini:             {input_per_mtok: 0.15, output_per_mtok: 0.60}
+  gemini-2.0-flash:        {input_per_mtok: 0.10, output_per_mtok: 0.40}
+  scorer-lora:             {input_per_mtok: 0.0,  output_per_mtok: 0.0}

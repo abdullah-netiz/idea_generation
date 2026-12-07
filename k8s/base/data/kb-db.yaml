@@ -1,0 +1,91 @@
+# Knowledge base (M6, pgvector; owned by services/kb/alembic). PVC: kb-db-data-kb-db-0.
+apiVersion: v1
+kind: Service
+metadata:
+  name: kb-db
+  labels: {app: kb-db, tier: data}
+spec:
+  selector: {app: kb-db}
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: kb-db
+  labels: {app: kb-db, tier: data}
+spec:
+  serviceName: kb-db
+  replicas: 1
+  selector:
+    matchLabels: {app: kb-db}
+  template:
+    metadata:
+      labels: {app: kb-db, tier: data}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        # the official postgres images run as uid/gid 999 ("postgres") when started non-root
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: kb-db
+          image: pgvector/pgvector:0.7.4-pg16
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              valueFrom: {configMapKeyRef: {name: services-config, key: KB_DB_USER}}
+            - name: POSTGRES_DB
+              valueFrom: {configMapKeyRef: {name: services-config, key: KB_DB_NAME}}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: app-secrets, key: KB_DB_PASSWORD}}
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -h 127.0.0.1 -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -h 127.0.0.1 -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {cpu: "1", memory: 1Gi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            # postgres writes to /var/run/postgresql and /tmp inside the image
+            readOnlyRootFilesystem: false
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - name: kb-db-data
+              mountPath: /var/lib/postgresql/data
+            - name: shm
+              mountPath: /dev/shm
+      volumes:
+        - name: shm
+          emptyDir: {medium: Memory, sizeLimit: 128Mi}
+  volumeClaimTemplates:
+    - metadata:
+        name: kb-db-data
+        labels: {app: kb-db, tier: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 5Gi

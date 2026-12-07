@@ -1,0 +1,19 @@
+# Per-run budgets (mounted as ConfigMap "budgets-config"). Enforced in M3 and M5.
+per_run:
+  max_steps: 60
+  max_tokens: 120000
+  max_pages_fetched: 40
+  max_cost_usd: 0.05     # above this -> ask the user (U4)
+  hard_cost_usd: 0.25    # never exceeded, even when approved
+
+debate:
+  max_rounds: 3
+
+retries:
+  llm: 2
+  tool: 2
+
+timeouts_s:
+  llm: 30
+  tool: 15
+  scorer: 120
