@@ -1,0 +1,290 @@
+[
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct evidence of specific pain for 30-60 day delays or automated reminders.\", \"abstained\": true}",
+    "latency_ms": 1498.1
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct competitors found in evidence for an automated invoicing reminder tool.\", \"abstained\": true}",
+    "latency_ms": 1279.0
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence supports this unique concept. Existing tools exist for reminders and dispute resolution.\", \"abstained\": true}",
+    "latency_ms": 1336.2
+  },
+  {
+    "raw_text": "{\"score\": 4.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_afd6f3cb#c0\", \"card_a76012e8#c0\"], \"reason\": \"Python/React/FastAPI stack aligns well; existing tools validate logic, reducing risk.\", \"abstained\": false}",
+    "latency_ms": 2114.1
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No legal/safety blockers; standard user/email handling.\", \"abstained\": true}",
+    "latency_ms": 1254.5
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence of ML, AI, or complex system design; idea lacks unique value compared to existing tools.\", \"abstained\": true}",
+    "latency_ms": 1545.6
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct evidence of receipt parsing or tax compliance issues.\", \"abstained\": true}",
+    "latency_ms": 1281.4
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct competitors found in evidence.\", \"abstained\": true}",
+    "latency_ms": 1103.4
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence supports this unique concept over existing receipt parsing tools.\", \"abstained\": true}",
+    "latency_ms": 1307.9
+  },
+  {
+    "raw_text": "{\"score\": 4.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_3dc59260#c0\", \"card_45801148#c0\"], \"reason\": \"Strong Python/OCR/PG stack matches profile; 120h fits well, no new tech required.\", \"abstained\": false}",
+    "latency_ms": 2301.1
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct legal/safety blockers; standard email processing with OCR.\", \"abstained\": true}",
+    "latency_ms": 1292.0
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct evidence of specific ML or system engineering challenges; fits standard CRUD pattern.\", \"abstained\": true}",
+    "latency_ms": 1419.3
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct evidence of demand for lecture-to-flashcard conversion tools.\", \"abstained\": true}",
+    "latency_ms": 1285.7
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct competitors found in evidence.\", \"abstained\": true}",
+    "latency_ms": 1138.4
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence supports this unique claim of 'turning lectures into flashcards' over existing Anki deck tools.\", \"abstained\": true}",
+    "latency_ms": 1550.0
+  },
+  {
+    "raw_text": "{\"score\": 4.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_facd2841#c0\", \"card_dcecd573#c0\"], \"reason\": \"Strong Python/NLP/FastAPI skills match core logic; 96h covers all components.\", \"abstained\": false}",
+    "latency_ms": 2117.1
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct legal/safety blockers; standard PII handling is minimal.\", \"abstained\": true}",
+    "latency_ms": 1315.4
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence of deep ML or system engineering challenges; fits standard Anki deck logic.\", \"abstained\": true}",
+    "latency_ms": 1400.1
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct evidence of demand for a specific anomaly detection tool for Docker logs. Provided cards cover general logging, Docker integration, and home automation but do not explicitly state pain related to error rate spikes.\", \"abstained\": true}",
+    "latency_ms": 1992.3
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct competitors found in evidence.\", \"abstained\": true}",
+    "latency_ms": 1123.1
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence supports this unique concept. Existing tools like Superlog already detect anomalies.\", \"abstained\": true}",
+    "latency_ms": 1367.8
+  },
+  {
+    "raw_text": "{\"score\": 4.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_25b2ace4#c0\", \"card_f8286468#c0\"], \"reason\": \"Strong Python/Docker/Linux skills match core requirements; 100h fits comfortably.\", \"abstained\": false}",
+    "latency_ms": 2179.8
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No sensitive PII, standard logging, local-only architecture.\", \"abstained\": true}",
+    "latency_ms": 1283.6
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence supports this idea's unique value; it's a standard log analysis task.\", \"abstained\": true}",
+    "latency_ms": 1384.1
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct evidence of demand for end-to-end encrypted vaults for .env secrets.\", \"abstained\": true}",
+    "latency_ms": 1417.2
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct competitors found in evidence for an end-to-end encrypted vault for .env secrets.\", \"abstained\": true}",
+    "latency_ms": 1416.8
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.8, \"evidence_ids\": [], \"reason\": \"No evidence supports EnvShare Vault being a unique, strong differentiator compared to existing tools.\", \"abstained\": true}",
+    "latency_ms": 1427.5
+  },
+  {
+    "raw_text": "{\"score\": 4.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_02577713#c0\", \"card_e9690424#c0\"], \"reason\": \"Strong cryptography skills match requirements; existing tools confirm encryption depth.\", \"abstained\": false}",
+    "latency_ms": 1990.9
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No sensitive PII involved; standard CLI with encryption.\", \"abstained\": true}",
+    "latency_ms": 1265.3
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence supports EnvShare Vault as a strong portfolio piece; lacks unique system concepts or direct career alignment.\", \"abstained\": true}",
+    "latency_ms": 1542.7
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct evidence of schema diff/migration pain in provided data.\", \"abstained\": true}",
+    "latency_ms": 1315.6
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct competitors found in evidence for schema diff migrators.\", \"abstained\": true}",
+    "latency_ms": 1185.2
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence supports a unique, differentiated schema comparison/migration tool.\", \"abstained\": true}",
+    "latency_ms": 1168.1
+  },
+  {
+    "raw_text": "{\"score\": 4.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_2917a4bd#c0\", \"card_aa085140#c0\"], \"reason\": \"Strong skill overlap (Python/PostgreSQL/GitActions) and clear scope; fits well within 240h.\", \"abstained\": false}",
+    "latency_ms": 2036.5
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No sensitive PII, standard SQL operations, low-risk local tool.\", \"abstained\": true}",
+    "latency_ms": 1196.8
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence supports scoring this as a strong portfolio piece or standout flagship project.\", \"abstained\": true}",
+    "latency_ms": 1210.4
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct evidence of flaky CI/FlakyTests specific pain. Provided cards cover broader CI/QA/Safety domains.\", \"abstained\": true}",
+    "latency_ms": 1423.9
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct competitors found in evidence for a 'FlakyCI Quarantine' app.\", \"abstained\": true}",
+    "latency_ms": 1247.0
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence of unique value or unmet need.\", \"abstained\": true}",
+    "latency_ms": 1082.2
+  },
+  {
+    "raw_text": "{\"score\": 4.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_3c62a953#c0\", \"card_389c76b4#c0\"], \"reason\": \"Strong Python/TS/Angular stack aligns with profile; existing CI tools validate feasibility.\", \"abstained\": false}",
+    "latency_ms": 1954.4
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct evidence of legal/safety risks; standard GitHub Actions + Python/TS logic.\", \"abstained\": true}",
+    "latency_ms": 1275.7
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct evidence of ML or complex systems challenges; fits standard CI/CD patterns.\", \"abstained\": true}",
+    "latency_ms": 1195.2
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct evidence of demand for generating mocks from OpenAPI specs.\", \"abstained\": true}",
+    "latency_ms": 1121.3
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct competitors found in evidence.\", \"abstained\": true}",
+    "latency_ms": 979.6
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence supports this unique concept. Existing tools like Mockoon already offer OpenAPI mocks.\", \"abstained\": true}",
+    "latency_ms": 1229.9
+  },
+  {
+    "raw_text": "{\"score\": 4.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_b2ac5079#c0\", \"card_79d9e242#c0\"], \"reason\": \"Strong skill overlap (TS, Node). Existing tools exist but are expensive; fits well within 80h.\", \"abstained\": false}",
+    "latency_ms": 1971.7
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct evidence of legal/safety blockers; standard local mocking is low-risk.\", \"abstained\": true}",
+    "latency_ms": 1186.3
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence supports this idea's unique value in learning or portfolio; it's a standard CRUD wrapper.\", \"abstained\": true}",
+    "latency_ms": 1269.7
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct competitors found in evidence for group slot scheduling.\", \"abstained\": true}",
+    "latency_ms": 1120.2
+  },
+  {
+    "raw_text": "{\"score\": 4.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_0593ab29#c0\"], \"reason\": \"Strong skill overlap (React/Python/FastAPI). Existing open-source tools (Mirotalk) validate concept; no evidence of complex domain-specific logic.\", \"abstained\": false}",
+    "latency_ms": 1855.9
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct evidence of legal/safety risks; standard user account logic.\", \"abstained\": true}",
+    "latency_ms": 1146.0
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct evidence of ML, systems engineering, or unique problem-solving needed for a course project.\", \"abstained\": true}",
+    "latency_ms": 1300.6
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct competitors found in evidence for a 'KitchenWaste Scale Tracker' specifically targeting recurring over-prep items.\", \"abstained\": true}",
+    "latency_ms": 1380.6
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct legal/safety blockers; standard CRUD operations on publicly available data.\", \"abstained\": true}",
+    "latency_ms": 1166.8
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct evidence of specific demand for extracting action items from meeting transcripts.\", \"abstained\": true}",
+    "latency_ms": 1165.7
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence supports this unique claim of extracting action items vs. existing tools.\", \"abstained\": true}",
+    "latency_ms": 1195.2
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct legal/safety blockers; standard LLM/AI use case.\", \"abstained\": true}",
+    "latency_ms": 1199.8
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct evidence of asynchronous standups being a specific pain point for distributed teams.\", \"abstained\": true}",
+    "latency_ms": 1195.1
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct competitors found in evidence.\", \"abstained\": true}",
+    "latency_ms": 989.7
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence supports this idea's unique value compared to existing asynchronous tools.\", \"abstained\": true}",
+    "latency_ms": 1180.6
+  },
+  {
+    "raw_text": "{\"score\": 4.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_e88d5dc5#c0\", \"card_83f709c4#c0\"], \"reason\": \"Strong skill overlap (Python/Slack API). Existing tools like TinyFloor demonstrate async capabilities; adding an async standup bot fits comfortably within 80h.\", \"abstained\": false}",
+    "latency_ms": 2179.9
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct legal/safety blockers; standard asynchronous API usage.\", \"abstained\": true}",
+    "latency_ms": 1106.0
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct evidence of group slot scheduling pain specific to university projects.\", \"abstained\": true}",
+    "latency_ms": 1168.6
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence supports this unique concept of a 'GroupSlot Scheduler' targeting university projects. Existing tools exist but lack specific features for this niche.\", \"abstained\": true}",
+    "latency_ms": 1493.9
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct evidence of specific pain related to kitchen waste or inventory management.\", \"abstained\": true}",
+    "latency_ms": 1178.7
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence supports this unique concept. Existing tools like Marble offer full-stack POS and inventory management.\", \"abstained\": true}",
+    "latency_ms": 1258.0
+  },
+  {
+    "raw_text": "{\"score\": 4.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_421b57b9#c0\"], \"reason\": \"Strong skill overlap (React/Postgres/Python). Existing open-source POS systems (card_421b57b9#c0) validate concept; 288h laptop suffices.\", \"abstained\": false}",
+    "latency_ms": 2159.2
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence supports this specific niche or unique problem-solving.\", \"abstained\": true}",
+    "latency_ms": 1112.1
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct competitors found in evidence for ActionItem Scribe.\", \"abstained\": true}",
+    "latency_ms": 1120.9
+  },
+  {
+    "raw_text": "{\"score\": 4.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_3e8fcd80#c0\", \"card_3b75bf2b#c0\"], \"reason\": \"Strong Python/React/LLM skills match core logic; existing tools validate scope.\", \"abstained\": false}",
+    "latency_ms": 1827.2
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No evidence of ML or complex system design; idea is a simple CRUD wrapper.\", \"abstained\": true}",
+    "latency_ms": 1205.0
+  },
+  {
+    "raw_text": "{\"score\": null, \"confidence\": 0.9, \"evidence_ids\": [], \"reason\": \"No direct evidence supports this specific idea's unique value or learning depth.\", \"abstained\": true}",
+    "latency_ms": 1178.0
+  }
+]

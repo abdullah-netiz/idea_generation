@@ -8,3 +8,6 @@ models:
   gpt-4o-mini:             {input_per_mtok: 0.15, output_per_mtok: 0.60}
   gemini-2.0-flash:        {input_per_mtok: 0.10, output_per_mtok: 0.40}
   scorer-lora:             {input_per_mtok: 0.0,  output_per_mtok: 0.0}
+  # local Ollama (k8s/overlays/local): real spend is 0; priced like qwen/qwen3.8-27b on purpose
+  # (notional) so the per-run budget gate and the U4 approval dialog still behave as with Groq.
+  qwen2.5:7b-instruct:     {input_per_mtok: 0.15, output_per_mtok: 0.45}

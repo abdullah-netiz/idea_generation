@@ -20,7 +20,17 @@ from contracts.score import Dimension
 from .rubric_loader import render_prompts
 
 log = logging.getLogger(__name__)
-_LLAMA_SEM = asyncio.Semaphore(1)
+_LLAMA_SEM: asyncio.Semaphore | None = None
+
+
+def llama_semaphore() -> asyncio.Semaphore:
+    """Calls in flight to the model server: 1 for the CPU llama.cpp sidecar (default);
+    LLAMA_MAX_INFLIGHT raises it when LLAMA_URL is a GPU server that runs requests in
+    parallel (local overlay: Ollama on the host GPU)."""
+    global _LLAMA_SEM
+    if _LLAMA_SEM is None:
+        _LLAMA_SEM = asyncio.Semaphore(max(1, int(os.environ.get("LLAMA_MAX_INFLIGHT", "1"))))
+    return _LLAMA_SEM
 
 
 def scorer_mode() -> str:
@@ -113,7 +123,7 @@ async def _call_llama(
         "response_format": {"type": "json_object"},
     }
     timeout = float(os.environ.get("LLAMA_TIMEOUT_S", "60"))
-    async with _LLAMA_SEM:
+    async with llama_semaphore():
         async with tracer.step(
             "llm_call", tool="llama_server", input=json.dumps(messages), parent=parent_step
         ) as rec:
@@ -233,6 +243,7 @@ async def score_request(req: ScoreRequest, *, run_id: str | None = None) -> Dime
     async with tracer.step(
         "decision", tool="score", input=f"{req.rubric_id}:{req.idea[:120]}"
     ) as parent:
+        local_abstention: DimensionScore | None = None
         if mode == "local":
             try:
                 out = await _score_local(
@@ -254,6 +265,7 @@ async def score_request(req: ScoreRequest, *, run_id: str | None = None) -> Dime
                         len(req.evidence),
                     )
                     _, system_msg, user_msg = render_prompts(req, compact=False)
+                    local_abstention = out
                 else:
                     parent.model = out.model
                     parent.output = out.model_dump_json()
@@ -269,15 +281,27 @@ async def score_request(req: ScoreRequest, *, run_id: str | None = None) -> Dime
                 log.warning("local scorer failed (%s), falling back to hosted LLM", exc)
                 _, system_msg, user_msg = render_prompts(req, compact=False)
 
-        out = await _score_hosted(
-            req,
-            dimension=dimension,
-            system_msg=system_msg,
-            user_msg=user_msg,
-            run_id=run_id,
-            tracer=tracer,
-            parent_step=parent.step_id,
-        )
+        try:
+            out = await _score_hosted(
+                req,
+                dimension=dimension,
+                system_msg=system_msg,
+                user_msg=user_msg,
+                run_id=run_id,
+                tracer=tracer,
+                parent_step=parent.step_id,
+            )
+        except Exception as exc:
+            if local_abstention is None:
+                raise
+            # The local model answered (it abstained); a failing hosted fallback (no key, 401,
+            # 429 quota, timeout) must not turn that valid answer into a scorer error.
+            FALLBACKS.labels(reason="hosted_failed_kept_local").inc()
+            log.warning("hosted fallback failed (%s); keeping the local abstention", exc)
+            out = local_abstention
+            parent.model = out.model
+            parent.output = out.model_dump_json()
+            return out
         parent.model = out.model
         parent.output = out.model_dump_json()
         if cache_enabled:

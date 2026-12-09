@@ -2,10 +2,12 @@
 # the model-import Job downloads it into the "models" PVC.
 scorer:
   name: scorer-lora
-  version: v1
-  gguf_url: https://github.com/abdullah-netiz/idea_generation/releases/download/model-v1/scorer-q4.gguf
+  version: v2
+  # v2b (rebalanced data, answer-only loss; jobs/finetune/results/v2). Previous: model-v1,
+  # sha256 da5884faf95816e58dd8b5f9927337dba1f2580730853de04be9dc3cf6def745.
+  gguf_url: https://github.com/abdullah-netiz/idea_generation/releases/download/model-v2/scorer-v2b-q4.gguf
   file: scorer-q4.gguf
-  sha256: da5884faf95816e58dd8b5f9927337dba1f2580730853de04be9dc3cf6def745
+  sha256: 47ee5253daa153d8b596ac25bd37885a00b92dcfd02945c96a448f52808300c1
 embeddings:
   name: BAAI/bge-small-en-v1.5
   dim: 384

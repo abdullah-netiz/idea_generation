@@ -1,7 +1,7 @@
 # Jenkins controller with the docker CLI and kubectl, for the Jenkinsfile in the repo root.
 # Build: docker build -t idea-gen-jenkins:local jenkins/
 # Run and configure: see jenkins/README.md.
-FROM jenkins/jenkins:2.479.2-lts-jdk17
+FROM jenkins/jenkins:2.580.3-lts-jdk21
 
 USER root
 ARG KUBECTL_VERSION=v1.31.4

@@ -1,0 +1,17 @@
+# Local overlay only: the scorer pod may reach the Ollama bridge (172.18.0.100:11434) on the
+# kind network, where its fine-tuned model runs on the host GPU. Local inference, no internet:
+# the scorer has no other egress, and M5 stays the only way out.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-scorer-ollama
+spec:
+  podSelector:
+    matchLabels:
+      app: scorer
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock: {cidr: 172.18.0.100/32}
+      ports:
+        - {protocol: TCP, port: 11434}

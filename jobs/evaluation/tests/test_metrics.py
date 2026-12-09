@@ -66,3 +66,43 @@ def test_compare_gate():
     assert compare({"accuracy": 0.80, "false_go_rate": 0.20}, base)[0] is False
     assert compare({"accuracy": 0.80, "false_go_rate": None}, base)[0] is True
     assert compare({"accuracy": None, "false_go_rate": 0.0}, base)[0] is False
+
+
+def _score(model="scorer-lora@v1", reason="ok", abstained=False):
+    return {"model": model, "reason": reason, "abstained": abstained}
+
+
+FAILED = _score("abstained", "Scorer unavailable or timed out (TimeoutError).", True)
+
+
+def test_scorer_failures_counts_only_service_failures():
+    from src.metrics import is_scorer_failure, scorer_failures
+
+    model_abstain = _score(reason="no evidence", abstained=True)
+    assert is_scorer_failure(FAILED)
+    assert not is_scorer_failure(model_abstain)
+    rows = [
+        {"id": "L1", "scores": [FAILED, FAILED, _score()]},
+        {"id": "L2", "scores": [model_abstain, _score(), _score()]},
+    ]
+    r = scorer_failures(rows)
+    assert (r["failed"], r["total"], r["ideas_affected"]) == (2, 6, 1)
+    assert r["share"] == pytest.approx(0.3333, abs=1e-4)
+    assert r["ok"] is False
+    assert scorer_failures([{"id": "L3", "scores": [_score()] * 10}])["ok"] is True
+    assert scorer_failures([])["ok"] is True
+
+
+def test_compare_fails_when_run_is_mostly_scorer_failures():
+    from src.metrics import compare
+
+    bad = {"accuracy": 0.9, "false_go_rate": 0.0, "items": [{"id": "L1", "scores": [FAILED] * 6}]}
+    good = {
+        "accuracy": 0.9,
+        "false_go_rate": 0.0,
+        "items": [{"id": "L1", "scores": [_score()] * 6}],
+    }
+    ok, msgs = compare(bad, good)
+    assert not ok and any("scorer failures" in m and m.startswith("FAIL") for m in msgs)
+    ok, msgs = compare(good, bad)
+    assert ok and any(m.startswith("WARN baseline") for m in msgs)

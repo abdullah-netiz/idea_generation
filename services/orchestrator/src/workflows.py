@@ -46,9 +46,18 @@ def _load_clarifier_prompt() -> str:
     return (pdir / "clarifier" / cur).read_text(encoding="utf-8")
 
 
+def _scorer_version() -> str:
+    try:
+        return str(load_config("models").get("scorer", {}).get("version", "v1"))
+    except Exception:
+        return "v1"
+
+
 def _verdict_versions(verdict_cfg: dict[str, Any]) -> tuple[str, str]:
+    # The scorer model version is part of the engine key, so a model change invalidates
+    # cached verdicts instead of serving scores from the previous model.
     return (
-        str(verdict_cfg.get("engine_version", "m11@v1")),
+        f"{verdict_cfg.get('engine_version', 'm11@v1')}+scorer@{_scorer_version()}",
         str(verdict_cfg.get("weights_version", "w1")),
     )
 

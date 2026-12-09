@@ -45,6 +45,7 @@ accuracy = _metrics.accuracy
 confusion_matrix = _metrics.confusion_matrix
 false_go = _metrics.false_go
 markdown_matrix = _metrics.markdown_matrix
+scorer_failures = _metrics.scorer_failures
 
 
 def eval_items(
@@ -93,14 +94,17 @@ def grid_search_cv(
     rng.shuffle(shuffled)
     fold_buckets = [shuffled[i::folds] for i in range(folds)]
 
-    t_go_grid = [64, 68, 70, 72, 75]
-    t_no_grid = [40, 45, 50, 55]
-    floor_grid = [1.0, 1.5, 2.0]
+    cur = base_cfg["thresholds"]
+    cur_t = (float(cur["T_go"]), float(cur["T_no"]), float(cur["floor"]))
+    # the current values are always a candidate, so "no change" can win
+    t_go_grid = sorted({64.0, 68.0, 70.0, 72.0, 75.0, cur_t[0]})
+    t_no_grid = sorted({40.0, 45.0, 50.0, 55.0, cur_t[1]})
+    floor_grid = sorted({1.0, 1.5, 2.0, cur_t[2]})
 
     candidates: list[dict[str, Any]] = []
     for t_go in t_go_grid:
         for t_no in t_no_grid:
-            if t_no >= t_go - 5:
+            if t_no >= t_go - 5 and (t_go, t_no) != cur_t[:2]:
                 continue
             for fl in floor_grid:
                 fold_objs: list[float] = []
@@ -129,17 +133,45 @@ def grid_search_cv(
                     }
                 )
 
-    candidates.sort(key=lambda c: (-c["cv_objective"], -c["cv_accuracy"], c["T_go"]))
+    def _distance(c: dict[str, Any]) -> float:
+        return (
+            abs(c["T_go"] - cur_t[0]) / 10
+            + abs(c["T_no"] - cur_t[1]) / 10
+            + abs(c["floor"] - cur_t[2])
+        )
+
+    # Ties are broken towards the current thresholds, never towards an arbitrary grid corner:
+    # if the labelled set cannot tell candidates apart, there is no evidence to change anything.
+    candidates.sort(key=lambda c: (-c["cv_objective"], -c["cv_accuracy"], _distance(c)))
+    current = next(c for c in candidates if (c["T_go"], c["T_no"], c["floor"]) == cur_t)
     best = candidates[0]
+    if best["cv_objective"] <= current["cv_objective"] + 1e-9:
+        best = current
+    n_tied = sum(1 for c in candidates if abs(c["cv_objective"] - best["cv_objective"]) < 1e-9)
     tuned_cfg = copy.deepcopy(base_cfg)
     tuned_cfg["thresholds"] = {"T_go": best["T_go"], "T_no": best["T_no"], "floor": best["floor"]}
 
     b_acc, b_fg_rate, b_fg_cnt, b_mat = eval_items(usable, base_cfg)
     t_acc, t_fg_rate, t_fg_cnt, t_mat = eval_items(usable, tuned_cfg)
 
+    sf = scorer_failures(usable)
+    warnings: list[str] = []
+    if not sf["ok"]:
+        warnings.append(
+            f"{sf['failed']}/{sf['total']} dimension scores are scorer failures "
+            f"({sf['share']:.1%}); the baseline measures timeouts, not verdict quality"
+        )
+    if n_tied == len(candidates):
+        warnings.append(f"all {n_tied} candidates tie; thresholds left unchanged")
+
     return {
         "n_usable": len(usable),
         "folds": folds,
+        "changed": best is not current,
+        "n_candidates": len(candidates),
+        "n_tied_with_best": n_tied,
+        "scorer_failures": sf,
+        "warnings": warnings,
         "best_thresholds": {"T_go": best["T_go"], "T_no": best["T_no"], "floor": best["floor"]},
         "best_cv": best,
         "before": {
@@ -177,6 +209,9 @@ def main() -> int:
     out_p = Path(args.out)
     out_p.parent.mkdir(parents=True, exist_ok=True)
     out_p.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
+    for w in res["warnings"]:
+        print("WARNING:", w)
+    print("Changed:", res["changed"], f"({res['n_tied_with_best']}/{res['n_candidates']} tied)")
     print("Best:", res["best_thresholds"], "CV obj:", res["best_cv"]["cv_objective"])
     print("Before:", {k: res["before"][k] for k in ("accuracy", "false_go_count", "false_go_rate")})
     print("After: ", {k: res["after"][k] for k in ("accuracy", "false_go_count", "false_go_rate")})

@@ -54,3 +54,6 @@ HANDOFF.md
 PROGRESS.md
 Project.pdf
 Project_Guide.pdf
+
+# local fine-tuning runs (adapters, merged weights, checkpoints)
+jobs/finetune/runs/

@@ -565,3 +565,16 @@ def test_decline_skips_budget_loop_and_finishes(monkeypatch: pytest.MonkeyPatch)
     asyncio.run(clients.aclose())
     assert finished.status == "done"
     assert finished.result["ranked_ideas"] == []
+
+
+def test_verdict_cache_key_changes_with_scorer_model(monkeypatch):
+    """A new scorer model must not be answered from verdicts cached under the old one."""
+    from src import workflows
+
+    cfg = {"engine_version": "m11@v1", "weights_version": "w3"}
+    monkeypatch.setattr(workflows, "_scorer_version", lambda: "v1")
+    v1 = workflows._verdict_versions(cfg)
+    monkeypatch.setattr(workflows, "_scorer_version", lambda: "v2")
+    v2 = workflows._verdict_versions(cfg)
+    assert v1 != v2
+    assert v2 == ("m11@v1+scorer@v2", "w3")

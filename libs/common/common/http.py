@@ -114,6 +114,7 @@ async def fetch_via_tools(
     agent: str = "unknown",
     params: dict[str, Any] | None = None,
     headers: dict[str, str] | None = None,
+    graphql: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Ask M5 to fetch an external URL. Returns M5's /fetch response body as a dict.
 
@@ -127,5 +128,7 @@ async def fetch_via_tools(
         "params": params or {},
         "headers": headers or {},
     }
+    if graphql is not None:  # GraphQL read query, POSTed by M5 (hosts with graphql: true only)
+        body["graphql"] = graphql
     result: dict[str, Any] = await tools.post_json("/fetch", body)
     return result

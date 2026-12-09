@@ -1,33 +1,32 @@
 # System Architecture (Modules M1–M14)
 
-> Drafted by Member A (`architecture.md`: diagram & Part A modules). Member B adds the Part B narrative (M1, M3, M8, M9, M10, M12) when assembling the final report.
 
 ```mermaid
-flowchart LR
+flowchart TB
     User["Student Browser"] -->|HTTPS / HTTP| Ingress["Ingress (nginx)"]
-    Ingress -->|"/"| UI["M1 Web UI (Part B, :8080)"]
-    Ingress -->|"/api/*"| GW["M1 API Gateway (Part B, :8000)"]
+    Ingress -->|"/"| UI["M1 Web UI (:8080)"]
+    Ingress -->|"/api/*"| GW["M1 API Gateway (:8000)"]
     UI -->|"/api"| GW
 
     GW --> M2["M2 Profile, Session & Cache (:8000)"]
-    GW --> M3["M3 Orchestrator (Part B, :8000)"]
+    GW --> M3["M3 Orchestrator (:8000)"]
     GW --> M13["M13 AgenticOps (:8000)"]
 
     M3 --> M2
     M3 --> M4["M4 Scouts (:8000 + CronJobs)"]
     M3 --> M6["M6 Knowledge Base (:8000)"]
     M3 --> M7["M7 Niche & Trend Analyst (:8000)"]
-    M3 --> M8["M8 Idea Generator (Part B, :8000)"]
-    M3 --> M9["M9 Validators (Part B, :8000)"]
+    M3 --> M8["M8 Idea Generator (:8000)"]
+    M3 --> M9["M9 Validators (:8000)"]
     M3 --> M11["M11 Verdict Engine (:8000)"]
-    M3 --> M12["M12 Critic & Guardrails (Part B, :8000)"]
+    M3 --> M12["M12 Critic & Guardrails (:8000)"]
 
     M8 --> M6
     M8 --> M7
     M8 --> M12
     M9 --> M6
     M9 --> M7
-    M9 --> M10["M10 Scorer (Part B, :8000)"]
+    M9 --> M10["M10 Scorer (:8000)"]
     M12 --> M6
 
     M4 --> M5["M5 Tool Layer (:8000, ONLY Internet Egress)"]
@@ -66,4 +65,4 @@ flowchart LR
 | M11 Verdict Engine | `services/verdict` | A | Pure deterministic engine (`gates` → `scoring` → `confidence` → `thresholds` → `sensitivity` → `whatif`) |
 | M13 AgenticOps | `services/agentops`, `jobs/evaluation` | A | Trace store + step tree, cost/budget inspection, prompt/rubric registry + diff, drift reports (PSI + freshness + niche delta), Prometheus-fed dashboard, evaluation harness, behaviour harness |
 | M14 Platform | `k8s/`, `.github/workflows/`, `Jenkinsfile`, `docker-compose.yml` | A | Multi-stage non-root Dockerfiles, Kustomize manifests, Calico default-deny NetworkPolicies, GitHub Actions PR gates, Jenkins pipeline |
-| M1, M3, M8, M9, M10, M10t, M12 | `services/{gateway,ui,orchestrator,ideation,validators,scorer,critic}`, `jobs/finetune` | B | Added in Part B using `services/_template` and `k8s/base/apps/_template` |
+| M1, M3, M8, M9, M10, M10t, M12 | `services/{gateway,ui,orchestrator,ideation,validators,scorer,critic}`, `jobs/finetune` | B | Gateway + React UI, orchestrator state machines, ideation debate, six parallel scorer calls (one per dimension, ADR-005), QLoRA scorer + fine-tuning pipeline, critic and guardrails |

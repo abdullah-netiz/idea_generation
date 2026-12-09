@@ -7,14 +7,18 @@ domains:
   api.github.com:             {rate_per_s: 0.5, burst: 3,  robots: false}   # 30 search req/min with token
   www.ycombinator.com:        {rate_per_s: 0.5, burst: 2,  robots: true}
   yc-oss.github.io:           {rate_per_s: 1,   burst: 3,  robots: true, max_bytes: 25000000, timeout_s: 30}    # public YC company dataset (~11 MB JSON)
-  api.producthunt.com:        {rate_per_s: 0.5, burst: 2,  robots: false}
+  api.producthunt.com:        {rate_per_s: 0.5, burst: 2,  robots: false, graphql: true}   # GraphQL, POST only
   oauth.reddit.com:           {rate_per_s: 0.5, burst: 2,  robots: false}
   www.reddit.com:             {rate_per_s: 0.5, burst: 2,  robots: true}
+  dev.to:                     {rate_per_s: 0.5, burst: 2,  robots: true}    # Forem API, free, no key; robots.txt allows /api
   # hosted LLM providers (OpenAI-compatible); only kind=llm requests go here
   api.groq.com:               {rate_per_s: 0.5, burst: 3,  robots: false, llm: true}
   api.openai.com:             {rate_per_s: 1,   burst: 3,  robots: false, llm: true}
   generativelanguage.googleapis.com: {rate_per_s: 0.5, burst: 3, robots: false, llm: true}
   openrouter.ai:              {rate_per_s: 0.5, burst: 3,  robots: false, llm: true}
+  # local Ollama on the host GPU, reached from kind through a socat bridge on the kind network
+  # (k8s/overlays/local, docs/ollama-local.md). Plain HTTP inside the machine, no key.
+  172.18.0.100:               {rate_per_s: 2,   burst: 4,  robots: false, llm: true, timeout_s: 120}
   # used only by the NetworkPolicy test / smoke test
   example.com:                {rate_per_s: 1,   burst: 2,  robots: true}
 

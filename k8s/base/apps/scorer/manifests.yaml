@@ -21,6 +21,8 @@ spec:
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
+      imagePullSecrets:
+        - name: ghcr-pull
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -70,6 +72,7 @@ spec:
             - {name: SERVICE_NAME, value: scorer}
             - {name: HOME, value: /tmp}
             - {name: SCORER_MODE, value: local}
+            - {name: SCORER_MODEL_TAG, value: "scorer-lora@v2"}  # keep in step with config/models.yaml
             - {name: SCORER_CACHE, value: "1"}
             - {name: LLAMA_URL, value: "http://127.0.0.1:8081"}
             - {name: LLAMA_TIMEOUT_S, value: "35"}

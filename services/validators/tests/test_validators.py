@@ -291,3 +291,34 @@ def test_feature_blending_and_duplicate_propagation(monkeypatch: pytest.MonkeyPa
     assert resp.status_code == 200
     comp = next(s for s in resp.json()["scores"] if s["dimension"] == "competition")
     assert comp["duplicate_of"] == "AcmeSaaS"
+
+
+def test_scorer_queue_is_shared_across_requests(monkeypatch):
+    """Concurrent ideas share one scorer queue, so queueing never eats a call's timeout."""
+    import asyncio
+
+    from src import orchestrate
+
+    monkeypatch.setenv("SCORER_MAX_INFLIGHT", "1")
+    state = {"inflight": 0, "peak": 0}
+
+    async def fake_call() -> None:
+        async with orchestrate.scorer_semaphore():
+            state["inflight"] += 1
+            state["peak"] = max(state["peak"], state["inflight"])
+            await asyncio.sleep(0.01)
+            state["inflight"] -= 1
+
+    async def scenario() -> None:
+        first = orchestrate.scorer_semaphore()
+        assert orchestrate.scorer_semaphore() is first
+        await asyncio.gather(*(fake_call() for _ in range(12)))  # e.g. 2 ideas x 6 dimensions
+
+    monkeypatch.setattr(orchestrate, "_SCORER_SEM", None)
+    asyncio.run(scenario())
+    assert state["peak"] == 1
+
+    monkeypatch.setattr(orchestrate, "_SCORER_SEM", None)
+    monkeypatch.setenv("SCORER_MAX_INFLIGHT", "3")
+    assert orchestrate.scorer_semaphore()._value == 3
+    monkeypatch.setattr(orchestrate, "_SCORER_SEM", None)

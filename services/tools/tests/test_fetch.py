@@ -306,3 +306,91 @@ def test_llm_payload_required(client):
 def test_unknown_fields_rejected(client):
     r = _post(client, url="https://api.github.com/x", kind="json", surprise=1)
     assert r.status_code == 422
+
+
+def test_reddit_api_gets_app_only_oauth_token_once(client, monkeypatch):
+    monkeypatch.setenv("REDDIT_CLIENT_ID", "rid")
+    monkeypatch.setenv("REDDIT_CLIENT_SECRET", "rsecret")
+    with respx.mock() as mock:
+        token = mock.post("https://www.reddit.com/api/v1/access_token").mock(
+            return_value=httpx.Response(200, json={"access_token": "tok-1", "expires_in": 3600})
+        )
+        api = mock.get("https://oauth.reddit.com/r/SaaS/new").mock(
+            return_value=httpx.Response(200, json={"data": {"children": []}})
+        )
+        r1 = _post(client, url="https://oauth.reddit.com/r/SaaS/new", params={"limit": "1"})
+        r2 = _post(client, url="https://oauth.reddit.com/r/SaaS/new", params={"limit": "2"})
+    assert r1.status_code == 200 and r2.status_code == 200
+    assert token.call_count == 1  # cached in Redis
+    tok_req = token.calls.last.request
+    assert tok_req.headers["Authorization"].startswith("Basic ")
+    assert b"grant_type=client_credentials" in tok_req.content
+    assert api.calls.last.request.headers["Authorization"] == "bearer tok-1"
+
+
+def test_reddit_api_without_credentials_sends_no_token(client, monkeypatch):
+    monkeypatch.delenv("REDDIT_CLIENT_ID", raising=False)
+    monkeypatch.delenv("REDDIT_CLIENT_SECRET", raising=False)
+    with respx.mock() as mock:
+        api = mock.get("https://oauth.reddit.com/r/SaaS/new").mock(
+            return_value=httpx.Response(401, json={"error": 401})
+        )
+        r = _post(client, url="https://oauth.reddit.com/r/SaaS/new")
+    assert r.status_code == 200 and r.json()["status"] == 401
+    assert "Authorization" not in api.calls.last.request.headers
+
+
+def test_reddit_token_failure_is_upstream_error(client, monkeypatch):
+    monkeypatch.setenv("REDDIT_CLIENT_ID", "rid")
+    monkeypatch.setenv("REDDIT_CLIENT_SECRET", "bad")
+    with respx.mock() as mock:
+        mock.post("https://www.reddit.com/api/v1/access_token").mock(
+            return_value=httpx.Response(401, json={"error": "invalid_grant"})
+        )
+        r = _post(client, url="https://oauth.reddit.com/r/SaaS/new")
+    assert r.status_code == 502
+    assert "reddit token" in r.text
+
+
+PH_URL = "https://api.producthunt.com/v2/api/graphql"
+
+
+def test_graphql_is_posted_with_token_and_cached_per_query(client, monkeypatch):
+    monkeypatch.setenv("PRODUCTHUNT_TOKEN", "ph-test-token")
+    q1 = {"query": "query { posts(first: 1) { edges { node { id } } } }", "variables": {"a": 1}}
+    q2 = {"query": q1["query"], "variables": {"a": 2}}
+    with respx.mock() as mock:
+        route = mock.post(PH_URL).mock(return_value=httpx.Response(200, json={"data": {}}))
+        r1 = _post(client, url=PH_URL, graphql=q1)
+        r1_again = _post(client, url=PH_URL, graphql=q1)
+        r2 = _post(client, url=PH_URL, graphql=q2)
+    assert r1.status_code == 200 and r1.json()["from_cache"] is False
+    assert r1_again.json()["from_cache"] is True  # same query + variables -> cache
+    assert r2.json()["from_cache"] is False  # other variables -> other cache entry
+    assert route.call_count == 2
+    sent = route.calls[0].request
+    assert sent.method == "POST"
+    assert json.loads(sent.content) == q1
+    assert sent.headers["Authorization"] == "Bearer ph-test-token"
+
+
+def test_graphql_refused_for_hosts_without_the_flag(client):
+    with respx.mock(assert_all_called=False) as mock:
+        r = _post(client, url="https://api.github.com/graphql", graphql={"query": "{ viewer }"})
+        assert mock.calls.call_count == 0
+    assert r.status_code == 403
+    assert r.json()["error"] == "graphql_not_allowed"
+
+
+def test_graphql_needs_json_kind_and_a_query(client):
+    assert _post(client, url=PH_URL, kind="html", graphql={"query": "{ a }"}).status_code == 422
+    assert _post(client, url=PH_URL, graphql={"variables": {}}).status_code == 422
+
+
+def test_graphql_post_is_not_redirected(client):
+    with respx.mock() as mock:
+        mock.post(PH_URL).mock(
+            return_value=httpx.Response(302, headers={"location": "https://api.github.com/x"})
+        )
+        r = _post(client, url=PH_URL, graphql={"query": "{ a }"})
+    assert r.status_code == 502

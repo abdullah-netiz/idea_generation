@@ -1,4 +1,4 @@
-# Knowledge Base, Scouting, Analyst & Retrieval (M4–M7, Part A)
+# Knowledge Base, Scouting, Analyst & Retrieval (M4–M7)
 
 ## 1. Live Scouting & Ingestion (`M4` → `M5` → `M6i` → `kb-db`)
 
@@ -6,6 +6,10 @@ All public fetches run exclusively through `services/tools` (M5), enforcing doma
 
 - **Allowed & collected sources:** Hacker News (`hn.algolia.com`), Y Combinator company index (`yc-oss.github.io`, `~11.0 MB` payload supported via per-domain `max_bytes: 25000000`, `timeout_s: 30` in `config/tools.yaml`), and GitHub public repositories (`api.github.com`, `--limit 400`).
 - **Compliance block verified:** `reddit` (`www.reddit.com`) returned HTTP `403` (`robots_disallowed`) because `www.reddit.com/robots.txt` disallows automated scraping of those endpoints, demonstrating M5 enforcement without bypasses.
+- **Reddit and Product Hunt through their official APIs (code changed 2026-12-07):** the Reddit scout calls the official Data API (`oauth.reddit.com/r/<sub>/new`); M5 alone holds `REDDIT_CLIENT_ID`/`REDDIT_CLIENT_SECRET`, gets an app-only OAuth token (client-credentials grant, cached in Redis) and attaches it. The Product Hunt scout was never switched on in Kubernetes, because it checked for `PRODUCTHUNT_TOKEN` in the scouts pod, which never receives that secret; both CronJobs now set a non-secret `*_ENABLED=1` flag instead.
+  - **Product Hunt: live since 2026-12-07.** The Product Hunt API v2 is GraphQL and only answers `POST` (a `GET` returned `404`), so M5 gained a GraphQL mode: `POST /fetch` accepts `graphql: {query, variables}` for `kind=json`, only for hosts marked `graphql: true` in `config/tools.yaml` (`api.producthunt.com` only; any other host gets `403 graphql_not_allowed`), caches on a hash of the query, and refuses a redirected GraphQL `POST`. The developer token stays in M5. First live run: `500` posts fetched, `493` written.
+  - **Reddit: not run.** No Reddit API credentials were available (Reddit's Data API needs an approved app). The `scout-reddit` CronJob stays in the manifests and will fail until `REDDIT_CLIENT_ID`/`REDDIT_CLIENT_SECRET` are set.
+- **dev.to (new third public source, 2026-12-07):** `services/scouts/src/sources/devto.py` reads the free, keyless Forem API (`https://dev.to/api/articles?tag=<tag>&per_page=100&page=<n>`, `robots.txt` honoured, `dev.to` in the M5 allow-list) for the tags `startup, saas, sideprojects, productivity, webdev, showdev, discuss` (`config/sources_config.yaml`, up to 3 pages per tag), keeps articles newer than the `since` window, de-duplicates by id, and writes `kind="post"` cards with tags, comment count and reading time. CronJob `scout-devto` runs daily at `04:15`. `devto` was added to the `Card` source enum, the JSON schemas and the ingestion source list. First live run: `1,896` articles. The guide's "at least 3 sources" is now met by Hacker News, dev.to and Product Hunt (plus the YC index and GitHub).
 
 | Source | Raw Fetched | Raw Written | Ingested (`added`) | Merged | Dropped | Errors | Drop Reasons |
 |--------|-------------|-------------|--------------------|--------|---------|--------|--------------|
@@ -14,8 +18,21 @@ All public fetches run exclusively through `services/tools` (M5), enforcing doma
 | `hackernews` (`hn`) | 2,060 | 2,056 | 2,006 | 4 | 26 | 0 | `too_short: 26`, `duplicate_in_file: 19` |
 | **Total / Re-run** | **3,951** | **3,947** | **3,835** | **6** | **86** | **0** | Idempotency pass: `added=0, updated=0, errors=0` |
 
-Live `GET /stats/coverage` and `kb-db` table counts after ingestion:
-- `cards_total`: **`3,835`** (`hackernews: 2,006`, `yc: 1,475`, `github: 354`)
+**Second ingestion (2026-12-07, job `ingestion-now`, `ingest-20261207T135734-2b3378`):** 3 new raw files (dev.to, Product Hunt and the scheduled Hacker News run), `4,449` items: `2,770` added, `12` updated, `1,598` unchanged, `5` merged, `50` dropped (`non_english 24`, `too_short 26`; `13` duplicates inside a file), `0` errors. `GET /stats/coverage` afterwards:
+
+| Source | Cards |
+|---|---:|
+| `hackernews` | 2,414 |
+| `devto` | 1,874 |
+| `yc` | 1,475 |
+| `producthunt` | 488 |
+| `github` | 354 |
+| **Total** | **6,605** (`6,736` chunks, `freshness_30d_share 1.0`) |
+
+The 2026-12-07 evaluation runs (Verdict §6) were made before this ingestion, on the `3,835`-card KB below, so they are comparable with each other (6,605 − 2,770 = 3,835). Of the 2026-12-07 UI checks (UI §2), the invoice-chaser runs started while this ingestion was finishing (13:59–14:00 UTC) and the textbook-marketplace run (U6–U8) after it. The KB snapshot file and the niche clustering in §2 have not been regenerated for the new cards.
+
+First ingestion (2026-12-04): live `GET /stats/coverage` and `kb-db` table counts after ingestion:
+- `cards_total`: **`3,835`** (`hackernews: 2,006`, `yc: 1,475`, `github: 354`). The drift report of 2026-12-05 (AgenticOps section) counts `3,994`: `159` cards were added between the two dates; which run added them is not recorded.
 - `chunks_total`: **`3,954`** (350-word chunks with 50-word overlap, embedded with `BAAI/bge-small-en-v1.5`, 384-d)
 - `card_sources`: **`4,901`** (tracks deduplicated/merged cross-source provenance)
 - `freshness_30d_share`: **`1.0`**
@@ -43,16 +60,22 @@ Sample `POST /features` for `"Automatic overdue invoice reminders for freelancer
 
 Live testing exposed a PostgreSQL query defect in `services/kb/src/retrieval.py`: `PgRetriever.keyword_candidates` originally used `websearch_to_tsquery('english', :q)` which requires **all** non-stopword query words to match a single chunk (`AND`), yielding `0` keyword hits across all `10` queries (`qA01`–`qA10`) and causing `hybrid` to collapse into `vector`-only. Switching to stemmed `OR` matching (`replace(plainto_tsquery('english', :q)::text, ' & ', ' | ')::tsquery`) ranked with length-normalized `ts_rank(ch.tsv, ..., 1)` restored `10/10` lexical recall and distinct hybrid rankings.
 
-### Fixture Set (`eval/results/retrieval_baseline.json`, 10 queries)
+### Fixture Set (`eval/results/retrieval_baseline.json`, all 20 hand-written queries `qA01`–`qA10`, `qB01`–`qB10`)
+
+Re-run on 2026-12-07 (`python eval/retrieval/run_retrieval_eval.py --fixture --write-baseline`); the CI retrieval gate now compares against this 20-query baseline (the previous baseline had only the 10 `qA` queries).
 
 | Mode | Recall@5 | Recall@10 | MRR | nDCG@10 |
 |------|----------|-----------|-----|---------|
-| `vector` | 0.950 | 1.000 | 1.000 | 0.983 |
-| `keyword` | 1.000 | 1.000 | 1.000 | 0.985 |
-| `hybrid` | 1.000 | 1.000 | 1.000 | 0.988 |
-| `hybrid_rerank` | 0.950 | 1.000 | 1.000 | 0.981 |
+| `vector` | 0.975 | 1.000 | 1.000 | 0.992 |
+| `keyword` | 1.000 | 1.000 | 1.000 | 0.993 |
+| `hybrid` | 1.000 | 1.000 | 1.000 | 0.994 |
+| `hybrid_rerank` | 0.975 | 1.000 | 1.000 | 0.990 |
 
-### Live KB (`3,835` cards; 7 of 10 queries with true matches in Dec 2026 snapshot)
+The only miss is `qA09` in `vector` and `hybrid_rerank` (one of its two relevant cards ranks 6–10). The fixture has 60 synthetic cards, so these numbers check ranking logic, not real-world recall.
+
+### Live KB (`3,835` cards; `qA` queries only, 7 of 10 with true matches in the Dec 2026 snapshot)
+
+The `qB01`–`qB10` queries have no live relevance judgements yet (`relevant_card_ids_live` is empty), so the live table still covers `qA` only; judging them needs a person and the running KB.
 
 Pooled top-10 candidates per mode across `qA01`–`qA10` (`211` unique cards inspected via `GET /cards/{id}`): `qA02` (receipt photo scanner), `qA07` (at-home knee rehab), and `qA10` (async remote standups) had no direct product matches in the Dec 2026 HN/YC/GitHub crawl and remain `[]` without padding; the remaining `7` queries scored as follows:
 

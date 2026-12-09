@@ -129,7 +129,9 @@ def test_jsonl_append_and_dedupe(tmp_path):
 
 
 @respx.mock
-async def test_real_sources_through_runner_write_jsonl(tmp_path):
+async def test_real_sources_through_runner_write_jsonl(tmp_path, monkeypatch):
+    monkeypatch.setenv("REDDIT_ENABLED", "1")
+
     def route(url, params):
         if "yc-oss" in url:
             return fixture("yc_companies.json")

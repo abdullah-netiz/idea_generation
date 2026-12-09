@@ -5,7 +5,7 @@ from pydantic import HttpUrl
 
 from ._base import Strict
 
-Source = Literal["hackernews", "github", "yc", "producthunt", "reddit"]
+Source = Literal["hackernews", "github", "yc", "producthunt", "reddit", "devto"]
 Stage = Literal["idea", "launched", "seed", "series_a", "later", "unknown"]
 
 

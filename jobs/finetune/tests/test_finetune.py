@@ -94,3 +94,31 @@ def test_compute_metrics() -> None:
     assert m["real_evidence_rate"] == 0.5
     assert m["mae"] == 0.5
     assert m["within_1_pt_rate"] == 1.0
+
+
+def _row(dim: str, score: float | None) -> dict:
+    ans = {"score": score, "confidence": 0.5, "evidence_ids": [], "abstained": score is None}
+    return {
+        "messages": [
+            {"role": "system", "content": f"Score the idea on {dim} using rubric {dim}@v1."},
+            {"role": "user", "content": "IDEA: x"},
+            {"role": "assistant", "content": json.dumps(ans)},
+        ]
+    }
+
+
+def test_rebalance_caps_abstentions_and_keeps_every_scored_row() -> None:
+    from rebalance import is_abstention, rebalance
+
+    rows = [_row(d, 3.0) for d in ("risk", "learning") for _ in range(17)]
+    rows += [_row(d, None) for d in ("risk", "learning") for _ in range(20)]
+    out, stats = rebalance(rows, 0.15, seed=1)
+    kept_abs = [r for r in out if is_abstention(r)]
+    assert stats["output_abstentions"] == len(kept_abs) == 6  # 0.15 * 34 / 0.85
+    assert sum(1 for r in out if not is_abstention(r)) == 34
+    assert stats["output_abstain_share"] <= 0.15
+    dims = {r["messages"][0]["content"].split()[4] for r in kept_abs}
+    assert dims == {"risk", "learning"}  # spread over dimensions
+    assert rebalance(rows, 0.15, seed=1)[0] == out  # deterministic
+    with pytest.raises(ValueError):
+        rebalance(rows, 1.0)

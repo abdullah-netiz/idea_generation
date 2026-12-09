@@ -214,3 +214,24 @@ def test_main_without_labels_exits_2(tmp_path, monkeypatch):
         )
         == 2
     )
+
+
+async def test_run_stamp_makes_run_ids_unique():
+    import asyncio
+
+    import httpx
+    import respx
+    from src.run import validate_one
+
+    with respx.mock(assert_all_called=False) as mock:
+        route = mock.post("http://orch/validate").mock(return_value=httpx.Response(500))
+        async with httpx.AsyncClient() as client:
+            sem = asyncio.Semaphore(1)
+            item = {"id": "L01", "idea": "x", "profile": {}}
+            a = await validate_one(client, "http://orch/validate", item, "GO", "final", "abc", sem)
+            b = await validate_one(
+                client, "http://orch/validate", item, "GO", "final", "abc", sem, "20261207"
+            )
+    assert route.called
+    assert a["run_id"] == "eval-abc-L01"
+    assert b["run_id"] == "eval-abc-20261207-L01"

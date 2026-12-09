@@ -44,10 +44,23 @@ producthunt:
   page_size: 20
   max_pages: 25
 reddit:
-  base_url: https://www.reddit.com
+  base_url: https://oauth.reddit.com      # official Data API (M5 adds the OAuth token)
+  link_base_url: https://www.reddit.com   # public permalinks stored on the cards
   subreddits:
     - SideProject
     - startups
     - SaaS
   page_size: 100
   max_pages: 5
+devto:
+  articles_url: https://dev.to/api/articles   # official Forem API, free, no key
+  per_page: 100
+  max_pages_per_tag: 3
+  tags:
+    - startup
+    - saas
+    - sideprojects
+    - productivity
+    - webdev
+    - showdev
+    - discuss

@@ -4,7 +4,7 @@ CS4032 Software Construction and Development — semester project.
 
 An interactive multi-agent system that helps a student choose a project:
 
-- **Discover**: give a profile (skills, hours, team size, compute, goal) and get ranked project ideas built from gaps found in public data (Hacker News, GitHub, YC directory, Product Hunt, Reddit).
+- **Discover**: give a profile (skills, hours, team size, compute, goal) and get ranked project ideas built from gaps found in public data (Hacker News, dev.to, GitHub, YC directory, Product Hunt; Reddit once its API credentials are set).
 - **Validate**: bring an idea and get **GO / PIVOT / NO-GO / INSUFFICIENT EVIDENCE**, with evidence links, six dimension scores, confidence, stability and "what would make this GO".
 
 Language models only produce evidence-backed scores. A deterministic, unit-tested Verdict Engine (M11) decides the verdict.
@@ -24,6 +24,8 @@ Language models only produce evidence-backed scores. A deterministic, unit-teste
 | M13 AgenticOps + evaluation | `services/agentops`, `jobs/evaluation` | done |
 | Platform | `docker-compose.yml`, `k8s/`, `.github/workflows/`, `Jenkinsfile`, `scripts/` | done |
 | M1 Gateway + UI, M3 Orchestrator, M8, M9, M10, M12 | `services/{gateway,ui,orchestrator,ideation,validators,scorer,critic}` | done |
+
+> **Local overlay note.** `k8s/overlays/local` points the hosted LLM and the scorer model at **Ollama on the host GPU** (`qwen2.5:7b-instruct` and `scorer-lora:v2`) through a bridge container at `172.18.0.100:11434`. That needs the one-time setup in [`docs/ollama-local.md`](docs/ollama-local.md). Without it, remove `hosted-llm-ollama.yaml`, `scorer-gpu-ollama.yaml` and the two `allow-*-ollama.yaml` entries from `k8s/overlays/local/kustomization.yaml` to use Groq and the CPU llama.cpp sidecar from `k8s/base`.
 
 ## Requirements
 
@@ -130,4 +132,11 @@ eval/        labelled verdict set, retrieval queries and gate
 k8s/         Kustomize base + overlays, NetworkPolicies, jobs, monitoring values
 scripts/     build, deploy, rollback, smoke, netpol, load, snapshot, test helpers
 docs/        decision records, AI-usage log, report
+```
+
+The report PDF is generated: edit the section files in `docs/report/*.md` (not `report.md`), then
+
+```bash
+pip install markdown==3.7 && npm install --prefix /tmp/mermaid mermaid@11
+python scripts/build_report.py --mermaid-js /tmp/mermaid/node_modules/mermaid/dist/mermaid.min.js
 ```
