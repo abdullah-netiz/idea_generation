@@ -3,8 +3,18 @@
 # image changes are made by scripts/deploy.sh <tag>. The tag below is only a placeholder.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+# Without this, resources added here (the gateway HPA component, the Ollama NetworkPolicies)
+# were rendered without a namespace and applied to "default".
+namespace: idea-validator
 resources:
   - ../../base
+  - allow-tools-ollama.yaml
+  - allow-scorer-ollama.yaml
+
+# The hosted LLM is local Ollama (docs/ollama-local.md).
+patches:
+  - path: hosted-llm-ollama.yaml
+  - path: scorer-gpu-ollama.yaml
 
 # Part B: enable the gateway HPA once deploy/gateway exists.
 components:

@@ -5,7 +5,8 @@
 
 For every labelled idea with a human label (label_final, falling back to label_A when
 label_final is missing - the report says how many fell back), POSTs
-{"idea", "profile", "run_id": "eval-<sha>-<id>"} to the validate endpoint (EVAL_TARGET_URL,
+{"idea", "profile", "run_id": "eval-<sha>-<utc stamp>-<id>"} to the validate endpoint
+(EVAL_TARGET_URL,
 default http://orchestrator:8000/runs/validate?sync=true) and expects a contracts.Verdict.
 
 Reports a 4x4 confusion matrix, accuracy, per-class precision/recall, false-GO separately, and
@@ -122,8 +123,11 @@ async def validate_one(
     label_source: str,
     sha: str,
     sem: asyncio.Semaphore,
+    run_stamp: str = "",
 ) -> dict[str, Any]:
-    run_id = f"eval-{sha}-{item['id']}"
+    # A stamp per evaluation run keeps run ids unique when the same commit is evaluated
+    # again (nightly): M3's per-run budget is kept per run id and would otherwise add up.
+    run_id = f"eval-{sha}-{run_stamp}-{item['id']}" if run_stamp else f"eval-{sha}-{item['id']}"
     row: dict[str, Any] = {
         "id": item["id"],
         "run_id": run_id,
@@ -239,8 +243,9 @@ async def run_eval(
     agentops_url: str,
     sha: str,
     concurrency: int = 3,
-    timeout_s: float = 300.0,
+    timeout_s: float = 480.0,
     evidence_sample: int = MAX_EVIDENCE_CHECKS,
+    run_stamp: str = "",
 ) -> dict[str, Any]:
     items = load_labelled(labelled_path)
     todo: list[tuple[dict[str, Any], str, str]] = []
@@ -258,7 +263,10 @@ async def run_eval(
     async with httpx.AsyncClient(timeout=timeout_s) as client:
         rows = list(
             await asyncio.gather(
-                *(validate_one(client, target, it, lb, src, sha, sem) for it, lb, src in todo)
+                *(
+                    validate_one(client, target, it, lb, src, sha, sem, run_stamp)
+                    for it, lb, src in todo
+                )
             )
         )
         ok_rows = [r for r in rows if r["error"] is None]
@@ -328,7 +336,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--concurrency", type=int, default=3)
     ap.add_argument("--kb-url", default=s.kb_url)
     ap.add_argument("--agentops-url", default=s.agentops_url)
-    ap.add_argument("--timeout", type=float, default=300.0, help="per-idea timeout (s)")
+    ap.add_argument(
+        "--timeout",
+        type=float,
+        default=480.0,
+        help="per-idea timeout (s); above M3's 420 s validators timeout",
+    )
     args = ap.parse_args(argv)
 
     sha = git_sha()
@@ -343,6 +356,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             sha=sha,
             concurrency=args.concurrency,
             timeout_s=args.timeout,
+            run_stamp=datetime.now(UTC).strftime("%Y%m%d%H%M%S"),
         )
     )
     if report["n_labelled"] == 0:

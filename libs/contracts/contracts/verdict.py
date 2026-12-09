@@ -71,6 +71,8 @@ class Verdict(Strict):
     versions: dict[str, str] = {}
     n_sources: int
     n_platforms: int
+    # True when M3 served this verdict from its Redis verdict cache (the UI shows a badge).
+    cache_hit: bool = False
 
 
 class WhatIfRequest(Strict):

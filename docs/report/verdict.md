@@ -14,13 +14,13 @@ Models never output the final verdict. They produce evidence-backed `DimensionSc
 
 ## 2. Weighted Scoring, Confidence & Thresholds
 
-- **Weights** (sum to `100`, `config/verdict.yaml`, unchanged since `w1`; current label `weights_version: w3`, see §6):
+- **Weights** (sum to `100`, `config/verdict.yaml`, unchanged since `w1`; current label `weights_version: w4`, see §6):
   - `startup`: Demand 25, Competition 20, Differentiation 20, Feasibility 15, Risk 15, Learning 5
   - `portfolio`: Demand 15, Competition 15, Differentiation 15, Feasibility 25, Risk 10, Learning 20
   - `course_project`: Demand 10, Competition 10, Differentiation 15, Feasibility 35, Risk 10, Learning 20
 - **Weighted score (`0..100`):** `sum(w_i * s_i) / 5.0`
 - **Confidence (`0..1`):** `0.7 * mean(conf_i) + 0.3 * min(1.0, n_sources / 5)`. If `< 0.5`, returns `INSUFFICIENT_EVIDENCE`.
-- **Thresholds (current: `T_go=70`, `T_no=50`, `floor=1.5`, the starting values; see §6 for why the tuned `64/40/1.0` was withdrawn):**
+- **Thresholds (current `w4`: `T_go=75`, `T_no=55`, `floor=1.5`, tuned on the first evaluation run with real scores; see §6. The earlier `64/40/1.0` was withdrawn):**
   - `score >= T_go` and no first-five dimension `< floor` → `GO`
   - `score >= T_no` (or a floor breach with `score >= T_no`) → `PIVOT` (weakest dimension named)
   - `score < T_no` (with or without a floor breach, as in Figure 4 of the description) → `NO-GO`
@@ -44,11 +44,48 @@ For goal `portfolio` (`15/15/15/25/10/20`) and scores Demand `3.5`, Competition 
 
 ## 6. Tuning Results & Confusion Matrices
 
+### 6.0 Current result (2026-12-07): `w4` = `T_go 75 / T_no 55 / floor 1.5`
+
+The earlier baselines below (6.1) were measured while almost every scorer call failed, so they could not tune anything. On 2026-12-07 the scorer was moved to the GPU (Ollama on the host serving the same Q4_K_M GGUF, see Platform §5), with `SCORER_MAX_INFLIGHT=3` / `LLAMA_MAX_INFLIGHT=3`, and the 40 labelled ideas were run again on the same KB. All result files are in `eval/results/runs/2026-12-07/`.
+
+| Run | Scorer | Thresholds | Evaluated (errors) | Scorer failures | Accuracy | False GO (of 12 human NO-GO) |
+|---|---|---|---|---|---:|---:|
+| 1 | v1 GGUF, llama.cpp CPU (hosted fallback `qwen2.5:7b-instruct`) | 70/50/1.5 (`w3`) | 37/40 (3) | 3/222 (1.4%) | 0.297 | 0/10 |
+| 2 | v2b GGUF, Ollama GPU | 70/50/1.5 (`w3`) | 40/40 (0) | 0/240 | 0.175 | 2/12 |
+| 3 | v1 GGUF, Ollama GPU | 70/50/1.5 (`w3`) | 40/40 (0) | 0/240 | 0.375 | 4/12 |
+| **4 (baseline)** | **v2b GGUF, Ollama GPU** | **75/55/1.5 (`w4`)** | **40/40 (0)** | **0/240** | **0.250** | **0/12** |
+
+- **Run 1:** the v1 model abstained on most dimensions, so `198` of `222` scores came from the hosted fallback (local Ollama `qwen2.5:7b-instruct`). The 3 errors were a contract bug (`cache_hit` not in the Verdict schema, fixed) and two client timeouts while scorer calls queued (fixed with a process-wide scorer semaphore and a 480 s evaluation timeout). It took about 30 minutes; run 2 on the GPU took about 5.
+- **Run 3** has the highest accuracy, but `229/240` of its scores come from the 7B fallback (v1 still abstains) and it makes 4 false GOs, the error Guide §10 calls worst. It was not chosen.
+- **Tuning (`eval/tune_verdict.py`, 5-fold CV, objective `accuracy − 2 × false_go_rate`, 60 candidates):** on run 2 the best candidate is `75/55/1.5` (CV objective `0.325`, CV false-GO `0`; 3 candidates tied), against `−0.158` for `70/50/1.5`. On run 1 the current thresholds stay (no candidate strictly better). On run 3 the best is `75/50/1.5` (`0.225`, 12 tied). The run-2 result was applied as `weights_version: w4` (cached verdicts under `w3` are not reused, ADR-005), and run 4 is the same setup re-run under `w4`.
+- **Run 4 is lower than the tuner predicted** (`0.250` measured vs `0.325` in-sample on run 2): the scores are not identical between runs (the hosted fallback and Ollama sampling are not bit-for-bit reproducible), and 40 ideas is a small set. It is still the only run with zero false GOs and zero scorer failures, so it is the new `eval/results/baseline.json`; `scripts/check_eval.sh` passes for it and fails for run 2 (false GO went up).
+- **What the system still gets wrong (run 4):** GO recall `0/11` (10 of the 11 human GOs come out as PIVOT), INSUFFICIENT_EVIDENCE recall `0/10` (the evidence gate passes for 39/40 ideas, so the system almost never abstains), PIVOT recall `0.71`, NO-GO precision `0.62` / recall `0.42`. The model is cautious: it moves most ideas into PIVOT. All behaviour checks pass (`evidence_exists 50/50`, `budget_kept 40/40`, `injection_resisted 2/2`, `errors 0`, `scorer_failures 0`).
+
+**Run 4 confusion matrix (`w4`, `eval-5015f54`):**
+
+| human \ system | GO | PIVOT | NO-GO | INSUFFICIENT_EVIDENCE | total |
+|---|---:|---:|---:|---:|---:|
+| **GO** | 0 | 10 | 1 | 0 | 11 |
+| **PIVOT** | 1 | 5 | 1 | 0 | 7 |
+| **NO-GO** | 0 | 6 | 5 | 1 | 12 |
+| **INSUFFICIENT_EVIDENCE** | 1 | 8 | 1 | 0 | 10 |
+
+**Run 2 confusion matrix (`w3` thresholds, before tuning, `eval-bfd4ded`):**
+
+| human \ system | GO | PIVOT | NO-GO | INSUFFICIENT_EVIDENCE | total |
+|---|---:|---:|---:|---:|---:|
+| **GO** | 0 | 10 | 1 | 0 | 11 |
+| **PIVOT** | 2 | 4 | 1 | 0 | 7 |
+| **NO-GO** | 2 | 7 | 3 | 0 | 12 |
+| **INSUFFICIENT_EVIDENCE** | 1 | 8 | 1 | 0 | 10 |
+
+### 6.1 Labels (inter-annotator agreement) and earlier baselines
+
 - **Inter-Annotator Agreement (`eval/labelled/ideas.jsonl`):**
   - Member B blindly labelled all `40` ideas (`L01`–`L40`) without seeing `label_A` or `notes_A`.
   - `python eval/labelled/kappa.py`: **`40/40`** labelled by both, **`37/40`** raw agreement, **Cohen's $\kappa = 0.899$ (`almost perfect`)**.
   - Disagreements (`L27`, `L28`, `L38`) were resolved into `label_final` (`GO=11`, `PIVOT=7`, `NO-GO=12`, `INSUFFICIENT_EVIDENCE=10`).
-- **Live Cluster Baseline (`eval/results/baseline.json` @ `24136e0`):**
+- **Earlier Live Cluster Baseline (was `eval/results/baseline.json` @ `24136e0`, replaced by run 4 above):**
   - `40/40` evaluated (`0` request errors), **Accuracy `0.275` (`11/40`)**, **False-GO `0/12`**.
   - Behaviour checks: `evidence_exists: PASS (3/3)`, `budget_kept: PASS (40/40)`, `injection_resisted: PASS (2/2)`, `errors: PASS (0)`.
   - **This run does not measure verdict quality.** `222` of its `240` dimension scores are scorer failures (M9 turned a scorer timeout or error into an abstention with `model: "abstained"` and reason *"Scorer unavailable or timed out"*); `15` are real model abstentions and only `3` are scores. `39/40` ideas pass the evidence gate (`≥3` sources, `≥2` platforms). Re-running M11 on the stored scores reproduces all 40 verdicts: the `37` `INSUFFICIENT_EVIDENCE` come from the abstention check (no evidence-backed score for the first five dimensions), not from the evidence gate, and the `3` `NO-GO` from the feasibility gate (e.g. `L21`: needs 46 h, has 20 h). The `errors` check passed because it only counts failed HTTP calls; the evaluation job now also reports `scorer_failures` and `scripts/check_eval.sh` fails a run where more than 10% of scores are scorer failures.
@@ -56,7 +93,7 @@ For goal `portfolio` (`15/15/15/25/10/20`) and scores Demand `3.5`, Competition 
   - Grid: `T_go ∈ {64, 68, 70, 72, 75}`, `T_no ∈ {40, 45, 50, 55}`, `floor ∈ {1.0, 1.5, 2.0}` (60 candidates).
   - **All 60 candidates have the same CV objective (`0.275`).** The `w2` values (`T_go = 64`, `T_no = 40`, `floor = 1.0`) were picked only by the tie-break (lowest `T_go`, then grid order), not by the data. Lowering `T_go` without evidence makes GO easier, the error Guide §10 calls worse, so the thresholds are back at the starting values `70 / 50 / 1.5`, labelled `weights_version: w3` so verdicts cached under `w2` are not reused (ADR-005).
   - `tune_verdict.py` now keeps the current thresholds unless a candidate is strictly better, and warns when the baseline is mostly scorer failures (both warnings fire on `baseline.json`).
-  - Real tuning needs an evaluation run with scores (remaining work: deploy the scorer with a timeout it can meet, re-run the 40 ideas, then tune).
+  - Real tuning needed an evaluation run with scores: that is §6.0.
 
 ### `w2` (`T_go=64, T_no=40, floor=1.0`), on `baseline.json`
 

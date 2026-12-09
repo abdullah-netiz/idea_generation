@@ -16,6 +16,9 @@ async def backend_ready() -> bool:
     try:
         async with httpx.AsyncClient(timeout=2.0) as client:
             resp = await client.get(f"{llama_base_url()}/health")
+            if resp.status_code == 404:
+                # Ollama (GPU, local overlay) has no /health; its OpenAI API lists models.
+                resp = await client.get(f"{llama_base_url()}/v1/models")
             return resp.status_code == 200
     except Exception:
         return False

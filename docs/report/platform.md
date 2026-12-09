@@ -22,7 +22,17 @@ Manifests are structured as `k8s/base` (StatefulSets for `postgres`, `kb-db`, `r
 ## 3. Continuous Integration & Delivery
 
 - **GitHub Actions (`.github/workflows/pr-checks.yml`):** Protected `main` (`strict: true`) and `dev` (`strict: false`) enforce 1 approving review and 7 required checks: `lint`, `typecheck`, `unit-tests`, `ui-tests` (`eslint`, `tsc`, `vitest`), `retrieval-gate` (20-query baseline since 2026-12-07), `docker-build-scan` (finds every `services/*/Dockerfile` and `jobs/*/Dockerfile`, currently 16 images, builds each and fails on a fixable Trivy CRITICAL), and `k8s-validate` (`kustomize` + `kubeconform`). Run `47497423535` on PR `#1` passed all `17/17` jobs green after remediating Trivy CVEs; run `47493311920` captured the failing baseline prior to the Dockerfile/requirements fix.
-- **Jenkins (`Jenkinsfile`, `jenkins/`):** SCM polling every 2 minutes plus a nightly timer. Stages: Checkout → Unit tests (`scripts/test_all.sh --install` in a `python:3.12` container) → Build (tag = commit SHA) → Push (GHCR) → Migrate (`sync_k8s_config.sh`, `apply_k8s.sh`, `run_migrations.sh`) → Deploy → Smoke (`smoke_test.sh`) → Nightly eval (`run_eval.sh`, then `check_eval.sh` against `eval/results/baseline.json`). A failing stage stops the pipeline, and the `post { failure }` block runs `scripts/rollback.sh` when this build had already deployed. **No Jenkins run has been recorded yet** (no green or failing run screenshot), see Known Limits.
+- **Jenkins (`Jenkinsfile`, `jenkins/`):** SCM polling every 2 minutes plus a nightly timer. Stages: Checkout → Unit tests (`scripts/test_all.sh --install` in a `python:3.12` container) → Build (tag = commit SHA) → Push (GHCR) → Migrate (`sync_k8s_config.sh`, `apply_k8s.sh`, `run_migrations.sh`) → Deploy → Smoke (`smoke_test.sh`) → Nightly eval (`run_eval.sh`, then `check_eval.sh` against `eval/results/baseline.json`). A failing stage stops the pipeline, and the `post { failure }` block runs `scripts/rollback.sh` when this build had already deployed.
+- **Jenkins runs (2026-12-07).** Jenkins `2.580.3` (`jenkins/Dockerfile`) ran in rootless Docker on this laptop, on the `kind` network, with the two credentials from `jenkins/README.md` (`ghcr-token`, `kubeconfig-minikube`) set up unattended by an init script; secrets were mounted read-only and never written to the repo. All builds used **`SKIP_TESTS=true`**: the unit tests run in GitHub Actions and were run locally before each commit, and on this machine the test stage would have added a long dependency download on a slow network. Pipeline job `idea-validator` on `chore/audit-fixes`:
+
+| Build | Commit | Result | What happened |
+|---|---|---|---|
+| #1 | `b06b37b` | FAILURE in Push | GHCR answered one image push (`tools`) with `denied`; a manual retry worked. Nothing deployed, so `post` printed "no rollback needed" |
+| #2 | `b06b37b` | FAILURE in Push | Same, on `validators`. Fixed by a retry loop in `scripts/push_images.sh` (`8ed310e`) |
+| #3 | `8ed310e` | FAILURE in Deploy, **rolled back** | 7 deployments could not pull their new images (`401`, anonymous pull: no `imagePullSecrets`); `rollout status` timed out, and `rollback.sh` returned all 14 deployments to the previous images. Fixed in `729f066` |
+| **#4** | **`729f066`** | **SUCCESS** | Build, Push (16 images to GHCR), Migrate, Deploy (14 deployments rolled out), Smoke (`13/13 /ready`, `POST /verdict`, a full validate run through the gateway): **`SMOKE PASSED`** (`jenkins_stage_view.png`, `jenkins_green_console.png`) |
+
+  **Deliberate failing run:** job `idea-validator-failing-demo` built branch `ci/jenkins-failing-demo` (`729f066` plus one commit that raises an error when `services/verdict` starts). Build, Push and Migrate passed; in Deploy the new verdict pod went into `CrashLoopBackOff`, `rollout status` timed out, and `post { failure }` ran `rollback.sh`, which undid all 14 deployments (`rollout undo`) back to `729f066`; `Pipeline failed, nothing promoted` (`jenkins_failing_stage_view.png`, `jenkins_failing_rollback_console.png`). `smoke_test.sh` passed again afterwards. The demo branch was deleted from GitHub after the run and the Jenkins container was stopped, so its SCM polling cannot deploy later pushes.
 
 ## 4. Kubernetes Sizing, Load Test & Network Isolation
 
@@ -54,3 +64,25 @@ Manifests are structured as `k8s/base` (StatefulSets for `postgres`, `kb-db`, `r
 | `redis` | `24m` / `16Mi` | `35m` / `16Mi` | `50m` / `64Mi` | `500m` / `256Mi` |
 
 *Note: All verification passes (`smoke_test.sh`, `netpol_test.sh` blocking `verdict -> example.com` while permitting `tools -> example.com` and `verdict -> tools:8000`, plus `http://localhost:8080/` Ingress HTTP `200`) were re-verified after tuning.*
+
+## 5. Local GPU Path: Ollama for the Hosted LLM and the Scorer (2026-12-07)
+
+The cluster on this laptop is a **rootless** `kind` cluster (rootless Docker, Calico). Two changes moved the language models onto the laptop GPU (an RTX 4000 Ada, 20 GB). Both live only in `k8s/overlays/local`; `k8s/base` is unchanged (Groq and the CPU llama.cpp sidecar).
+
+- **Hosted LLM = local Ollama `qwen2.5:7b-instruct`, not Groq.** The Groq key was rejected (`401`), and on 2026-12-06 Groq's free-tier limits had cost `171/240` scores. Ollama (standalone build in the home directory, no `sudo`, user service, `0.0.0.0:11434`) exposes an OpenAI-compatible API, so only `HOSTED_LLM_BASE_URL`/`HOSTED_LLM_MODEL` change (`hosted-llm-ollama.yaml`). Calls still go through M5 (`kind=llm`): the endpoint `172.18.0.100` is in the M5 allow-list (`config/tools.yaml`, `llm: true`, `timeout_s 120`), and `allow-tools-ollama.yaml` lets only the tools pod reach that address and port.
+- **Scorer v2b on the GPU.** `scorer-gpu-ollama.yaml` points the scorer at the same Ollama (model `scorer-lora:v2`, made from the `model-v2` GGUF) with `LLAMA_MAX_INFLIGHT=3`, and sets **`SCORER_MAX_INFLIGHT=3`** in validators (one process-wide semaphore; before, each request had its own, so the limit was not enforced). `allow-scorer-ollama.yaml` opens only that address to the scorer pod. Per-score p50 latency fell from `4.7 s` (llama.cpp, 4 CPU threads) to `463 ms`; a 40-idea evaluation fell from about 30 to about 5 minutes with `0/240` scorer failures. The CPU fallback (more llama.cpp threads and a CPU limit of 12) was not needed.
+- **Why a bridge container.** Rootless Docker's networks (`172.17.0.0/16`, `172.18.0.0/16`) overlap this laptop's own addresses, so pods cannot reach any host IP. A `socat` user service exposes Ollama on a Unix socket, and a small `alpine/socat` container on the `kind` network at the fixed address `172.18.0.100` forwards TCP to that socket. Setup and limits: `docs/ollama-local.md`.
+
+**Bugs found and fixed on the live cluster (2026-12-07):**
+
+| Problem | Effect | Fix |
+|---|---|---|
+| `k8s/overlays/local` had no `namespace:` | Overlay-only resources (gateway HPA, the Ollama NetworkPolicies) were created in `default`, so they never applied | `namespace: idea-validator` in the overlay; stray objects in `default` deleted |
+| Scorer returned `502` when the hosted fallback failed after a local abstention | One hosted error lost a score the local model had already given | Keep the local abstention (metric reason `hosted_failed_kept_local`) |
+| Ollama has no `/health` | Scorer never became ready | Readiness falls back to `/v1/models` on `404` |
+| Product Hunt API answers only `POST` | Scout got `404` | GraphQL `POST` mode in M5 for allow-listed hosts |
+| Jenkins base image `2.479` too old for the pinned plugins | Jenkins image did not build | `jenkins/jenkins:2.580.3-lts-jdk21` |
+| `scripts/check_eval.sh` changed directory before reading a relative path | The Jenkins nightly evaluation gate could not find its input | Resolve paths against the caller's directory first |
+| Evaluation run ids reused across runs | Per-run budget carried over; 19 ideas failed in one run | UTC stamp in every evaluation run id |
+| GHCR intermittently answers a push with `denied` | Jenkins builds 1 and 2 failed in Push (a different image each time; a manual retry of the same push worked) | `scripts/push_images.sh` retries a push up to 3 times |
+| The seven Part B deployments (`critic`, `gateway`, `ideation`, `orchestrator`, `scorer`, `ui`, `validators`) had no `imagePullSecrets` | The kubelet pulled the private GHCR images anonymously (`401`); earlier deploys only worked because images were side-loaded into kind. Jenkins build 3 timed out on exactly these seven and rolled back | `imagePullSecrets: ghcr-pull` added to all seven |

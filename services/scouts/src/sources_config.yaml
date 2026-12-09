@@ -52,3 +52,15 @@ reddit:
     - SaaS
   page_size: 100
   max_pages: 5
+devto:
+  articles_url: https://dev.to/api/articles   # official Forem API, free, no key
+  per_page: 100
+  max_pages_per_tag: 3
+  tags:
+    - startup
+    - saas
+    - sideprojects
+    - productivity
+    - webdev
+    - showdev
+    - discuss

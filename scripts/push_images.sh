@@ -15,7 +15,14 @@ while IFS= read -r dir; do
   name="$(basename "$dir")"
   img="$(image_for "$name" "$TAG")"
   log "pushing $img"
-  docker push "$img"
+  # GHCR sometimes answers a manifest upload with "denied" although the same push
+  # succeeds a moment later (seen in Jenkins builds 1 and 2): retry before failing.
+  for attempt in 1 2 3; do
+    if docker push "$img"; then break; fi
+    [ "$attempt" -lt 3 ] || die "push of $img failed 3 times"
+    log "push of $img failed (attempt $attempt), retrying in $((attempt * 10)) s"
+    sleep $((attempt * 10))
+  done
   n=$((n + 1))
 done < <(discover_components)
 [ "$n" -gt 0 ] || die "nothing to push"

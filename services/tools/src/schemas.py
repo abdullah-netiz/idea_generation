@@ -17,6 +17,9 @@ class FetchRequest(BaseModel):
     params: dict[str, str | int | float | bool] = {}
     headers: dict[str, str] = {}
     llm_payload: dict[str, Any] | None = None
+    # GraphQL read query ({"query": ..., "variables": {...}}), sent as a JSON POST. Only for
+    # kind=json and only to hosts marked `graphql: true` in config/tools.yaml.
+    graphql: dict[str, Any] | None = None
 
     @model_validator(mode="after")
     def _llm_payload_rule(self) -> "FetchRequest":
@@ -24,6 +27,11 @@ class FetchRequest(BaseModel):
             raise ValueError("kind=llm requires llm_payload")
         if self.kind != "llm" and self.llm_payload is not None:
             raise ValueError("llm_payload is only allowed with kind=llm")
+        if self.graphql is not None:
+            if self.kind != "json":
+                raise ValueError("graphql is only allowed with kind=json")
+            if not isinstance(self.graphql.get("query"), str) or not self.graphql["query"]:
+                raise ValueError("graphql needs a non-empty 'query' string")
         return self
 
 

@@ -3,11 +3,11 @@
 The token itself is attached by M5 (tools pod), which alone holds PRODUCTHUNT_TOKEN. The source
 runs when PRODUCTHUNT_ENABLED=1 (set on the scout-producthunt CronJob, which never gets the
 secret) or when PRODUCTHUNT_TOKEN is in this pod's environment (docker compose passes .env).
-M5's /fetch has no POST body for kind=json, so the GraphQL query is sent as GET query
-parameters (`query`, `variables`).
+The API accepts GraphQL only as a POST (a GET returns 404), so the query goes to M5 as
+`graphql={"query", "variables"}`; M5 POSTs it because api.producthunt.com is marked
+`graphql: true` in config/tools.yaml.
 """
 
-import json
 import logging
 import os
 from collections.abc import AsyncIterator
@@ -90,8 +90,7 @@ class ProductHuntSource(HttpSource):
             if query:
                 variables["topic"] = query
             data = await self.get_json(
-                cfg["graphql_url"],
-                {"query": POSTS_QUERY, "variables": json.dumps(variables)},
+                cfg["graphql_url"], graphql={"query": POSTS_QUERY, "variables": variables}
             )
             posts = ((data or {}).get("data") or {}).get("posts") or {}
             for edge in posts.get("edges") or []:

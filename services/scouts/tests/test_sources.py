@@ -4,8 +4,9 @@ import httpx
 import pytest
 import respx
 from common.http import ServiceError
-from scout_helpers import TOOLS_URL, fixture, tools_client, tools_handler
+from scout_helpers import TOOLS_URL, fixture, m5_response, tools_client, tools_handler
 from src.sources import (
+    DevToSource,
     GitHubSource,
     HackerNewsSource,
     ProductHuntSource,
@@ -149,12 +150,17 @@ async def test_producthunt_without_token_yields_nothing(monkeypatch):
 @respx.mock
 async def test_producthunt_with_token(monkeypatch):
     monkeypatch.setenv("PRODUCTHUNT_TOKEN", "set-in-tools-pod")
+    calls: list[dict] = []
     respx.post(f"{TOOLS_URL}/fetch").mock(
-        side_effect=tools_handler(lambda u, p: fixture("producthunt_posts.json"))
+        side_effect=tools_handler(lambda u, p: fixture("producthunt_posts.json"), calls)
     )
     cfg = {"graphql_url": "https://api.producthunt.com/v2/api/graphql", "max_pages": 2}
-    items = await collect(ProductHuntSource(tools_client(), cfg))
+    items = await collect(ProductHuntSource(tools_client(), cfg), since=date(2025, 1, 1))
     assert [i.title for i in items] == ["MeetSlot", "ReceiptSnap"]
+    # the query goes to M5 as a GraphQL body (M5 POSTs it), not as GET params
+    assert calls[0]["params"] == {}
+    assert "posts(order: NEWEST" in calls[0]["graphql"]["query"]
+    assert calls[0]["graphql"]["variables"]["postedAfter"] == "2025-01-01T00:00:00Z"
     assert items[0].url == "https://meetslot.example.com?ref=producthunt"
     assert items[1].url == "https://www.producthunt.com/posts/receiptsnap"
     assert items[0].extra["topics"] == ["Education", "Productivity"]
@@ -226,3 +232,55 @@ async def test_upstream_status_in_envelope_raises_source_error():
     )
     with pytest.raises(SourceError):
         await collect(YCSource(tools_client(), {"companies_url": "https://yc-oss.github.io/x"}))
+
+
+DEVTO_CFG = {
+    "articles_url": "https://dev.to/api/articles",
+    "per_page": 100,
+    "max_pages_per_tag": 2,
+    "tags": ["startup", "productivity"],
+}
+
+
+@respx.mock
+async def test_devto_articles_parsed_filtered_and_deduped():
+    calls: list[dict] = []
+    respx.post(f"{TOOLS_URL}/fetch").mock(
+        side_effect=tools_handler(lambda u, p: fixture("devto_articles.json"), calls)
+    )
+    items = await collect(DevToSource(tools_client(), DEVTO_CFG), since=date(2025, 1, 1))
+
+    # untitled article dropped, pre-`since` article skipped, the same ids on the second tag
+    # are not yielded twice
+    assert [i.external_id for i in items] == ["9000001", "9000004"]
+    first = items[0]
+    assert first.source == "devto"
+    assert first.kind == "post"
+    assert first.url == "https://dev.to/example/invoice-reminders-1a2b"
+    assert first.extra["canonical_url"] == "https://blog.example.com/invoice-reminders"
+    assert first.published_at == "2025-11-04"
+    assert first.points == 40
+    assert first.extra["tags"] == ["startup", "sideprojects"]
+    # one request per tag (a short page ends paging), all as kind=json through M5
+    assert [c["params"]["tag"] for c in calls] == ["startup", "productivity"]
+    assert all(c["kind"] == "json" and c["params"]["per_page"] == "100" for c in calls)
+
+
+@respx.mock
+async def test_devto_query_overrides_tags_and_limit_stops():
+    calls: list[dict] = []
+    respx.post(f"{TOOLS_URL}/fetch").mock(
+        side_effect=tools_handler(lambda u, p: fixture("devto_articles.json"), calls)
+    )
+    items = await collect(DevToSource(tools_client(), DEVTO_CFG), query="saas", limit=1)
+    assert len(items) == 1
+    assert [c["params"]["tag"] for c in calls] == ["saas"]
+
+
+@respx.mock
+async def test_devto_error_status_raises_source_error():
+    respx.post(f"{TOOLS_URL}/fetch").mock(
+        side_effect=tools_handler(lambda u, p: m5_response(u, {"error": "x"}, status=503))
+    )
+    with pytest.raises(SourceError):
+        await collect(DevToSource(tools_client(), DEVTO_CFG))

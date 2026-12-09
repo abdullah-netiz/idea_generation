@@ -1,0 +1,35 @@
+{
+  "started": "2026-12-07T19:01:09+0500",
+  "steps": [
+    {
+      "hours_per_week": 8,
+      "weeks": 12,
+      "team": 1,
+      "goal": "startup",
+      "step": "profile",
+      "t": "19:01:12"
+    },
+    {
+      "card": "PIVOTBORDERLINE\nVersion 1 \u2014 Score: 73.9 / 100\n\nConfidence: 0.89 | Sources: 18 (5 platforms) | Weakest: demand_pain\n\nHard Gates\nEvidence: pass\nFeasibility: pass\nRisk: pass\nDuplicate: pass\nSensitivity Flips (2/14)\ndemand_pain weight \u221220% \u2192 GO (75.0)\ndemand_pain score +1 (2.84\u21923.84) \u2192 GO (78.9)\nSix Dimensions\ndemand_pain (weight 25%)\n2.8 / 5 (conf 0.75)\n\nThe evidence mentions a second-hand marketplace for Czech listings, but it does not specifically address the pain points of a university-specific second-hand textbook marketplace. The pain of finding second-hand listings is mentioned, but not in the context of the specific idea. [Evidence: card_2d3c7851#c0]\n\nChallenge\ncompetition (weight 20%)\n4.3 / 5 (conf 0.85)\n\nThe idea faces moderate competition, with several existing marketplaces and platforms that offer similar functionalities. However, the niche of a university-specific second-hand te",
+      "step": "u6b_verdict_card",
+      "t": "19:01:30"
+    },
+    {
+      "text": "What Would Make This GO? (U7)\nraise demand_pain 2.84\u21924.34 \u2192 81.4 (GO)\nApply\nraise differentiation 2.98\u21924.98 \u2192 81.9 (GO)\nApply\nraise competition 4.32\u21924.82 \u2192 75.9 (GO)\nApply",
+      "step": "u7_options",
+      "t": "19:01:30"
+    },
+    {
+      "card": "GOSTABLE\nVersion 2 \u2014 Score: 81.4 / 100\n\nConfidence: 0.89 | Sources: 18 (5 platforms) | Weakest: differentiation\n\nHard Gates\nEvidence: pass\nFeasibility: pass\nRisk: pass\nDuplicate: pass\nSix Dimensions\ndemand_pain (weight 25%)\n4.3 / 5 (conf 0.75)\n\nThe evidence mentions a second-hand marketplace for Czech listings, but it does not specifically address the pain points of a university-specific second-hand textbook marketplace. The pain of finding second-hand listings is mentioned, but not in the context of the specific idea. [Evidence: card_2d3c7851#c0]\n\nChallenge\ncompetition (weight 20%)\n4.3 / 5 (conf 0.85)\n\nThe idea faces moderate competition, with several existing marketplaces and platforms that offer similar functionalities. However, the niche of a university-specific second-hand textbook marketplace is not heavily saturated, and there are no direct competitors in the evidence provided. [E",
+      "changed": true,
+      "step": "u7_whatif",
+      "t": "19:01:32"
+    },
+    {
+      "card": "GOSTABLE\nVersion 3 \u2014 Score: 81.4 / 100\n\nConfidence: 0.89 | Sources: 18 (5 platforms) | Weakest: differentiation\n\nHard Gates\nEvidence: pass\nFeasibility: pass\nRisk: pass\nDuplicate: pass\nSix Dimensions\ndemand_pain (weight 25%)\n4.3 / 5 (conf 0.75)\n\nThe evidence mentions a second-hand marketplace for Czech listings, but it does not specifically address the pain points of a university-specific second-hand textbook marketplace. The pain of finding second-hand listings is mentioned, but not in the context of the specific idea. [Evidence: card_2d3c7851#c0]\n\nChallenge\ncompetition (weight 20%)\n4.3 / 5 (conf 0.85)\n\nThe idea faces moderate competition, with several existing marketplaces and platforms that offer similar functionalities. However, the niche of a university-specific second-hand textbook marketplace is not heavily saturated, and there are no direct competitors in the evidence provided. [E",
+      "changed": true,
+      "step": "u8_challenge",
+      "t": "19:01:36"
+    }
+  ]
+}

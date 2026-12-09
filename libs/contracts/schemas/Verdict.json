@@ -378,6 +378,11 @@
     "n_platforms": {
       "title": "N Platforms",
       "type": "integer"
+    },
+    "cache_hit": {
+      "default": false,
+      "title": "Cache Hit",
+      "type": "boolean"
     }
   },
   "required": [

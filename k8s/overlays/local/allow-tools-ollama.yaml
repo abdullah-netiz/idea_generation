@@ -1,0 +1,18 @@
+# Local overlay only: M5 (tools) may call the Ollama bridge on the kind docker network
+# (172.18.0.100:11434, a socat container that forwards to Ollama on the host GPU; see
+# docs/ollama-local.md). allow-tools-egress excludes private ranges, so this is a separate,
+# single-address rule. Other pods still have no route out.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-tools-ollama
+spec:
+  podSelector:
+    matchLabels:
+      app: tools
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock: {cidr: 172.18.0.100/32}
+      ports:
+        - {protocol: TCP, port: 11434}

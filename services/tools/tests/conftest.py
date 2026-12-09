@@ -15,7 +15,7 @@ TEST_CONFIG = {
     "domains": {
         "example.com": {"rate_per_s": 100, "burst": 100, "robots": True},
         "api.github.com": {"rate_per_s": 100, "burst": 100, "robots": False},
-        "api.producthunt.com": {"rate_per_s": 100, "burst": 100, "robots": False},
+        "api.producthunt.com": {"rate_per_s": 100, "burst": 100, "robots": False, "graphql": True},
         "oauth.reddit.com": {"rate_per_s": 100, "burst": 100, "robots": False},
         "slow.example.org": {"rate_per_s": 0.01, "burst": 1, "robots": False},
         "api.groq.com": {"rate_per_s": 100, "burst": 100, "robots": False, "llm": True},
