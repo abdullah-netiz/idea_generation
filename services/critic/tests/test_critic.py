@@ -170,3 +170,20 @@ def test_approval_policy_thresholds() -> None:
         "/approval-policy", json={"estimate_usd": 0.15, "spent_usd": 0.15, "approved": True}
     ).json()
     assert deny["decision"] == "deny"
+
+
+@respx.mock
+def test_check_asks_kb_for_the_quote_that_matches_the_claim(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The critic must judge a claim against the part of the chunk it is about (2026-12-10 bug)."""
+    monkeypatch.setenv("KB_URL", "http://kb.test:8000")
+    ev = respx.get("http://kb.test:8000/evidence/card_1%23c0").mock(
+        return_value=httpx.Response(404, json={"error": "not_found"})
+    )
+    claim = "Shire already integrates staff scheduling and inventory"
+    c = TestClient(app)
+    resp = c.post("/check", json={"claims": [{"text": claim, "evidence_ids": ["card_1#c0"]}]})
+    assert resp.status_code == 200
+    assert ev.called
+    assert ev.calls[0].request.url.params["q"] == claim

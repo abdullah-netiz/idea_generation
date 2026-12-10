@@ -12,7 +12,7 @@ from contracts import EvidenceItem, IdeaCard
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from .retrieval import QUOTE_MAX_CHARS, Doc, best_quote, docs_from_cards
+from .retrieval import QUOTE_MAX_CHARS, Doc, best_quote, docs_from_cards, query_terms
 
 CARD_FIELDS = (
     "id, name, summary, problem, customer, niche_tags, stage, funding_usd, source, url, "
@@ -30,7 +30,9 @@ class Repo(Protocol):
 
     async def get_card(self, card_id: str) -> IdeaCard | None: ...
 
-    async def get_evidence(self, evidence_id: str) -> EvidenceItem | None: ...
+    async def get_evidence(
+        self, evidence_id: str, query: str | None = None
+    ) -> EvidenceItem | None: ...
 
     async def coverage(self) -> dict[str, Any]: ...
 
@@ -73,7 +75,7 @@ class PgRepo:
         data["niche_tags"] = list(data.get("niche_tags") or [])
         return IdeaCard.model_validate(data)
 
-    async def get_evidence(self, evidence_id: str) -> EvidenceItem | None:
+    async def get_evidence(self, evidence_id: str, query: str | None = None) -> EvidenceItem | None:
         async with self.engine.connect() as conn:
             row = (
                 await conn.execute(
@@ -91,7 +93,7 @@ class PgRepo:
         return EvidenceItem(
             evidence_id=m["chunk_id"],
             card_id=m["card_id"],
-            quote=best_quote(m["text"], [], QUOTE_MAX_CHARS),
+            quote=best_quote(m["text"], query_terms(query or ""), QUOTE_MAX_CHARS),
             source=m["source"],
             url=m["url"],
             published_at=m["published_at"],
@@ -201,14 +203,14 @@ class InMemoryRepo:
             return None
         return IdeaCard.model_validate({k: v for k, v in card.items() if k != "platforms"})
 
-    async def get_evidence(self, evidence_id: str) -> EvidenceItem | None:
+    async def get_evidence(self, evidence_id: str, query: str | None = None) -> EvidenceItem | None:
         d = self.docs.get(evidence_id)
         if d is None:
             return None
         return EvidenceItem(
             evidence_id=d.chunk_id,
             card_id=d.card_id,
-            quote=best_quote(d.text, [], QUOTE_MAX_CHARS),
+            quote=best_quote(d.text, query_terms(query or ""), QUOTE_MAX_CHARS),
             source=d.source,
             url=d.url,  # type: ignore[arg-type]
             published_at=d.published_at,
