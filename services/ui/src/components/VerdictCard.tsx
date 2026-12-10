@@ -3,7 +3,7 @@ import type { Verdict } from "../types/contracts";
 interface Props {
   verdict: Verdict;
   onApplyWhatIf?: (changeIndex: number) => void;
-  onChallenge?: (claim: string) => void;
+  onChallenge?: (claim: string, dimension: string) => void;
 }
 
 export function InsufficientEvidence({ verdict }: { verdict: Verdict }) {
@@ -103,7 +103,7 @@ export function VerdictCard({ verdict, onApplyWhatIf, onChallenge }: Props) {
               <button
                 className="btn secondary"
                 style={{ fontSize: "0.78rem", padding: "0.25rem 0.6rem" }}
-                onClick={() => onChallenge(ds.reason)}
+                onClick={() => onChallenge(ds.reason, ds.dimension)}
               >
                 Challenge
               </button>

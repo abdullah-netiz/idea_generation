@@ -191,8 +191,8 @@ function ValidatePage() {
           }
           onChallenge={
             ideaId
-              ? async (claim) => {
-                  const v2 = await api.challenge(ideaId, claim);
+              ? async (claim, dimension) => {
+                  const v2 = await api.challenge(ideaId, claim, dimension);
                   setVerdict(v2);
                 }
               : undefined
