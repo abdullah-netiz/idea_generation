@@ -1,7 +1,10 @@
 """CLI: python -m src.cli run --source <hn|github|yc|producthunt|reddit|devto|all>
 [--since YYYY-MM-DD] [--limit N] [--query TEXT] [--data-dir /data]
 
-Exit code 0 when at least one source succeeded, 1 when every source failed.
+Exit code 0 when at least one source succeeded or fetched items before failing (a partial
+run: the items are written and the error is reported in its result line), 1 only when every
+source failed without fetching anything. A partial run must not exit 1: Kubernetes would
+retry the whole Job and repeat every request that already succeeded.
 """
 
 import argparse
@@ -16,8 +19,13 @@ from pathlib import Path
 from common.logging import setup_logging
 from common.tracing import drain_background_traces
 
-from .runner import run
+from .runner import RunResult, run
 from .sources import SOURCE_CLASSES
+
+
+def exit_code(results: list[RunResult]) -> int:
+    """0 if any source succeeded or fetched something before failing, else 1."""
+    return 0 if any(r.errors == 0 or r.fetched > 0 for r in results) else 1
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -45,7 +53,7 @@ async def _main(args: argparse.Namespace) -> int:
     for res in results:
         print(json.dumps(asdict(res)), flush=True)
     await drain_background_traces()
-    return 0 if any(r.errors == 0 for r in results) else 1
+    return exit_code(results)
 
 
 def main(argv: list[str] | None = None) -> int:

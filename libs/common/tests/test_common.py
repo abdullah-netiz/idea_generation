@@ -243,3 +243,19 @@ def test_create_app_validation_error_with_value_error():
     r = c.post("/items", json={"x": -1})
     assert r.status_code == 422
     assert r.json()["error"] == "invalid_input"
+
+
+def test_verdict_key_differs_for_different_profiles_same_version():
+    # eval job: every labelled idea is sent as one user with profile_version 1; L21 and L22
+    # are the same idea at 20 h and 200 h and must not share a cached verdict
+    from common.cache import profile_fingerprint
+
+    p20 = {"user_id": "eval_user", "hours_per_week": 2, "weeks_available": 10, "team_size": 1}
+    p200 = {"user_id": "eval_user", "hours_per_week": 5, "weeks_available": 10, "team_size": 4}
+    a = verdict_key("idea", "eval_user", 1, "r", "e", "w", profile_fingerprint(p20))
+    b = verdict_key("idea", "eval_user", 1, "r", "e", "w", profile_fingerprint(p200))
+    assert a != b
+    # user_id / profile_version do not change the fingerprint (they are already in the key)
+    assert profile_fingerprint(p20) == profile_fingerprint(
+        {**p20, "user_id": "x", "profile_version": 9}
+    )

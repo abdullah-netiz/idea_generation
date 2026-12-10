@@ -28,6 +28,18 @@ def normalise_idea(text: str) -> str:
     return " ".join(text.lower().split())
 
 
+def profile_fingerprint(profile: dict[str, Any] | None) -> str:
+    """Short hash of the profile fields that change a verdict (not user_id / profile_version).
+
+    Two requests with the same user and profile_version can still carry different profiles
+    (the evaluation job sends every labelled idea as one user), so cache keys use this.
+    """
+    if not profile:
+        return "none"
+    fields = {k: v for k, v in profile.items() if k not in ("user_id", "profile_version")}
+    return sha1(json.dumps(fields, sort_keys=True, default=str))[:12]
+
+
 def verdict_key(
     idea_text: str,
     profile_id: str,
@@ -35,11 +47,13 @@ def verdict_key(
     rubrics_version: str,
     engine_version: str,
     weights_version: str,
+    profile_fp: str = "",
 ) -> str:
-    return (
+    key = (
         f"verdict:{sha1(normalise_idea(idea_text))[:16]}:{profile_id}:{profile_version}:"
         f"{rubrics_version}:{engine_version}:{weights_version}"
     )
+    return f"{key}:{profile_fp}" if profile_fp else key
 
 
 def search_key(request: dict[str, Any], index_version: str) -> str:
