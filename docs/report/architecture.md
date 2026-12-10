@@ -51,18 +51,21 @@ flowchart TB
     M6i --> Raw
 ```
 
-## Module Catalogue
+## Modules
 
-| Module | Service / Job | Owner | Role |
+| Module | Code | Owner | Role |
 |---|---|---|---|
-| Shared Contracts & Common | `libs/contracts`, `libs/common` | A | Pydantic v2 schemas (`extra="forbid"`, JSON schema export), `create_app`, `ServiceClient`, `Tracer`, `Budget`, `LLMClient`, `cache`, `replay` |
-| M2 Profile, Session & Cache | `services/profile` | A | Layered FastAPI backend (routes → services → repositories), Alembic migrations on `postgres`, versioned profiles, ideas, runs, verdicts, cache stats |
-| M4 Scouts | `services/scouts` | A | On-demand `POST /scout` + CronJobs (HN, GitHub, YC, optional Product Hunt/Reddit), source isolation, all HTTP via M5 |
-| M5 Tool Layer | `services/tools` | A | Single internet egress (`POST /fetch`): allow-list, per-run page budget, Redis cache, `robots.txt`, Redis token-bucket rate limit, retries, prompt-injection sanitiser |
-| M6 Knowledge Base | `services/kb` | A | Hybrid search (`pgvector` HNSW + `tsvector` GIN → RRF k=60 → cross-encoder rerank), Redis query cache keyed by `index_version`, evidence citations |
-| M6i Ingestion | `jobs/ingestion` | A | Normalise → URL/name/embedding dedupe → 350-word chunking (50 overlap) → batch embed via M6 → idempotent upsert |
-| M7 Niche & Trend Analyst | `services/analyst` | A | Batch HDBSCAN/KMeans clustering + c-TF-IDF naming + 6-month trend slopes + unmet-need gap detection (`src.cluster`), `POST /features` |
-| M11 Verdict Engine | `services/verdict` | A | Pure deterministic engine (`gates` → `scoring` → `confidence` → `thresholds` → `sensitivity` → `whatif`) |
-| M13 AgenticOps | `services/agentops`, `jobs/evaluation` | A | Trace store + step tree, cost/budget inspection, prompt/rubric registry + diff, drift reports (PSI + freshness + niche delta), Prometheus-fed dashboard, evaluation harness, behaviour harness |
-| M14 Platform | `k8s/`, `.github/workflows/`, `Jenkinsfile`, `docker-compose.yml` | A | Multi-stage non-root Dockerfiles, Kustomize manifests, Calico default-deny NetworkPolicies, GitHub Actions PR gates, Jenkins pipeline |
-| M1, M3, M8, M9, M10, M10t, M12 | `services/{gateway,ui,orchestrator,ideation,validators,scorer,critic}`, `jobs/finetune` | B | Gateway + React UI, orchestrator state machines, ideation debate, six parallel scorer calls (one per dimension, ADR-005), QLoRA scorer + fine-tuning pipeline, critic and guardrails |
+| Contracts & common | `libs/contracts`, `libs/common` | A | Pydantic schemas (JSON-schema export); service client, tracer, budget, LLM client, cache keys, replay |
+| M1 Gateway & UI | `services/gateway`, `services/ui` | B | JWT auth, rate limits, input rail, SSE pass-through; React UI (profile, discover, run timeline, verdict card, compare) |
+| M2 Profile | `services/profile` | A | Versioned profiles, ideas, runs, verdicts (Postgres, Alembic) |
+| M3 Orchestrator | `services/orchestrator` | B | Async state machines for Validate and Discover, budget pause/approve, challenge and what-if |
+| M4 Scouts | `services/scouts` | A | One CronJob per source; every request through M5 |
+| M5 Tool layer | `services/tools` | A | Only internet egress: allow-list, `robots.txt`, rate limits, page budget, cache, injection sanitiser, LLM calls |
+| M6 / M6i KB | `services/kb`, `jobs/ingestion` | A | Normalise, dedupe, chunk, embed; hybrid search (pgvector + tsvector, RRF, cross-encoder rerank) |
+| M7 Analyst | `services/analyst` | A | Clustering into niches, c-TF-IDF names, trend slopes, gaps, `POST /features` |
+| M8 Ideation | `services/ideation` | B | Ideator / Skeptic debate, clone filter, challenge objections |
+| M9 / M10 / M10t | `services/validators`, `services/scorer`, `jobs/finetune` | B | Six parallel rubric scorers; fine-tuned GGUF scorer with hosted fallback; QLoRA pipeline |
+| M11 Verdict | `services/verdict` | A | Deterministic gates, weighted score, confidence, sensitivity, what-if |
+| M12 Critic | `services/critic` | B | Claim checks against KB evidence, input and output rails |
+| M13 AgenticOps | `services/agentops`, `jobs/evaluation` | A | Traces, cost, registry, drift, dashboard, evaluation harness |
+| M14 Platform | `k8s/`, `Jenkinsfile`, `.github/workflows/` | A | Dockerfiles, Kustomize, NetworkPolicies, CI/CD |
