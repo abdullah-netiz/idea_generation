@@ -383,6 +383,19 @@ def test_restates_claim_detects_echo_of_challenged_claim() -> None:
     real = "BroodMinder and Arnia already sell hive humidity sensors to hobby beekeepers."
     assert restates_claim(echo, claim)
     assert not restates_claim(real, claim)
+    # A real rebuttal from the live run reuses most of the claim's words and must be kept.
+    restaurant = (
+        "The idea addresses a documented gap in the market by integrating online ordering, "
+        "inventory forecasting, and staff shift scheduling into one platform, which is not "
+        "currently available as a single solution. This aligns with the evidence that existing "
+        "products like Marble and Shire are replacing disconnected point solutions."
+    )
+    rebuttal = (
+        "Shire already integrates online ordering, inventory forecasting, and staff shift "
+        "scheduling into one platform."
+    )
+    assert not restates_claim(rebuttal, restaurant)
+    assert restates_claim(restaurant.split(". ")[0] + ".", restaurant)
     assert not restates_claim(echo, None)
 
 

@@ -342,10 +342,14 @@ def _content_words(text: str) -> set[str]:
     return {w for w in re.findall(r"[a-z0-9]+", text.lower()) if len(w) > 2}
 
 
-def restates_claim(objection: str, claim: str | None, *, threshold: float = 0.6) -> bool:
-    """True if an objection only repeats the challenged claim (most of its words are the claim's).
+def restates_claim(objection: str, claim: str | None, *, threshold: float = 0.95) -> bool:
+    """True if an objection only echoes the challenged claim (almost all its words are the claim's).
 
-    Such an "objection" argues for the claim, not against it, so it must not lower a score.
+    An echo argues for the claim, not against it, so it must not lower a score. The threshold is
+    high on purpose: a real rebuttal reuses the claim's nouns too (live, "Shire already
+    integrates online ordering, inventory forecasting and staff scheduling" shares 86% of its
+    words with the claim it rebuts). Paraphrases that still agree with the claim are left to the
+    Critic, which checks each objection against its evidence.
     """
     if not claim:
         return False
