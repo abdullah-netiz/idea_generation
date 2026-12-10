@@ -84,10 +84,10 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ change_index }),
     }),
-  challenge: (ideaId: string, claim: string) =>
+  challenge: (ideaId: string, claim: string, dimension?: string) =>
     apiFetch<Verdict>(`/ideas/${ideaId}/challenge`, {
       method: "POST",
-      body: JSON.stringify({ claim }),
+      body: JSON.stringify({ claim, dimension }),
     }),
   listIdeas: () => apiFetch<Idea[]>("/ideas"),
   listVersions: (ideaId: string) =>

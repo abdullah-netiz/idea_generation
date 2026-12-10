@@ -1,88 +1,48 @@
-# Platform, Containers, Kubernetes & CI/CD (M14)
+# Platform: Containers, Kubernetes and CI/CD (M14)
 
-## 1. Containers & Local Docker Compose
+## 1. Containers and Kubernetes
 
-Every service and job follows `services/_template/Dockerfile`: a two-stage build on `python:3.12.8-slim` (`builder` compiles wheels; runtime image installs `/wheels` without build tools, runs as non-root `uid 10001`, bakes `GIT_SHA` and `BUILD_TIME`, sets `PYTHONUNBUFFERED=1`, and probes `/health`).
+Every service and job uses a two-stage Dockerfile on `python:3.12.8-slim` (wheels built in the first stage; runtime runs as non-root uid `10001`, has no build tools, bakes `GIT_SHA`, probes `/health`, runs `apt-get upgrade` to clear Debian CRITICAL CVEs). `kb` uses CPU-only `torch 2.6.0` and bakes its two models into the image, so no pod needs the internet except M5. Data tier: `postgres` (M2, M13), `kb-db` (pgvector, M6/M7), `redis` (caches, budgets).
 
-- **SELinux compatibility:** `docker-compose.yml` uses `:ro,z` on `./config:/app/config` mounts so non-root uid `10001` containers can read host config files on SELinux-enforcing Linux hosts.
-- **CPU-only model packaging (`services/kb`):** `torch==2.6.0+cpu` on Linux + `sentence-transformers==5.6.0` keeps `kb` free of Trivy `CRITICAL` CVEs (patched from `torch==2.5.1+cpu` / `3.3.1`, initial image measured at `2.33 GB` on `2.5.1+cpu`) and pre-bakes `BAAI/bge-small-en-v1.5` and `cross-encoder/ms-marco-MiniLM-L-6-v2` into `/app/models-cache` so pods never need internet access. Runtime stages across all Dockerfiles also run `apt-get upgrade` on `python:3.12.8-slim` to clear Debian OS `CRITICAL` CVEs (`libgnutls30`, `libssl3`, `perl-base`).
-- **Data tier:** Separate `postgres` (`postgres:16-alpine`, M2 + M13 summary tables) and `kb-db` (`pgvector/pgvector:0.7.4-pg16`, M6 + M7 vectors/TSV/clusters) instances plus `redis:7-alpine` (M5/M6 caching + M3/M13 per-run budget hashes).
+`k8s/base` holds StatefulSets for the three stores, Deployments and Services for the 14 services, migration Jobs, a model-import Job, CronJobs (`scout-*`, `ingestion`, `analyst-cluster`, `drift`) and an Ingress (`/api/*` → gateway, `/` → UI). `k8s/overlays/local` adds the GPU path (§3), a gateway HPA and single replicas. The cluster is `kind` with Calico (default CNI disabled) and ingress-nginx.
 
-## 2. Kubernetes & Network Isolation (`k8s/`)
+**NetworkPolicies:** default deny for all ingress and egress in the namespace; DNS only to kube-dns; service-to-service traffic only along explicit tier rules; **internet egress (80/443, private ranges excluded) only for `tools` (M5)**; separate narrow rules for model import, ingress, monitoring and the Ollama bridge (only `tools` and `scorer` may reach `172.18.0.100:11434`). `scripts/netpol_test.sh` checks that `verdict → example.com` is blocked while `tools → example.com` and `verdict → tools:8000` work.
 
-Manifests are structured as `k8s/base` (StatefulSets for `postgres`, `kb-db`, `redis`; Deployments + Services for all 14 services; Alembic migration Jobs; `model-import`, `scout-*`, `ingestion`, `analyst-cluster`, `drift`, `eval-job` Jobs/CronJobs; Nginx `Ingress` routing `/api/*` → `gateway` and `/` → `ui`) and `k8s/overlays/local` (`imagePullPolicy: IfNotPresent`, single-replica defaults). Both `scripts/minikube_up.sh` (Minikube + Calico) and `scripts/kind_up.sh` + `scripts/kind_load.sh` (`kind` with `disableDefaultCNI: true` + Calico `v3.33.1`, per Project Guide §4.3) are provided.
+## 2. Requests and Limits: How They Were Measured
 
-**Calico Default-Deny NetworkPolicies (`k8s/base/network/`):**
-1. `default-deny.yaml` blocks all ingress and egress for pods in namespace `idea-validator` except explicitly permitted policies.
-2. `allow-dns.yaml` allows UDP/TCP port 53 to `kube-dns` only.
-3. `allow-internal.yaml` restricts intra-namespace service-to-service traffic to explicit tier rules.
-4. `allow-tools-egress.yaml` grants public internet egress (`ports 80/443`, excluding RFC1918/link-local CIDRs) **only** to `app=tools` (`M5`), enforcing air-gapped internet isolation for all other services.
-5. `allow-model-import-egress.yaml`, `allow-ingress-controller.yaml`, `allow-monitoring.yaml`, and `ui-to-gateway.yaml` scope model-loading jobs, ingress traffic, Prometheus scraping, and UI→Gateway calls.
+A load test (`scripts/load.sh`: 20 validate runs through the gateway, 5 at a time, CPU scorer) sampled `kubectl top pods` every 10 s (`323` samples, `eval/results/kubectl_top.csv`): `20/20` runs succeeded, p50 `43.5 s`, p95 `52.1 s`. Requests were set near the observed p50, limits above the observed peak with headroom. Three bottlenecks came out of it: `kb` was OOM-killed under 7 concurrent CPU searches (fixed by a lock around the embedder and reranker, 2 BLAS threads and a `3 Gi` limit); `orchestrator` sat at its `500m` CPU limit (raised to `1000m`); the CPU scorer needed ~35 s on long prompts against a 20 s timeout (shorter prompts, a score cache, `120 s` timeout).
 
-## 3. Continuous Integration & Delivery
-
-- **GitHub Actions (`.github/workflows/pr-checks.yml`):** Protected `main` (`strict: true`) and `dev` (`strict: false`) enforce 1 approving review and 7 required checks: `lint`, `typecheck`, `unit-tests`, `ui-tests` (`eslint`, `tsc`, `vitest`), `retrieval-gate` (20-query baseline since 2026-12-07), `docker-build-scan` (finds every `services/*/Dockerfile` and `jobs/*/Dockerfile`, currently 16 images, builds each and fails on a fixable Trivy CRITICAL), and `k8s-validate` (`kustomize` + `kubeconform`). Run `47497423535` on PR `#1` passed all `17/17` jobs green after remediating Trivy CVEs; run `47493311920` captured the failing baseline prior to the Dockerfile/requirements fix.
-- **Jenkins (`Jenkinsfile`, `jenkins/`):** SCM polling every 2 minutes plus a nightly timer. Stages: Checkout → Unit tests (`scripts/test_all.sh --install` in a `python:3.12` container) → Build (tag = commit SHA) → Push (GHCR) → Migrate (`sync_k8s_config.sh`, `apply_k8s.sh`, `run_migrations.sh`) → Deploy → Smoke (`smoke_test.sh`) → Nightly eval (`run_eval.sh`, then `check_eval.sh` against `eval/results/baseline.json`). A failing stage stops the pipeline, and the `post { failure }` block runs `scripts/rollback.sh` when this build had already deployed.
-- **Jenkins runs (2026-12-07).** Jenkins `2.580.3` (`jenkins/Dockerfile`) ran in rootless Docker on this laptop, on the `kind` network, with the two credentials from `jenkins/README.md` (`ghcr-token`, `kubeconfig-minikube`) set up unattended by an init script; secrets were mounted read-only and never written to the repo. All builds used **`SKIP_TESTS=true`**: the unit tests run in GitHub Actions and were run locally before each commit, and on this machine the test stage would have added a long dependency download on a slow network. Pipeline job `idea-validator` on `chore/audit-fixes`:
-
-| Build | Commit | Result | What happened |
-|---|---|---|---|
-| #1 | `b06b37b` | FAILURE in Push | GHCR answered one image push (`tools`) with `denied`; a manual retry worked. Nothing deployed, so `post` printed "no rollback needed" |
-| #2 | `b06b37b` | FAILURE in Push | Same, on `validators`. Fixed by a retry loop in `scripts/push_images.sh` (`8ed310e`) |
-| #3 | `8ed310e` | FAILURE in Deploy, **rolled back** | 7 deployments could not pull their new images (`401`, anonymous pull: no `imagePullSecrets`); `rollout status` timed out, and `rollback.sh` returned all 14 deployments to the previous images. Fixed in `729f066` |
-| **#4** | **`729f066`** | **SUCCESS** | Build, Push (16 images to GHCR), Migrate, Deploy (14 deployments rolled out), Smoke (`13/13 /ready`, `POST /verdict`, a full validate run through the gateway): **`SMOKE PASSED`** (`jenkins_stage_view.png`, `jenkins_green_console.png`) |
-
-  **Deliberate failing run:** job `idea-validator-failing-demo` built branch `ci/jenkins-failing-demo` (`729f066` plus one commit that raises an error when `services/verdict` starts). Build, Push and Migrate passed; in Deploy the new verdict pod went into `CrashLoopBackOff`, `rollout status` timed out, and `post { failure }` ran `rollback.sh`, which undid all 14 deployments (`rollout undo`) back to `729f066`; `Pipeline failed, nothing promoted` (`jenkins_failing_stage_view.png`, `jenkins_failing_rollback_console.png`). `smoke_test.sh` passed again afterwards. The demo branch was deleted from GitHub after the run and the Jenkins container was stopped, so its SCM polling cannot deploy later pushes.
-
-## 4. Kubernetes Sizing, Load Test & Network Isolation
-
-- **Host environment (`kind` + Calico `v3.33.1` + `metrics-server`):** Full 14-service + 3-DB stack (`17` running pods) deployed cleanly to `kind` cluster `idea-validator` (`614635f`) with Calico NetworkPolicies active and `metrics-server` (`--kubelet-insecure-tls`) providing live `kubectl top pods` and `gateway` HPA metrics.
-- **Load test (`N=20`, `C=5` concurrent `POST /validate` runs via `gateway` in `scripts/load.sh`):**
-  - `20 / 20` runs succeeded (`0` failed) under `SCORER_MODE=local` (`llama-server` CPU GGUF + Redis deterministic cache) with **`p50 = 43.495 s`**, **`p95 = 52.095 s`**, **`max = 52.095 s`** across `323` `kubectl top pods` samples (`10 s` interval, `eval/results/kubectl_top.csv`).
-  - **Bottleneck discovered & fixed during load testing:**
-    1. `kb` spiked above `2 Gi` and OOMKilled (`exit 137`) under 7 concurrent PyTorch CPU searches -> fixed by guarding `Embedder.encode` and `Reranker.score` with `self._lock`, serializing `kb_sem = asyncio.Semaphore(1)` in `validators`, setting `OMP_NUM_THREADS=2` / `MKL_NUM_THREADS=2`, and raising `kb` memory limit to `3 Gi`.
-    2. `orchestrator` reached `cpu_max = 499m` (`p50 = 461m`) against a `500m` limit -> raised to `requests.cpu = 250m`, `limits.cpu = 1000m`.
-    3. `scorer` (`llama-server` CPU) averaged `~35 s` on long uncached prompts vs `20 s` `budgets.yaml` timeout -> trimmed local prompt bloat (`compact=True` -> `ev[:4]`), enabled Redis deterministic score cache (`SCORER_CACHE=1`), and raised `timeouts_s.scorer` to `120 s`.
-
-| Service | `p50` (CPU / Mem) | Peak (CPU / Mem) | Tuned `requests` (CPU / Mem) | Tuned `limits` (CPU / Mem) |
+| Service | p50 CPU / mem | Peak CPU / mem | Requests | Limits |
 |---|---|---|---|---|
-| `scorer` (`llama-server` + wrapper) | `27m` / `1292Mi` | `3815m` / `1293Mi` | `300m` / `1120Mi` | `4500m` / `2304Mi` |
-| `kb` | `5m` / `542Mi` | `92m` / `626Mi` *(warm)* | `250m` / `1Gi` | `1500m` / `3Gi` |
-| `orchestrator` | `461m` / `101Mi` | `499m` / `103Mi` | `250m` / `128Mi` | `1000m` / `256Mi` |
-| `profile` | `127m` / `77Mi` | `259m` / `78Mi` | `100m` / `192Mi` | `500m` / `512Mi` |
-| `gateway` (HPA enabled) | `104m` / `61Mi` | `170m` / `62Mi` | `100m` / `96Mi` | `500m` / `256Mi` |
-| `agentops` | `77m` / `103Mi` | `192m` / `105Mi` | `50m` / `192Mi` | `500m` / `512Mi` |
-| `validators` | `48m` / `70Mi` | `165m` / `71Mi` | `50m` / `96Mi` | `500m` / `256Mi` |
-| `tools` | `3m` / `63Mi` | `77m` / `64Mi` | `100m` / `192Mi` | `500m` / `512Mi` |
-| `analyst` | `6m` / `81Mi` | `24m` / `82Mi` | `100m` / `1Gi` | `1` / `1Gi` |
-| `critic` | `5m` / `48Mi` | `9m` / `48Mi` | `25m` / `64Mi` | `500m` / `256Mi` |
-| `ideation` | `3m` / `47Mi` | `5m` / `47Mi` | `25m` / `64Mi` | `500m` / `256Mi` |
-| `scouts`, `verdict` | `3–4m` / `47Mi` | `5–7m` / `47Mi` | `50m` / `128Mi` | `500m` / `384Mi` |
-| `ui` (`nginx-unprivileged`) | `1m` / `7Mi` | `1m` / `7Mi` | `10m` / `32Mi` | `200m` / `128Mi` |
-| `kb-db` | `31m` / `79Mi` | `41m` / `81Mi` | `100m` / `384Mi` | `1` / `1Gi` |
-| `postgres` | `35m` / `62Mi` | `65m` / `62Mi` | `100m` / `256Mi` | `1` / `768Mi` |
-| `redis` | `24m` / `16Mi` | `35m` / `16Mi` | `50m` / `64Mi` | `500m` / `256Mi` |
+| `scorer` (llama.cpp + wrapper) | 27m / 1292Mi | 3815m / 1293Mi | 300m / 1120Mi | 4500m / 2304Mi |
+| `kb` | 5m / 542Mi | 92m / 626Mi | 250m / 1Gi | 1500m / 3Gi |
+| `orchestrator` | 461m / 101Mi | 499m / 103Mi | 250m / 128Mi | 1000m / 256Mi |
+| `profile` | 127m / 77Mi | 259m / 78Mi | 100m / 192Mi | 500m / 512Mi |
+| `gateway` (HPA) | 104m / 61Mi | 170m / 62Mi | 100m / 96Mi | 500m / 256Mi |
+| `agentops` | 77m / 103Mi | 192m / 105Mi | 50m / 192Mi | 500m / 512Mi |
+| `validators` | 48m / 70Mi | 165m / 71Mi | 50m / 96Mi | 500m / 256Mi |
+| other services (each) | ≤ 6m / ≤ 81Mi | ≤ 77m / ≤ 82Mi | 25–100m / 64Mi–1Gi | 200m–1 / 128Mi–1Gi |
+| `kb-db`, `postgres`, `redis` | 24–35m / 16–79Mi | 35–65m / 16–81Mi | 50–100m / 64–384Mi | 500m–1 / 256Mi–1Gi |
 
-*Note: All verification passes (`smoke_test.sh`, `netpol_test.sh` blocking `verdict -> example.com` while permitting `tools -> example.com` and `verdict -> tools:8000`, plus `http://localhost:8080/` Ingress HTTP `200`) were re-verified after tuning.*
+## 3. Local GPU Path
 
-## 5. Local GPU Path: Ollama for the Hosted LLM and the Scorer (2026-12-07)
+The Groq key was rejected and Groq's free tier had cost `171/240` scores, so in `k8s/overlays/local` the hosted LLM is **Ollama `qwen2.5:7b-instruct` on the laptop GPU** (OpenAI-compatible, still called through M5), and the scorer GGUF is served by the same Ollama (`SCORER_MAX_INFLIGHT=3`, one process-wide semaphore). Rootless Docker's networks overlap the laptop's own addresses, so pods cannot reach the host; a `socat` user service exposes Ollama on a Unix socket and a small container at `172.18.0.100` on the kind network forwards to it (`docs/ollama-local.md`). Per-score p50 fell from `4.7 s` to `463 ms`.
 
-The cluster on this laptop is a **rootless** `kind` cluster (rootless Docker, Calico). Two changes moved the language models onto the laptop GPU (an RTX 4000 Ada, 20 GB). Both live only in `k8s/overlays/local`; `k8s/base` is unchanged (Groq and the CPU llama.cpp sidecar).
+## 4. CI/CD
 
-- **Hosted LLM = local Ollama `qwen2.5:7b-instruct`, not Groq.** The Groq key was rejected (`401`), and on 2026-12-06 Groq's free-tier limits had cost `171/240` scores. Ollama (standalone build in the home directory, no `sudo`, user service, `0.0.0.0:11434`) exposes an OpenAI-compatible API, so only `HOSTED_LLM_BASE_URL`/`HOSTED_LLM_MODEL` change (`hosted-llm-ollama.yaml`). Calls still go through M5 (`kind=llm`): the endpoint `172.18.0.100` is in the M5 allow-list (`config/tools.yaml`, `llm: true`, `timeout_s 120`), and `allow-tools-ollama.yaml` lets only the tools pod reach that address and port.
-- **Scorer v2b on the GPU.** `scorer-gpu-ollama.yaml` points the scorer at the same Ollama (model `scorer-lora:v2`, made from the `model-v2` GGUF) with `LLAMA_MAX_INFLIGHT=3`, and sets **`SCORER_MAX_INFLIGHT=3`** in validators (one process-wide semaphore; before, each request had its own, so the limit was not enforced). `allow-scorer-ollama.yaml` opens only that address to the scorer pod. Per-score p50 latency fell from `4.7 s` (llama.cpp, 4 CPU threads) to `463 ms`; a 40-idea evaluation fell from about 30 to about 5 minutes with `0/240` scorer failures. The CPU fallback (more llama.cpp threads and a CPU limit of 12) was not needed.
-- **Why a bridge container.** Rootless Docker's networks (`172.17.0.0/16`, `172.18.0.0/16`) overlap this laptop's own addresses, so pods cannot reach any host IP. A `socat` user service exposes Ollama on a Unix socket, and a small `alpine/socat` container on the `kind` network at the fixed address `172.18.0.100` forwards TCP to that socket. Setup and limits: `docs/ollama-local.md`.
+**GitHub Actions** (`pr-checks.yml`): protected `main` and `dev` need one review and seven checks: lint, typecheck, unit tests, UI tests, retrieval gate, Docker build + Trivy scan (fails on a fixable CRITICAL) and kustomize + kubeconform. Run `47497423535` passed all 17 jobs; run `47493311920` is the failing run before the CVE fix.
 
-**Bugs found and fixed on the live cluster (2026-12-07):**
+**Jenkins** (`Jenkinsfile`): SCM poll every 2 minutes and a nightly timer. Checkout → Unit tests (all 21 suites in a Python container) → Build (tag = commit SHA, 16 images) → Push (GHCR, with retries) → Migrate → Deploy → Smoke → nightly evaluation + `check_eval.sh`. Any failure after Deploy runs `scripts/rollback.sh`.
 
-| Problem | Effect | Fix |
+| Build(s) | Result | What happened |
 |---|---|---|
-| `k8s/overlays/local` had no `namespace:` | Overlay-only resources (gateway HPA, the Ollama NetworkPolicies) were created in `default`, so they never applied | `namespace: idea-validator` in the overlay; stray objects in `default` deleted |
-| Scorer returned `502` when the hosted fallback failed after a local abstention | One hosted error lost a score the local model had already given | Keep the local abstention (metric reason `hosted_failed_kept_local`) |
-| Ollama has no `/health` | Scorer never became ready | Readiness falls back to `/v1/models` on `404` |
-| Product Hunt API answers only `POST` | Scout got `404` | GraphQL `POST` mode in M5 for allow-listed hosts |
-| Jenkins base image `2.479` too old for the pinned plugins | Jenkins image did not build | `jenkins/jenkins:2.580.3-lts-jdk21` |
-| `scripts/check_eval.sh` changed directory before reading a relative path | The Jenkins nightly evaluation gate could not find its input | Resolve paths against the caller's directory first |
-| Evaluation run ids reused across runs | Per-run budget carried over; 19 ideas failed in one run | UTC stamp in every evaluation run id |
-| GHCR intermittently answers a push with `denied` | Jenkins builds 1 and 2 failed in Push (a different image each time; a manual retry of the same push worked) | `scripts/push_images.sh` retries a push up to 3 times |
-| The seven Part B deployments (`critic`, `gateway`, `ideation`, `orchestrator`, `scorer`, `ui`, `validators`) had no `imagePullSecrets` | The kubelet pulled the private GHCR images anonymously (`401`); earlier deploys only worked because images were side-loaded into kind. Jenkins build 3 timed out on exactly these seven and rolled back | `imagePullSecrets: ghcr-pull` added to all seven |
+| 1–2 (12-07) | failed in Push | GHCR answered a push with `denied`; fixed by a retry loop |
+| 3 (12-07) | failed in Deploy, **rolled back** | 7 deployments lacked `imagePullSecrets` and could not pull (`401`); `rollback.sh` returned all 14 to the previous images |
+| 4 (12-07) | green (tests skipped) | build, push, deploy, smoke passed |
+| failing demo (12-07) | failed, **rolled back** | a commit that crashes `verdict` at start: CrashLoopBackOff, rollout timed out, all 14 deployments undone |
+| 6 (12-10) | failed in Unit tests | 20/21 suites passed; `kb` could not install its dependencies: disk full (`Errno 28`) |
+| **7–11 (12-10)** | **green, with tests** | `21/21` suites, 16 images, deploy, smoke `15/15`; 7.6–8.6 min each (build 7: 31.6 min, one image re-downloaded its dependencies) |
+
+**Reboot recovery.** After a laptop restart the cluster did not come back: Ollama's transient units were gone, containerd in the node hung, `kb` stuck in its init container, a stale hostPort rule blackholed `localhost:8080`, and ingress-nginx ran out of inotify instances. `scripts/local_recover.sh` (`make recover`) fixes the first four in order and prints the `sysctl` for the fifth. A second, unplanned reboot during evaluation run 5 tested it: everything answered `200` again after `45 s`.
+
+**Live-cluster bugs fixed** (2026-12-07/10, details in `docs/report/details/platform.md`): overlay resources created in `default`; scorer `502` when the hosted fallback failed after a local abstention; Ollama has no `/health`; Product Hunt answers only `POST`; Jenkins base image too old for its plugins; and on the challenge path (UI §2): the objection mapped to the wrong dimension, the Skeptic echoing the disputed claim, and the Critic judging against a different quote of the same chunk (fixed with `kb /evidence/{id}?q=`).

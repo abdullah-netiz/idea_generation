@@ -12,6 +12,7 @@ from common.cache import events_channel, events_list_key, get_redis
 from common.http import ServiceClient, ServiceError
 from common.settings import get_settings
 from contracts import ProfileUpdate
+from contracts.score import Dimension
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
@@ -68,6 +69,7 @@ class ApproveIn(StrictIn):
 
 class ChallengeIn(StrictIn):
     claim: str = Field(min_length=5, max_length=1000)
+    dimension: Dimension | None = None
 
 
 class WhatIfIn(StrictIn):
@@ -349,7 +351,8 @@ async def challenge_idea(
     orch = ServiceClient(s.orchestrator_url, name="orchestrator", timeout=60.0)
     try:
         return await orch.post_json(
-            f"/ideas/{idea_id}/challenge", {"claim": clean_claim, "user_id": user_id}
+            f"/ideas/{idea_id}/challenge",
+            {"claim": clean_claim, "user_id": user_id, "dimension": body.dimension},
         )
     except ServiceError as exc:
         _raise_upstream(exc)

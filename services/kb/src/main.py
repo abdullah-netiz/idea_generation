@@ -11,7 +11,7 @@ from typing import Any, Literal
 from common.app import create_app
 from common.cache import get_redis
 from contracts import EvidenceItem, IdeaCard, SearchRequest, SearchResponse
-from fastapi import APIRouter, Depends, FastAPI, HTTPException
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncEngine
 
@@ -147,8 +147,14 @@ async def card_route(card_id: str, deps: Deps = Depends(get_deps)) -> IdeaCard:
 
 
 @router.get("/evidence/{evidence_id}", response_model=EvidenceItem)
-async def evidence_route(evidence_id: str, deps: Deps = Depends(get_deps)) -> EvidenceItem:
-    item = await deps.repo.get_evidence(evidence_id)
+async def evidence_route(
+    evidence_id: str,
+    q: str | None = Query(default=None, max_length=2000),
+    deps: Deps = Depends(get_deps),
+) -> EvidenceItem:
+    """One chunk as evidence. With `q`, the quote is the part of the chunk that best matches `q`
+    (same rule as /search); without it, the longest run of whole sentences that fits."""
+    item = await deps.repo.get_evidence(evidence_id, q)
     if item is None:
         raise HTTPException(
             404, {"error": "not_found", "detail": f"evidence {evidence_id} not found"}

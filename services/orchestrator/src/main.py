@@ -10,7 +10,7 @@ from typing import Any
 
 from common.app import create_app
 from common.cache import get_redis
-from contracts import StudentProfile, Verdict, VerdictRequest, WhatIfRequest
+from contracts import DIMENSIONS, StudentProfile, Verdict, VerdictRequest, WhatIfRequest
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
@@ -56,6 +56,23 @@ class WhatIfIn(BaseModel):
 class ChallengeIn(BaseModel):
     claim: str
     user_id: str = "anon"
+    # dimension whose claim is challenged; older clients send only the claim, which is then
+    # matched against the stored reasons of the latest verdict
+    dimension: str | None = None
+
+
+def resolve_challenge_dimension(
+    claim: str, dimension: str | None, scores: list[dict[str, Any]]
+) -> str | None:
+    """Dimension an accepted objection applies to (None if it cannot be told)."""
+    if dimension in DIMENSIONS:
+        return dimension
+    want = " ".join(claim.lower().split())
+    for sc in scores:
+        reason = " ".join(str(sc.get("reason") or "").lower().split())
+        if reason and (reason == want or want in reason or reason in want):
+            return str(sc.get("dimension"))
+    return None
 
 
 async def _get_redis_safe() -> Any:
@@ -355,7 +372,19 @@ async def challenge_idea(idea_id: str, req: ChallengeIn) -> Verdict:
         if not verdicts:
             raise HTTPException(404, {"error": "verdict_not_found"})
         latest = verdicts[-1]
+        dimension = resolve_challenge_dimension(
+            req.claim, req.dimension, latest.get("scores") or []
+        )
+        if dimension is None:
+            raise HTTPException(422, {"error": "dimension_required"})
         profile = await _load_profile(clients, req.user_id)
+        # the Skeptic must see the idea itself, not only the challenged claim
+        idea_text = req.claim
+        try:
+            rec = await clients.profile.get_json(f"/ideas/{idea_id}")
+            idea_text = str((rec.get("version") or {}).get("text") or idea_text)
+        except Exception as exc:  # the challenge still works on the claim alone
+            log.info("idea text for challenge not loaded (%s)", exc)
 
         # Search KB for evidence about the claim, then let Skeptic + Critic evaluate
         search_res = await clients.kb.post_json(
@@ -364,12 +393,13 @@ async def challenge_idea(idea_id: str, req: ChallengeIn) -> Verdict:
         ev_items = search_res.get("items") or []
         obj_res = await clients.ideation.post_json(
             "/challenge-objections",
-            {"run_id": run_id, "idea": req.claim, "claim": req.claim, "evidence": ev_items},
+            {"run_id": run_id, "idea": idea_text, "claim": req.claim, "evidence": ev_items},
         )
         accepted = obj_res.get("objections") or []
+        # objections answer the challenged claim, so they apply to that claim's dimension
         mapped = [
             {
-                "dimension": "competition",
+                "dimension": dimension,
                 "claim": o["claim"],
                 "evidence_ids": o.get("evidence_ids", []),
             }

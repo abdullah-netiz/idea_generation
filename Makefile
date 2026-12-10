@@ -3,7 +3,7 @@
 SHELL := /bin/bash
 TAG ?= $(shell git rev-parse --short=7 HEAD 2>/dev/null || echo dev)
 
-.PHONY: dev-up dev-down test lint build push k8s-up migrate deploy smoke netpol rollback load chmod
+.PHONY: dev-up dev-down test lint build push k8s-up migrate deploy smoke netpol rollback load chmod recover
 
 dev-up: ## start DBs + Part A services with docker compose
 	@test -f .env || { echo "copy .env.example to .env and fill the passwords first"; exit 1; }
@@ -53,6 +53,9 @@ rollback: ## undo the last deploy
 
 load: ## load test + kubectl top samples (N=20 C=5)
 	bash scripts/load.sh
+
+recover: ## after a laptop reboot: Ollama bridge, kind node, stuck pods, stale hostPort rules
+	bash scripts/local_recover.sh
 
 chmod: ## mark scripts executable on disk and in git (git cannot store +x from Windows otherwise)
 	chmod +x scripts/*.sh

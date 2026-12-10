@@ -34,14 +34,23 @@ def load_critic_prompt() -> str:
 
 
 async def fetch_evidence_items(
-    evidence_ids: list[str], *, kb_client: ServiceClient, run_id: str | None
+    evidence_ids: list[str],
+    *,
+    kb_client: ServiceClient,
+    run_id: str | None,
+    query: str | None = None,
 ) -> dict[str, dict]:
+    """Fetch evidence by id. With `query` (the claim being checked), kb quotes the part of each
+    chunk that matches the claim, not the chunk's opening sentences."""
     found: dict[str, dict] = {}
     headers = {"X-Run-Id": run_id} if run_id else None
+    params = {"q": query[:2000]} if query else None
     for eid in evidence_ids:
         encoded = quote(eid, safe="")
         try:
-            resp = await kb_client.request("GET", f"/evidence/{encoded}", headers=headers)
+            resp = await kb_client.request(
+                "GET", f"/evidence/{encoded}", headers=headers, params=params
+            )
             if resp.status_code == 200:
                 found[eid] = resp.json()
         except Exception:
@@ -70,9 +79,17 @@ async def verify_claims(
     kb_client = ServiceClient(settings.kb_url, name="kb", timeout=10.0)
     tracer = Tracer(run_id, "critic")
 
-    all_ids = list({eid for c in claims for eid in c.evidence_ids})
+    # One lookup per claim: each claim is judged against the part of its evidence it is about.
     try:
-        ev_map = await fetch_evidence_items(all_ids, kb_client=kb_client, run_id=run_id)
+        ev_maps = [
+            await fetch_evidence_items(
+                list(dict.fromkeys(c.evidence_ids)),
+                kb_client=kb_client,
+                run_id=run_id,
+                query=c.text,
+            )
+            for c in claims
+        ]
     finally:
         await kb_client.aclose()
 
@@ -80,6 +97,7 @@ async def verify_claims(
     to_judge: list[tuple[int, ClaimIn, list[dict]]] = []
 
     for idx, claim in enumerate(claims):
+        ev_map = ev_maps[idx]
         matched = [ev_map[eid] for eid in claim.evidence_ids if eid in ev_map]
         if not claim.evidence_ids or not matched:
             results[idx] = ClaimCheckResult(
@@ -107,10 +125,13 @@ async def verify_claims(
             }
             for _, c, matched in to_judge
         ]
+        # The same id can carry a different quote for different claims; list each pair once.
         ev_tags = "\n".join(
-            f'<evidence id="{ev["evidence_id"]}">{ev.get("quote", "")}</evidence>'
-            for _, _, matched in to_judge
-            for ev in matched
+            dict.fromkeys(
+                f'<evidence id="{ev["evidence_id"]}">{ev.get("quote", "")}</evidence>'
+                for _, _, matched in to_judge
+                for ev in matched
+            )
         )
         user_msg = (
             f"CLAIMS TO VERIFY:\n{json.dumps(claims_payload, ensure_ascii=False)}\n\n"

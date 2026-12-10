@@ -79,8 +79,21 @@ docker run -d --name ollama-proxy --restart unless-stopped --network kind --ip 1
 docker exec idea-validator-control-plane curl -s http://172.18.0.100:11434/api/version
 ```
 
-After a reboot, run steps 2 and 3 again (the `ollama-proxy` container restarts by itself
-once the socket service is back).
+## After a reboot
+
+Run `scripts/local_recover.sh`. It is safe to repeat and only acts on what is broken. A
+reboot on 2026-12-10 needed every one of these steps:
+
+| Symptom | Cause | What the script does |
+|---------|-------|----------------------|
+| Scorer and hosted LLM calls fail | the `ollama` and `ollama-sock` user units are transient (`systemd-run`) | starts both again, restarts `ollama-proxy`, checks `172.18.0.100:11434` from the node |
+| Node `NotReady`, every pod `Unknown`, kubelet logs "container runtime is down" | containerd inside the kind node hung after the restart | restarts containerd and the kubelet in the node |
+| `kb` stuck in `Init:CrashLoopBackOff` ("cp: Permission denied") | the init container cannot overwrite model files left in the old pod's `emptyDir` | recreates pods in `Unknown` or with a crash-looping init container |
+| `localhost:8080` answers with an empty reply | a hostPort DNAT rule for the dead ingress pod comes first in `CNI-HOSTPORT-DNAT` | deletes hostPort rules whose pod sandbox is not ready |
+| ingress-nginx crash-loops: "too many open files" | `fs.inotify.max_user_instances` (128) is used up by ~28 pods plus desktop apps | prints the fix; it needs sudo: `sudo sysctl -w fs.inotify.max_user_instances=512`, kept across reboots by `/etc/sysctl.d/99-inotify.conf` |
+
+`OLLAMA_BIND=127.0.0.1:11434 scripts/local_recover.sh` starts Ollama on loopback only, which
+is all the bridge needs and keeps the unauthenticated API off the LAN.
 
 Note: `OLLAMA_HOST=0.0.0.0` also exposes Ollama, which has no authentication, to the local
 network. The bridge only needs `127.0.0.1:11434`. Use that on an untrusted network.

@@ -1,26 +1,20 @@
-# Executive Summary & Architecture Deltas
+# Summary & Changes from the Architecture
 
-## 1. System Overview
+**Idea Generator with Go / No-Go** helps a student developer find and check project ideas against real evidence. Scouts collect posts and products through official APIs into a knowledge base (KB); six rubric scorers rate an idea with cited evidence; a deterministic engine turns the scores into GO / PIVOT / NO-GO / INSUFFICIENT EVIDENCE with gates, a stability check and what-if changes; a Critic checks every claim against real KB cards. Everything runs as 14 services and 3 jobs on a local `kind` cluster, built and deployed by Jenkins.
 
-**Idea Generator with Go / No-Go** is a microservice-based agentic validation and discovery platform for solo student developers and small teams. It replaces ad-hoc LLM brainstorming with an evidence-grounded pipeline:
+**Where it stands (2026-12-10):** KB of `13,661` cards from Hacker News, dev.to, Product Hunt, GitHub and the YC index; fine-tuned scorer `v2b` (Qwen2.5-1.5B QLoRA, `MAE 1.179` vs `1.786` for v1); 40-idea evaluation accuracy `0.275` with `0/12` false GOs and `0/240` scorer failures; all acceptance rows pass live; Jenkins builds with unit tests (`21/21` suites) green. Full section texts with every run: `docs/report/details/`.
 
-1. **Live KB & Analyst (`M4`–`M7`):** Scouts Hacker News, dev.to, Product Hunt (official GraphQL API), Y Combinator and GitHub; Reddit through its official API once credentials are set (`6,605` live cards and `6,736` embedded chunks after the 2026-12-07 ingestion; `9` K-Means niches from the earlier `3,835`-card KB) through a single egress-controlled `M5` Tool Layer (domain allow-list, `robots.txt`, Redis rate limits, caching, and prompt-injection sanitisation).
-2. **Scoring & Guardrails (`M9`–`M10`–`M12`):** Retrieves hybrid (`pgvector` + PostgreSQL `tsvector`) evidence, extracts market/cluster features, scores 6 rubric dimensions (`demand_pain`, `competition`, `differentiation`, `feasibility`, `risk`, `learning`) using the fine-tuned `Qwen2.5-1.5B` QLoRA GGUF `v2b` (`SCORER_MODE=local`, with hosted fallback). In the local cluster the GGUF is served by Ollama on the laptop GPU (p50 `463 ms` per score vs `4.7 s` on CPU) with `SCORER_MAX_INFLIGHT=3`, and **the hosted LLM is local Ollama `qwen2.5:7b-instruct` on the same GPU, not Groq** (the Groq key was invalid), through the M5 tool layer like any hosted provider, and verifies every claim against real KB card IDs via the Critic.
-3. **Deterministic Verdict Engine (`M11`):** Applies 4 ordered gates (`evidence → feasibility → risk → duplicate`), computes weighted totals, confidence, 14-point sensitivity (`STABLE` vs `BORDERLINE`), and exact minimum what-if deltas without LLM arithmetic.
-4. **Orchestration, UI & AgenticOps (`M1`, `M3`, `M8`, `M13`):** Custom async FSM (`intake → clarify → budget_gate → scorers → verdict → challenge → card` and `niches → debate → validate_each → rank`) streaming live SSE timelines, per-run Redis cost budgets with pause/approve gates, deterministic trace replay, drift reporting, and a React UI.
-
-## 2. Changes from Initial Architecture
-
-| Area | Original Plan | Implemented Change & Reason |
-|------|---------------|-----------------------------|
-| **Local K8s Runtime** | Single-node `minikube` | Switched to `kind` + Calico CNI (`v3.33.1`) + `ingress-nginx` + `metrics-server` (`--kubelet-insecure-tls`) for lower memory overhead and reliable Windows/WSL2 NetworkPolicy enforcement on a 16 GB laptop. |
-| **KB Clustering (`M7`)** | HDBSCAN density clustering | HDBSCAN marked 100% of `3,835` sparse BGE embeddings as noise; automatic fallback to K-Means produced `9` clean niches (`0` noise) and `6` gap statements. |
-| **KB Keyword Search (`M6`)** | `websearch_to_tsquery` (`AND`) | Switched to stemmed `OR` (`plainto_tsquery` rewrite) with length-normalized `ts_rank`, fixing `0`-hit multi-word queries and restoring `0.929` MRR in hybrid mode. |
-| **KB Concurrency & Speed (`M6`, `M8`, `M9`)** | Parallel `hybrid_rerank` everywhere | Added `threading.Lock` around CPU `SentenceTransformer`/`CrossEncoder` inference, `kb` `3Gi` memory limit, and switched `ideation`/`validators` internal searches to `hybrid` (~`1.1 s` vs `15.8 s` CPU reranking) to prevent `ReadTimeout` under concurrent load. |
-| **Async Resume (`M3`)** | Blocking `/answer` and `/approve` | Converted `/runs/{id}/answer` and `/runs/{id}/approve` to spawn background tasks (`_spawn(ctx)`) so long-running `scorers` stages never trigger `502` gateway timeouts, guarded by `answers_applied` idempotency. |
-| **Verdict Tuning (`M11`)** | Initial `T_go = 70`, `T_no = 50`, `floor = 1.5` (`w1`) | The first tuning (`64 / 40 / 1.0`, `w2`) was withdrawn: all 60 candidates tied because `222/240` scores were scorer timeouts (`w3` = starting values). After moving the scorer to the GPU an evaluation run had `0/240` scorer failures, and 5-fold CV tuning on it gave **`75 / 55 / 1.5` (`w4`)**. Baseline under `w4`: accuracy `0.250`, false GO `0/12` (ADR-005 addendum). |
-| **Validation agents (`M9`)** | Four scorers (description §4) | Six scorer calls in parallel, one per dimension with its own rubric, because §5.1 needs six scores and no listed scorer covers Learning (ADR-005). |
-| **Reddit / Product Hunt / dev.to (`M4`, `M5`)** | Reddit public `new.json`, PH switched on by a token in the scouts pod | Product Hunt live through its GraphQL API (M5 gained a `POST` GraphQL mode for allow-listed hosts; `493` posts). dev.to added as a free, keyless third source (`1,874` cards). Reddit via the official Data API (`oauth.reddit.com`, M5 holds the OAuth credentials) is coded and unit-tested but not run: no Reddit credentials. |
-| **Scorer model (`M10`)** | `model-v1`, llama.cpp CPU sidecar | `v2b` (rebalanced data, loss on the answer only) lowers the error of v1 by about a third (`MAE 1.179` vs `1.786` on llama.cpp CPU, `1.254` on Ollama GPU); published as release `model-v2` and deployed (`config/models.yaml` v2, `SCORER_MODEL_TAG scorer-lora@v2`). The local overlay serves it from Ollama on the GPU. |
-| **Hosted LLM (`M5`, `M10` fallback, agents)** | Groq free tier | Local Ollama `qwen2.5:7b-instruct` on the laptop GPU (the Groq key was invalid; free-tier limits had also cost `171/240` scores on 2026-12-06). Reached through a Unix-socket bridge because rootless Docker's networks overlap the host's addresses (`docs/ollama-local.md`). Priced at the replaced Groq model's notional rate so budget gates still trigger; real spend `0`. |
-| **Evaluation gate (`M13`)** | Accuracy and false-GO only | Also fails when more than 10% of a run's scores are scorer failures, so a run full of timeouts can no longer stand as a baseline. Run ids are unique per evaluation run (reused ids had carried the per-run budget over between runs). |
+| Area | Planned | What we built, and why |
+|---|---|---|
+| Local cluster | `minikube` | `kind` + Calico + ingress-nginx: lower memory use and NetworkPolicy enforcement on a laptop |
+| Hosted LLM | Groq free tier | Local Ollama `qwen2.5:7b-instruct` on the laptop GPU, reached through M5 like any provider: the Groq key was rejected (`401`) and free-tier limits had cost `171/240` scores. Priced at Groq's rate so budget gates still work; real spend `0` |
+| Scorer serving | llama.cpp CPU sidecar | Same GGUF served by Ollama on the GPU: p50 `463 ms` per score instead of `4.7 s`; a 40-idea run takes ~5 min instead of ~30 |
+| Scorer model | `model-v1` | `v2b` (rebalanced data, loss on the answer only), release `model-v2` |
+| Sources | Reddit, Product Hunt, HN, GitHub | dev.to added (keyless API); Product Hunt via its GraphQL API (M5 gained a GraphQL `POST` mode); Reddit coded against the official Data API but not run (no credentials) |
+| Clustering | HDBSCAN | Falls back to K-Means: HDBSCAN labels most of these embeddings as noise (80–100%) |
+| Keyword search | `websearch_to_tsquery` (AND) | Stemmed OR query: AND returned `0` hits on natural multi-word queries |
+| Validation agents | four scorers | six, one per dimension, because the verdict needs six scores and no listed scorer covers Learning (ADR-005) |
+| Thresholds | `70 / 50 / 1.5` | `75 / 55 / 1.5` (`w4`) from CV tuning on a run without scorer failures; an earlier tuning (`w2`) was withdrawn because all candidates tied on a run of timeouts (ADR-005) |
+| Evaluation gate | accuracy, false GO | also fails a run with more than 10% scorer failures |
+| Caching | key by profile id + version | key also holds a fingerprint of the profile's contents: the evaluation reused one profile id, so one idea got another profile's verdict |
+| Async resume | blocking `/answer`, `/approve` | background tasks, so long scoring never hits the gateway timeout |
