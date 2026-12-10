@@ -369,3 +369,89 @@ def test_debate_early_stops_when_unchanged(monkeypatch: pytest.MonkeyPatch) -> N
     assert resp.status_code == 200
     assert resp.json()["rounds_run"] == 1
     assert [s["title"] for s in resp.json()["survivors"]] == ["SolidIdea"]
+
+
+def test_restates_claim_detects_echo_of_challenged_claim() -> None:
+    from src.debate import restates_claim
+
+    claim = (
+        "The need for a low-cost humidity monitor for hobby beekeepers is clear, and the niche "
+        "is not served by existing commercial sensors, so competition is low."
+    )
+    # What qwen2.5:7b returned live on 2026-12-10 for this challenge.
+    echo = "The niche is not served by existing commercial sensors, so competition is low."
+    real = "BroodMinder and Arnia already sell hive humidity sensors to hobby beekeepers."
+    assert restates_claim(echo, claim)
+    assert not restates_claim(real, claim)
+    assert not restates_claim(echo, None)
+
+
+@respx.mock
+def test_challenge_drops_objection_that_restates_claim(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CRITIC_URL", "http://critic.test:8000")
+    monkeypatch.setenv("TOOLS_URL", "http://tools.test:8000")
+    claim = "The niche is not served by existing commercial sensors, so competition is low."
+    llm = respx.post("http://tools.test:8000/fetch").mock(
+        return_value=httpx.Response(
+            200,
+            json=_llm_body(
+                {
+                    "objections": [
+                        {
+                            "idea_title": "X",
+                            "claim": claim,
+                            "evidence_ids": ["card_1#c0"],
+                            "severity": "moderate",
+                        },
+                        {
+                            "idea_title": "X",
+                            "claim": "Two funded products already sell hive sensors",
+                            "evidence_ids": ["card_1#c0"],
+                            "severity": "moderate",
+                        },
+                    ]
+                }
+            ),
+        )
+    )
+    check = respx.post("http://critic.test:8000/check").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "results": [
+                    {
+                        "text": "x",
+                        "status": "supported",
+                        "evidence_ids": ["card_1#c0"],
+                        "reason": "ok",
+                    }
+                ]
+            },
+        )
+    )
+    c = TestClient(app)
+    resp = c.post(
+        "/challenge-objections",
+        json={
+            "run_id": "ch2",
+            "idea": "Hive humidity logger",
+            "claim": claim,
+            "evidence": [
+                {
+                    "evidence_id": "card_1#c0",
+                    "card_id": "card_1",
+                    "quote": "Comp",
+                    "source": "hn",
+                    "url": "https://x.com",
+                    "retrieved_at": "2026-12-01T00:00:00Z",
+                }
+            ],
+        },
+    )
+    assert resp.status_code == 200
+    objs = resp.json()["objections"]
+    assert [o["claim"] for o in objs] == ["Two funded products already sell hive sensors"]
+    sent = json.loads(check.calls[0].request.content)["claims"]
+    assert [c["text"] for c in sent] == ["Two funded products already sell hive sensors"]
+    prompt = json.loads(llm.calls[0].request.content)
+    assert "the user disputes it" in json.dumps(prompt)

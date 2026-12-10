@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 from typing import Any, Literal
 
 from common.config import load_config
@@ -337,6 +338,23 @@ async def run_debate(
         await asyncio.gather(kb.aclose(), analyst.aclose(), critic.aclose())
 
 
+def _content_words(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9]+", text.lower()) if len(w) > 2}
+
+
+def restates_claim(objection: str, claim: str | None, *, threshold: float = 0.6) -> bool:
+    """True if an objection only repeats the challenged claim (most of its words are the claim's).
+
+    Such an "objection" argues for the claim, not against it, so it must not lower a score.
+    """
+    if not claim:
+        return False
+    obj_words = _content_words(objection)
+    if not obj_words:
+        return True
+    return len(obj_words & _content_words(claim)) / len(obj_words) >= threshold
+
+
 async def skeptic_object_for_idea(
     *,
     run_id: str | None,
@@ -351,18 +369,24 @@ async def skeptic_object_for_idea(
     try:
         ev_xml = _format_evidence(evidence)
         sk_llm = LLMClient(agent="skeptic", run_id=run_id, tracer=tracer)
-        user_msg = (
-            f"IDEA: {idea}\n"
-            f"FOCUS CLAIM: {claim or 'overall viability'}\n"
-            f"EVIDENCE:\n{ev_xml}"
-        )
+        if claim:
+            # A small model given only "FOCUS CLAIM: <claim>" tends to hand the claim back as
+            # its objection, so say plainly that the claim is disputed and must be argued against.
+            focus = (
+                f"CHALLENGED CLAIM (the verdict card says this; the user disputes it): {claim}\n"
+                "TASK: give objections that the evidence supports and that contradict or weaken "
+                "the challenged claim. Do not repeat or agree with the challenged claim.\n"
+            )
+        else:
+            focus = "FOCUS: overall viability\n"
+        user_msg = f"IDEA: {idea}\n{focus}EVIDENCE:\n{ev_xml}"
         sk_res = await sk_llm.complete(
             load_prompt("skeptic"),
             user_msg,
             schema=_SkepticOut,
             max_tokens=1600,
         )
-        raw_objs = sk_res.parsed.objections[:3]
+        raw_objs = [o for o in sk_res.parsed.objections if not restates_claim(o.claim, claim)][:3]
         if not raw_objs:
             return []
         check_res = await critic.post_json(
