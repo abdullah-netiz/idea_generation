@@ -1,0 +1,492 @@
+{
+ "niches": [
+  {
+   "id": "niche_8cdd9ef6",
+   "name": "topics / windows / automation",
+   "terms": [
+    "topics",
+    "windows",
+    "automation",
+    "saas",
+    "source",
+    "open",
+    "app",
+    "productivity"
+   ],
+   "size": 1430,
+   "trend_slope": 0.491062,
+   "status": "rising",
+   "updated_at": "2026-12-10T07:11:36.332264+00:00"
+  },
+  {
+   "id": "niche_b9c33d64",
+   "name": "agent / ai / agents",
+   "terms": [
+    "agent",
+    "ai",
+    "agents",
+    "claude",
+    "code",
+    "coding",
+    "codex",
+    "mcp"
+   ],
+   "size": 1204,
+   "trend_slope": 0.324026,
+   "status": "rising",
+   "updated_at": "2026-12-10T07:11:36.332264+00:00"
+  },
+  {
+   "id": "niche_e811198c",
+   "name": "time / claude / people",
+   "terms": [
+    "time",
+    "claude",
+    "people",
+    "code",
+    "small",
+    "job",
+    "day",
+    "check"
+   ],
+   "size": 966,
+   "trend_slope": 0.82947,
+   "status": "rising",
+   "updated_at": "2026-12-10T07:11:36.332264+00:00"
+  },
+  {
+   "id": "niche_6c61fb92",
+   "name": "ssh / server / rust",
+   "terms": [
+    "ssh",
+    "server",
+    "rust",
+    "client",
+    "file",
+    "code",
+    "github",
+    "linux"
+   ],
+   "size": 954,
+   "trend_slope": 0.738395,
+   "status": "rising",
+   "updated_at": "2026-12-10T07:11:36.332264+00:00"
+  },
+  {
+   "id": "niche_4a319f08",
+   "name": "comment / like / just",
+   "terms": [
+    "comment",
+    "like",
+    "just",
+    "frustrating",
+    "people",
+    "wish",
+    "don",
+    "pay"
+   ],
+   "size": 917,
+   "trend_slope": 0.369607,
+   "status": "rising",
+   "updated_at": "2026-12-10T07:11:36.332264+00:00"
+  },
+  {
+   "id": "niche_7f48f1ae",
+   "name": "app / free / iphone",
+   "terms": [
+    "app",
+    "free",
+    "iphone",
+    "android",
+    "apps",
+    "phone",
+    "calendar",
+    "apple"
+   ],
+   "size": 904,
+   "trend_slope": 0.79803,
+   "status": "rising",
+   "updated_at": "2026-12-10T07:11:36.332264+00:00"
+  },
+  {
+   "id": "niche_ddd1f733",
+   "name": "ai / agents / teams",
+   "terms": [
+    "ai",
+    "agents",
+    "teams",
+    "work",
+    "native",
+    "companies",
+    "agent",
+    "company"
+   ],
+   "size": 838,
+   "trend_slope": 0.426767,
+   "status": "rising",
+   "updated_at": "2026-12-10T07:11:36.332264+00:00"
+  },
+  {
+   "id": "niche_a781e3ff",
+   "name": "ai / agent / agents",
+   "terms": [
+    "ai",
+    "agent",
+    "agents",
+    "coding",
+    "build",
+    "model",
+    "work",
+    "building"
+   ],
+   "size": 818,
+   "trend_slope": 0.809386,
+   "status": "rising",
+   "updated_at": "2026-12-10T07:11:36.332264+00:00"
+  },
+  {
+   "id": "niche_324ca449",
+   "name": "website / site / page",
+   "terms": [
+    "website",
+    "site",
+    "page",
+    "built",
+    "pages",
+    "free",
+    "web",
+    "js"
+   ],
+   "size": 769,
+   "trend_slope": 0.818837,
+   "status": "rising",
+   "updated_at": "2026-12-10T07:11:36.332264+00:00"
+  },
+  {
+   "id": "niche_52110771",
+   "name": "ai / models / data",
+   "terms": [
+    "ai",
+    "models",
+    "data",
+    "robots",
+    "robotics",
+    "building",
+    "labs",
+    "world"
+   ],
+   "size": 675,
+   "trend_slope": 0.111897,
+   "status": "rising",
+   "updated_at": "2026-12-10T07:11:36.332264+00:00"
+  },
+  {
+   "id": "niche_16497f7f",
+   "name": "price / free / pricing",
+   "terms": [
+    "price",
+    "free",
+    "pricing",
+    "month",
+    "cost",
+    "calculator",
+    "fee",
+    "pay"
+   ],
+   "size": 667,
+   "trend_slope": 0.830434,
+   "status": "rising",
+   "updated_at": "2026-12-10T07:11:36.332264+00:00"
+  },
+  {
+   "id": "niche_01e0e323",
+   "name": "pdf / image / browser",
+   "terms": [
+    "pdf",
+    "image",
+    "browser",
+    "free",
+    "pdfs",
+    "images",
+    "file",
+    "tools"
+   ],
+   "size": 657,
+   "trend_slope": 0.806103,
+   "status": "rising",
+   "updated_at": "2026-12-10T07:11:36.332264+00:00"
+  },
+  {
+   "id": "niche_056eaa3f",
+   "name": "startups / saas / startup",
+   "terms": [
+    "startups",
+    "saas",
+    "startup",
+    "product",
+    "founders",
+    "building",
+    "launch",
+    "business"
+   ],
+   "size": 592,
+   "trend_slope": 0.838873,
+   "status": "rising",
+   "updated_at": "2026-12-10T07:11:36.332264+00:00"
+  },
+  {
+   "id": "niche_164511c4",
+   "name": "finance / trading / fintech",
+   "terms": [
+    "finance",
+    "trading",
+    "fintech",
+    "financial",
+    "stock",
+    "personal",
+    "topics",
+    "market"
+   ],
+   "size": 576,
+   "trend_slope": 0.617724,
+   "status": "rising",
+   "updated_at": "2026-12-10T07:11:36.332264+00:00"
+  },
+  {
+   "id": "niche_f3b09b18",
+   "name": "game / games / play",
+   "terms": [
+    "game",
+    "games",
+    "play",
+    "browser",
+    "puzzle",
+    "free",
+    "daily",
+    "built"
+   ],
+   "size": 572,
+   "trend_slope": 0.753903,
+   "status": "rising",
+   "updated_at": "2026-12-10T07:11:36.332264+00:00"
+  },
+  {
+   "id": "niche_2d58b35f",
+   "name": "ai / open / agents",
+   "terms": [
+    "ai",
+    "open",
+    "agents",
+    "source",
+    "local",
+    "llm",
+    "coding",
+    "rust"
+   ],
+   "size": 566,
+   "trend_slope": 0.769159,
+   "status": "rising",
+   "updated_at": "2026-12-10T07:11:36.332264+00:00"
+  },
+  {
+   "id": "niche_f3b625e7",
+   "name": "video / audio / videos",
+   "terms": [
+    "video",
+    "audio",
+    "videos",
+    "ai",
+    "free",
+    "voice",
+    "windows",
+    "browser"
+   ],
+   "size": 558,
+   "trend_slope": 0.779221,
+   "status": "rising",
+   "updated_at": "2026-12-10T07:11:36.332264+00:00"
+  }
+ ],
+ "gaps": [
+  {
+   "gap_id": "gap_000e362ec9",
+   "niche": "niche_e811198c",
+   "text": "Comment on: Microplastics in household dust. That has to be the most frustrating part for the affected. That has to be the most frustrating part for the affected.",
+   "evidence_ids": [
+    "card_e410f9c8#c0"
+   ],
+   "strength": 2.0
+  },
+  {
+   "gap_id": "gap_0070e52abf",
+   "niche": "niche_e811198c",
+   "text": "When a Resort\u2019s Water Tank Runs Dry at Peak Hours: HimiTek\u2019s Automation Plan. 1. 1. Pain \u2014 Reception finds out the tank is low when a guest calls It\u2019s Saturday afternoon....",
+   "evidence_ids": [
+    "card_6a068d47#c0"
+   ],
+   "strength": 2.0
+  },
+  {
+   "gap_id": "gap_05a6d208a0",
+   "niche": "niche_e811198c",
+   "text": "How to Trim Audio for a Soap Making Tutorial Video \u2014 Free, in Your Browser. A soap making tutorial is half craft and half chemistry lesson. A soap making tutorial is half craft and half chemistry lesson. You melt the base, add scent and...",
+   "evidence_ids": [
+    "card_e8ff5771#c0"
+   ],
+   "strength": 2.0
+  },
+  {
+   "gap_id": "gap_0860b63a6d",
+   "niche": "niche_e811198c",
+   "text": "A Santa hat for your logo that takes itself off on 7 January. Every December someone on the team makes a second logo with a Santa hat on it, swaps the file, and. Every December someone on the team makes a second logo with a Santa hat on it, swaps the file, and...",
+   "evidence_ids": [
+    "card_18dd30a3#c0"
+   ],
+   "strength": 2.0
+  },
+  {
+   "gap_id": "gap_0be240c766",
+   "niche": "niche_e811198c",
+   "text": "How I built an open dataset of Mali's 2023 administrative divisions. In March 2023, Mali's new territorial organization came into force. In March 2023, Mali's new territorial organization came into force. Law n\u00b02023-006 of 13 March 2023...",
+   "evidence_ids": [
+    "card_5bbbcbc9#c0"
+   ],
+   "strength": 2.0
+  },
+  {
+   "gap_id": "gap_0d686d7d13",
+   "niche": "niche_e811198c",
+   "text": "A frosted window effect for websites: wipe the frost with your finger. On cold mornings the edges of a window frost over and you wipe a hole to see out. On cold mornings the edges of a window frost over and you wipe a hole to see out. Frosted Window...",
+   "evidence_ids": [
+    "card_950d624b#c0"
+   ],
+   "strength": 2.0
+  },
+  {
+   "gap_id": "gap_1979a3874f",
+   "niche": "niche_e811198c",
+   "text": "Chapter 6: The Man Who Bought Up Every Super Mario in Japan. \"They say that when America sneezes Japan catches a cold but this is not a cold it is. \"They say that when America sneezes Japan catches a cold but this is not a cold it is...",
+   "evidence_ids": [
+    "card_341ce52e#c0"
+   ],
+   "strength": 2.0
+  },
+  {
+   "gap_id": "gap_266c48c183",
+   "niche": "niche_e811198c",
+   "text": "How Thomson found e/m = 1.76e11 C/kg without ever seeing an electron, in JavaScript. J.J. J.J. Thomson didn't discover the electron by seeing one \u2014 he discovered it by measuring a ratio. Fire...",
+   "evidence_ids": [
+    "card_a693e6aa#c0"
+   ],
+   "strength": 2.0
+  },
+  {
+   "gap_id": "gap_27ffb2cfcd",
+   "niche": "niche_e811198c",
+   "text": "What Is The Ego Depletion? How It Controls Your Behavior. What Is The Ego Depletion?. What Is The Ego Depletion? How It Controls Your Behavior Every decision you make today...",
+   "evidence_ids": [
+    "card_c27a86b7#c0"
+   ],
+   "strength": 2.0
+  },
+  {
+   "gap_id": "gap_340dbb7a26",
+   "niche": "niche_e811198c",
+   "text": "Laravel Queue Job Running Twice? Make Jobs Idempotent. Laravel queue job running twice?. Laravel queue job running twice? Fix retry_after and timeouts, stop duplicate dispatches, and make jobs idempotent with unique keys and Stripe-style keys.",
+   "evidence_ids": [
+    "card_a6c33152#c0"
+   ],
+   "strength": 2.0
+  },
+  {
+   "gap_id": "gap_45266ded2c",
+   "niche": "niche_e811198c",
+   "text": "Comment on: Patrick Stewart has died. The other day I saw the last episodes of The Office again. The other day I saw the last episodes of The Office again. They totally murdered Andy Bernard (Ed Helms' character) the whole season, but he came up with this gem at the very end: \"I wish there was a way to know you're in the good old days before you've actually left them.\"",
+   "evidence_ids": [
+    "card_49490cd6#c0"
+   ],
+   "strength": 2.0
+  },
+  {
+   "gap_id": "gap_4c604cf700",
+   "niche": "niche_e811198c",
+   "text": "The NSA Just Told Everyone to Move to Post-Quantum Now. On December 2, the NSA told the owners and operators of National Security Systems to accelerate their. On December 2, the NSA told the owners and operators of National Security Systems to accelerate their...",
+   "evidence_ids": [
+    "card_9b6716e7#c0"
+   ],
+   "strength": 2.0
+  },
+  {
+   "gap_id": "gap_552f01348b",
+   "niche": "niche_e811198c",
+   "text": "Why a passing siren changes pitch: the Doppler formula, checked in JavaScript. Doppler effect, with the numbers worked out Why does an ambulance siren drop in pitch the. Doppler effect, with the numbers worked out Why does an ambulance siren drop in pitch the...",
+   "evidence_ids": [
+    "card_da9895eb#c0"
+   ],
+   "strength": 2.0
+  },
+  {
+   "gap_id": "gap_61005dcfb0",
+   "niche": "niche_e811198c",
+   "text": "System Data is huge on your Mac. Here's what it is and how to shrink it safely. You open System Settings > General > Storage, wait for the bar to fill in, and there it is: a. You open System Settings > General > Storage, wait for the bar to fill in, and there it is: a...",
+   "evidence_ids": [
+    "card_11e54bdf#c0"
+   ],
+   "strength": 2.0
+  },
+  {
+   "gap_id": "gap_676f11a434",
+   "niche": "niche_e811198c",
+   "text": "Comment on: I am scared: Careless People \u2013 Sarah Wynn-Williams on living under a gag order. Again, he didn't do any of it while being the president, and he was prosecuted for it. Again, he didn't do any of it while being the president, and he was prosecuted for it. So, again, does not apply to the topic. I understand that Trump may be frustrating to many, but it's not the reason to turn every sing",
+   "evidence_ids": [
+    "card_c56bbbbf#c0"
+   ],
+   "strength": 2.0
+  },
+  {
+   "gap_id": "gap_677a50bf02",
+   "niche": "niche_e811198c",
+   "text": "Arc shuts down on 22 December \u2014 and its sidebar is a Swift dictionary dump, not a bookmark file. Arc's shutdown is scheduled for 22 December 2026. Arc's shutdown is scheduled for 22 December 2026. If your work lives in its sidebar \u2014 client folders,...",
+   "evidence_ids": [
+    "card_4e31185a#c0"
+   ],
+   "strength": 2.0
+  },
+  {
+   "gap_id": "gap_6f8617f1d9",
+   "niche": "niche_e811198c",
+   "text": "From Answering 911 Calls to Engineering My Own Future: Escaping the Rat Race. At just 18 years old, I was working 12-hour shifts as a 911 Emergency Communications Officer,. At just 18 years old, I was working 12-hour shifts as a 911 Emergency Communications Officer,...",
+   "evidence_ids": [
+    "card_a9e805c0#c0"
+   ],
+   "strength": 2.0
+  },
+  {
+   "gap_id": "gap_7070568fbd",
+   "niche": "niche_e811198c",
+   "text": "The Organ Audit, Worked Twice: A Content Pipeline With Three Performers and No Owner. The Organ Audit, Worked Twice: A Content Pipeline With Three Performers and No Owner In my. The Organ Audit, Worked Twice: A Content Pipeline With Three Performers and No Owner In my...",
+   "evidence_ids": [
+    "card_59c630cc#c0"
+   ],
+   "strength": 2.0
+  },
+  {
+   "gap_id": "gap_71e6712b02",
+   "niche": "niche_e811198c",
+   "text": "Chapter 9: Hanoi, Walking Straight into a River of Motorbikes. Part 3: You Can't Build What You've Never Seen I couldn't get to the other side of the road. Part 3: You Can't Build What You've Never Seen I couldn't get to the other side of the road. The...",
+   "evidence_ids": [
+    "card_40e44163#c0"
+   ],
+   "strength": 2.0
+  },
+  {
+   "gap_id": "gap_76bd78bc9e",
+   "niche": "niche_f3b09b18",
+   "text": "Building a Trilingual Digital Archive & 3D Temple for Vietnam's UNESCO \u0110\u1ea1o M\u1eabu Heritage. Vietnam's \u0110\u1ea1o M\u1eabu (worship of the Mother Goddesses of the Three and Four Realms) was inscribed by. Vietnam's \u0110\u1ea1o M\u1eabu (worship of the Mother Goddesses of the Three and Four Realms) was inscribed by...",
+   "evidence_ids": [
+    "card_0358f4ad#c0"
+   ],
+   "strength": 2.0
+  }
+ ]
+}

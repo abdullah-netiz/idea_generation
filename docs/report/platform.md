@@ -86,3 +86,32 @@ The cluster on this laptop is a **rootless** `kind` cluster (rootless Docker, Ca
 | Evaluation run ids reused across runs | Per-run budget carried over; 19 ideas failed in one run | UTC stamp in every evaluation run id |
 | GHCR intermittently answers a push with `denied` | Jenkins builds 1 and 2 failed in Push (a different image each time; a manual retry of the same push worked) | `scripts/push_images.sh` retries a push up to 3 times |
 | The seven Part B deployments (`critic`, `gateway`, `ideation`, `orchestrator`, `scorer`, `ui`, `validators`) had no `imagePullSecrets` | The kubelet pulled the private GHCR images anonymously (`401`); earlier deploys only worked because images were side-loaded into kind. Jenkins build 3 timed out on exactly these seven and rolled back | `imagePullSecrets: ghcr-pull` added to all seven |
+
+## 6. Reboot Recovery and the Pipeline With Tests (2026-12-10)
+
+**Reboot.** After the laptop restarted on 2026-12-09 the cluster did not come back by itself. The node was `NotReady` for about 18 hours, so the scheduled jobs of 2026-12-09/10 failed with `DeadlineExceeded` (no code fault). Five separate problems had to be fixed by hand: Ollama and its socket bridge are transient user units and were gone, containerd inside the kind node hung, `kb` was stuck in `Init:CrashLoopBackOff` (its init container could not overwrite files left in the old pod's `emptyDir`), a stale hostPort DNAT rule for the dead ingress pod made `localhost:8080` return an empty reply, and ingress-nginx crash-looped with "too many open files" (`fs.inotify.max_user_instances` was 128; raising it to 512 needs `sudo`). `scripts/local_recover.sh` (also `make recover`) now does the first four in order and is safe to repeat; it prints the `sysctl` command for the fifth. Symptoms and causes are listed in `docs/ollama-local.md` ("After a reboot"). **The script was tested by a second, unplanned reboot the same afternoon** (during evaluation run 5): `scripts/local_recover.sh` restarted Ollama and the bridge, restarted the hung containerd, recreated the stuck `kb` pod and the interrupted evaluation pod, removed one stale hostPort rule, and `localhost:8080` and `/api/health` answered `200` after `45 s`; the inotify limit had survived the reboot (`/etc/sysctl.d`). The evaluation was then started again from the beginning.
+
+**Pipeline with tests (`SKIP_TESTS=false`).** Earlier Jenkins runs on this laptop skipped the unit-test stage to save time. On 2026-12-10 the full pipeline ran with tests:
+
+| Build | Commit | Result | Cause / notes |
+|---|---|---|---|
+| 5 | `chore/audit-fixes` | aborted | The Jenkins init script threw (`UnsupportedOperationException`: it removed credentials while iterating them), so the job stayed on the old branch. Fixed in the script; the job now builds `chore/followup-fixes` |
+| 6 | `baee9ad` | **failed** (Unit tests) | 20 of 21 suites passed; `services/kb` could not install its dependencies: `OSError: [Errno 28] No space left on device`. The laptop disk was full (`3.1 GB` free of `468 GB`); removing six old local image tags freed it to `12 GB` |
+| 7 | `baee9ad` | **SUCCESS** in `31.6 min` | Unit tests `21/21` suites, 16 images built and pushed, migrations, deploy (all 14 deployments rolled out), smoke `15/15` |
+| 8 | `012877d` | **SUCCESS** in `7.8 min` | Skeptic told the claim is disputed (challenge fix 2) |
+| 9 | `602d5ae` | **SUCCESS** in `8.1 min` | Skeptic asked per evidence item for a contradicting fact (fix 3) |
+| 10 | `be62625` | **SUCCESS** in `7.6 min` | Echo filter only drops verbatim echoes (fix 4) |
+| 11 | `6048da5` | **SUCCESS** in `8.6 min` | Critic fetches each claim's evidence with the claim as query (fix 5); first live challenge that lowers a score (UI §2, U8) |
+
+Builds 8–11 were started by the 2-minute SCM poll (build 8 by hand). Each ran the unit tests (`21/21` suites), rebuilt and pushed the 16 images, deployed and passed the smoke test. Build 7 took longer mainly because the `evaluation` image re-downloaded its Python dependencies (about 9 minutes, 06:48–06:57 UTC); the cause of that cache miss was not investigated.
+
+**Challenge path fixes found on the live cluster (2026-12-10):**
+
+| Problem | Effect | Fix |
+|---|---|---|
+| Orchestrator mapped every accepted objection to `competition` and sent the Skeptic the claim as the idea | A challenge to any other dimension changed the wrong score | The challenged dimension comes from the request (UI sends it) or is matched from the card's reasons (`resolve_challenge_dimension`, `422` if unknown); the Skeptic gets the stored idea text |
+| The 7B Skeptic, given `FOCUS CLAIM: <claim>`, returned the claim itself as its objection | Nothing a user challenged could ever lower a score | The Skeptic is asked, per evidence item, for a fact that contradicts the disputed claim (tested against Ollama at temperature 0 on the live evidence before deploying) |
+| Objections that echo the claim | An echo "supported" by evidence would lower the score for agreeing with the claim | `restates_claim` drops objections whose words are (almost) all the claim's (threshold `0.95`; at `0.6` it also dropped a real rebuttal, which reuses the claim's nouns) |
+| Critic fetched `/evidence/{id}` without context | It judged claims against a different 300-character quote of the chunk than the one cited (live: Shire's camera sentences instead of its staff-scheduling sentence) and rejected correct objections | `kb /evidence/{id}?q=` picks the quote with the same rule as `/search`; the Critic passes each claim as `q` |
+
+Lesson: the image builds and the test venvs need several GB of free disk; with a near-full disk the pipeline fails in the first stage that downloads a large wheel (`torch`).

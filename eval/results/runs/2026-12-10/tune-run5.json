@@ -1,0 +1,182 @@
+{
+  "n_usable": 40,
+  "folds": 5,
+  "changed": false,
+  "n_candidates": 60,
+  "n_tied_with_best": 3,
+  "scorer_failures": {
+    "ok": true,
+    "failed": 0,
+    "total": 240,
+    "share": 0.0,
+    "max_share": 0.1,
+    "ideas_affected": 0
+  },
+  "warnings": [],
+  "best_thresholds": {
+    "T_go": 75.0,
+    "T_no": 55.0,
+    "floor": 1.5
+  },
+  "best_cv": {
+    "T_go": 75.0,
+    "T_no": 55.0,
+    "floor": 1.5,
+    "cv_objective": 0.275,
+    "cv_accuracy": 0.275,
+    "cv_false_go_rate": 0.0
+  },
+  "before": {
+    "thresholds": {
+      "T_go": 75,
+      "T_no": 55,
+      "floor": 1.5
+    },
+    "accuracy": 0.275,
+    "false_go_count": 0,
+    "false_go_rate": 0.0,
+    "objective": 0.275,
+    "matrix": {
+      "GO": {
+        "GO": 0,
+        "PIVOT": 10,
+        "NO-GO": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "PIVOT": {
+        "GO": 0,
+        "PIVOT": 6,
+        "NO-GO": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "NO-GO": {
+        "GO": 0,
+        "PIVOT": 8,
+        "NO-GO": 4,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "INSUFFICIENT_EVIDENCE": {
+        "GO": 0,
+        "PIVOT": 9,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 1
+      }
+    },
+    "matrix_md": "| human \\ system | GO | PIVOT | NO-GO | INSUFFICIENT_EVIDENCE | total |\n|---|---:|---:|---:|---:|---:|\n| **GO** | 0 | 10 | 1 | 0 | 11 |\n| **PIVOT** | 0 | 6 | 1 | 0 | 7 |\n| **NO-GO** | 0 | 8 | 4 | 0 | 12 |\n| **INSUFFICIENT_EVIDENCE** | 0 | 9 | 0 | 1 | 10 |"
+  },
+  "after": {
+    "thresholds": {
+      "T_go": 75.0,
+      "T_no": 55.0,
+      "floor": 1.5
+    },
+    "accuracy": 0.275,
+    "false_go_count": 0,
+    "false_go_rate": 0.0,
+    "objective": 0.275,
+    "matrix": {
+      "GO": {
+        "GO": 0,
+        "PIVOT": 10,
+        "NO-GO": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "PIVOT": {
+        "GO": 0,
+        "PIVOT": 6,
+        "NO-GO": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "NO-GO": {
+        "GO": 0,
+        "PIVOT": 8,
+        "NO-GO": 4,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "INSUFFICIENT_EVIDENCE": {
+        "GO": 0,
+        "PIVOT": 9,
+        "NO-GO": 0,
+        "INSUFFICIENT_EVIDENCE": 1
+      }
+    },
+    "matrix_md": "| human \\ system | GO | PIVOT | NO-GO | INSUFFICIENT_EVIDENCE | total |\n|---|---:|---:|---:|---:|---:|\n| **GO** | 0 | 10 | 1 | 0 | 11 |\n| **PIVOT** | 0 | 6 | 1 | 0 | 7 |\n| **NO-GO** | 0 | 8 | 4 | 0 | 12 |\n| **INSUFFICIENT_EVIDENCE** | 0 | 9 | 0 | 1 | 10 |"
+  },
+  "top_5": [
+    {
+      "T_go": 75.0,
+      "T_no": 55.0,
+      "floor": 1.5,
+      "cv_objective": 0.275,
+      "cv_accuracy": 0.275,
+      "cv_false_go_rate": 0.0
+    },
+    {
+      "T_go": 75.0,
+      "T_no": 55.0,
+      "floor": 1.0,
+      "cv_objective": 0.275,
+      "cv_accuracy": 0.275,
+      "cv_false_go_rate": 0.0
+    },
+    {
+      "T_go": 75.0,
+      "T_no": 55.0,
+      "floor": 2.0,
+      "cv_objective": 0.275,
+      "cv_accuracy": 0.275,
+      "cv_false_go_rate": 0.0
+    },
+    {
+      "T_go": 75.0,
+      "T_no": 50.0,
+      "floor": 1.5,
+      "cv_objective": 0.25,
+      "cv_accuracy": 0.25,
+      "cv_false_go_rate": 0.0
+    },
+    {
+      "T_go": 75.0,
+      "T_no": 45.0,
+      "floor": 1.5,
+      "cv_objective": 0.25,
+      "cv_accuracy": 0.25,
+      "cv_false_go_rate": 0.0
+    }
+  ],
+  "nested_cv": {
+    "outer_folds": 5,
+    "n_held_out": 40,
+    "held_out_accuracy": 0.275,
+    "held_out_false_go_count": 0,
+    "held_out_false_go_rate": 0.0,
+    "thresholds_per_fold": [
+      {
+        "T_go": 75.0,
+        "T_no": 55.0,
+        "floor": 1.5
+      },
+      {
+        "T_go": 75.0,
+        "T_no": 55.0,
+        "floor": 1.5
+      },
+      {
+        "T_go": 75.0,
+        "T_no": 55.0,
+        "floor": 1.5
+      },
+      {
+        "T_go": 75.0,
+        "T_no": 55.0,
+        "floor": 1.5
+      },
+      {
+        "T_go": 75.0,
+        "T_no": 55.0,
+        "floor": 1.5
+      }
+    ],
+    "matrix_md": "| human \\ system | GO | PIVOT | NO-GO | INSUFFICIENT_EVIDENCE | total |\n|---|---:|---:|---:|---:|---:|\n| **GO** | 0 | 10 | 1 | 0 | 11 |\n| **PIVOT** | 0 | 6 | 1 | 0 | 7 |\n| **NO-GO** | 0 | 8 | 4 | 0 | 12 |\n| **INSUFFICIENT_EVIDENCE** | 0 | 9 | 0 | 1 | 10 |"
+  }
+}

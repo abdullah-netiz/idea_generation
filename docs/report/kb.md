@@ -29,7 +29,20 @@ All public fetches run exclusively through `services/tools` (M5), enforcing doma
 | `github` | 354 |
 | **Total** | **6,605** (`6,736` chunks, `freshness_30d_share 1.0`) |
 
-The 2026-12-07 evaluation runs (Verdict §6) were made before this ingestion, on the `3,835`-card KB below, so they are comparable with each other (6,605 − 2,770 = 3,835). Of the 2026-12-07 UI checks (UI §2), the invoice-chaser runs started while this ingestion was finishing (13:59–14:00 UTC) and the textbook-marketplace run (U6–U8) after it. The KB snapshot file and the niche clustering in §2 have not been regenerated for the new cards.
+The 2026-12-07 evaluation runs (Verdict §6) were made before this ingestion, on the `3,835`-card KB below, so they are comparable with each other (6,605 − 2,770 = 3,835). Of the 2026-12-07 UI checks (UI §2), the invoice-chaser runs started while this ingestion was finishing (13:59–14:00 UTC) and the textbook-marketplace run (U6–U8) after it. The KB snapshot file and the niche clustering in §2 have not been regenerated for the new cards. (Both were regenerated on 2026-12-10, see below.)
+
+**Refresh on 2026-12-10.** The scheduled scouts and ingestion of 2026-12-08/09 had brought the KB to `11,002` cards (`devto 3,603`, `hackernews 2,800`, `github 1,875`, `yc 1,475`, `producthunt 1,249`) before the laptop restart stopped the node for about 18 hours. After recovery (Platform §6):
+
+| Step | Run | Result |
+|---|---|---|
+| Ingestion | `ingest-20261210T061848-603593` | `224` added, `14` updated, `0` errors → `11,226` cards |
+| Scouts (manual runs of the CronJobs) | `scout-*-manual-12100704` | dev.to `1,879` fetched / written; Product Hunt `500` / `500`; Hacker News `2,060` fetched, `0` new (already in that day's file); GitHub `2,457` / `2,457` (`0` errors, `6.5 s` between requests without a token) |
+| Ingestion | `ingest-20261210T070816-ba8feb` | `4,837` items: `2,437` added, `12` updated, `2,148` unchanged, `12` merged, `212` dropped (`non_english 210`, `too_short 2`), `0` errors |
+| Coverage | `GET /stats/coverage` | **`13,663` cards**, `13,844` chunks: `devto 4,617`, `hackernews 3,025`, `github 2,802`, `producthunt 1,744`, `yc 1,475` |
+| Test cards removed | after the poisoned-page check (UI §2) | the two `example.com/poison-test-*` cards deleted → **`13,661` cards** |
+| Snapshot | `scripts/snapshot_kb.sh` | `data/snapshots/kb.sql.gz`, `30 MB`, SHA-256 `eb1af2d3c576d3acc467fa6a5373f8013d7940af40cb45ab14e9d0ec9bd75c2e` (not in git; it still lists the two test files in `ingestion_files`, without their content) |
+
+`8,001` of the `13,663` cards are dated 2026-12: the scouts ask for the newest posts, so the KB is heavily weighted to the collection month. Files: `eval/results/runs/2026-12-10/kb_coverage.json`, `drift_report.md`, `niches_gaps.json`.
 
 First ingestion (2026-12-04): live `GET /stats/coverage` and `kb-db` table counts after ingestion:
 - `cards_total`: **`3,835`** (`hackernews: 2,006`, `yc: 1,475`, `github: 354`). The drift report of 2026-12-05 (AgenticOps section) counts `3,994`: `159` cards were added between the two dates; which run added them is not recorded.
@@ -39,6 +52,36 @@ First ingestion (2026-12-04): live `GET /stats/coverage` and `kb-db` table count
 - Snapshot artifact: `data/snapshots/kb.sql.gz` (`8.9M`, SHA-256 `6103c37cbd18e0c8852f04fc87ae0bbca0bc2c4dc9868d4f9eac3b9c4fe7e2dd`).
 
 ## 2. Niche Clustering, Trends & Gaps (`M7`)
+
+### 2.1 Current clustering (2026-12-10, `13,663` cards)
+
+`analyst-cluster` (manual run, `33 min` at one CPU core) logged `hdbscan: 2 clusters, 80% noise -> kmeans` and produced **`17` niches (`noise: 0`) and `49` gaps**:
+
+| Niche ID | Top c-TF-IDF terms | Cards | 6-mo trend slope | Status |
+|---|---|---:|---:|---|
+| `niche_8cdd9ef6` | `topics / windows / automation` | 1,430 | `+0.491` | `rising` |
+| `niche_b9c33d64` | `agent / ai / agents` | 1,204 | `+0.324` | `rising` |
+| `niche_e811198c` | `time / claude / people` | 966 | `+0.829` | `rising` |
+| `niche_6c61fb92` | `ssh / server / rust` | 954 | `+0.738` | `rising` |
+| `niche_4a319f08` | `comment / like / just` | 917 | `+0.370` | `rising` |
+| `niche_7f48f1ae` | `app / free / iphone` | 904 | `+0.798` | `rising` |
+| `niche_ddd1f733` | `ai / agents / teams` | 838 | `+0.427` | `rising` |
+| `niche_a781e3ff` | `ai / agent / agents` | 818 | `+0.809` | `rising` |
+| `niche_324ca449` | `website / site / page` | 769 | `+0.819` | `rising` |
+| `niche_52110771` | `ai / models / data` | 675 | `+0.112` | `rising` |
+| `niche_16497f7f` | `price / free / pricing` | 667 | `+0.830` | `rising` |
+| `niche_01e0e323` | `pdf / image / browser` | 657 | `+0.806` | `rising` |
+| `niche_056eaa3f` | `startups / saas / startup` | 592 | `+0.839` | `rising` |
+| `niche_164511c4` | `finance / trading / fintech` | 576 | `+0.618` | `rising` |
+| `niche_f3b09b18` | `game / games / play` | 572 | `+0.754` | `rising` |
+| `niche_2d58b35f` | `ai / open / agents` | 566 | `+0.769` | `rising` |
+| `niche_f3b625e7` | `video / audio / videos` | 558 | `+0.779` | `rising` |
+
+**These trend labels should not be read as market trends.** Every niche is `rising` because most cards were collected in the last weeks (see §1), so every niche's monthly count jumps at the end of the window. A fair trend needs either a back-filled history or counts normalised by the total collected per month. Several niches are near-duplicates (three `ai / agent(s)` clusters), and the gaps are noisy: many come from Hacker News comments (*"Comment on: Microplastics in household dust…"*), so the gap list needs filtering before it is shown as "unmet needs".
+
+**Drift (`drift` job, 2026-12-10 07:11 UTC):** compared with the report of 06:30 the same day, niche coverage grew (e.g. `ai` `2,137 → 2,613`, `ai-agents` `390 → 529`). The verdict PSI is `n/a (insufficient_data)`: all `132` stored verdicts are from the last 7 days, so the 28-day baseline window is empty.
+
+### 2.2 First clustering (2026-12-04, `3,835` cards)
 
 Running `python -m src.cluster` against the `3,835` live cards logged `hdbscan: 0 clusters, 100% noise -> kmeans` and partitioned the corpus cleanly into **`9` niches (`noise: 0`)** and **`6` unmet-need gaps**:
 
