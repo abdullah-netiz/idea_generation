@@ -370,12 +370,18 @@ async def skeptic_object_for_idea(
         ev_xml = _format_evidence(evidence)
         sk_llm = LLMClient(agent="skeptic", run_id=run_id, tracer=tracer)
         if claim:
-            # A small model given only "FOCUS CLAIM: <claim>" tends to hand the claim back as
-            # its objection, so say plainly that the claim is disputed and must be argued against.
+            # qwen2.5:7b, asked for objections "against the claim", argued for it (2026-12-10).
+            # Asking it to check each evidence item for a contradicting fact worked; anything it
+            # still echoes from the claim is dropped below by restates_claim.
             focus = (
-                f"CHALLENGED CLAIM (the verdict card says this; the user disputes it): {claim}\n"
-                "TASK: give objections that the evidence supports and that contradict or weaken "
-                "the challenged claim. Do not repeat or agree with the challenged claim.\n"
+                f'CLAIM UNDER REVIEW (the user disputes it): "{claim}"\n'
+                "Check each evidence item on its own: does it show a fact that CONTRADICTS the "
+                "claim (for example, a product that already does what the claim says nobody "
+                "does)? For every item that contradicts the claim, write one objection whose "
+                '"claim" field states that fact in your own words, as a criticism of the idea, '
+                "and cite that item's id copied exactly. Items that agree with the claim or are "
+                "unrelated produce no objection. If none contradict it, return "
+                '{"objections": []}.\n'
             )
         else:
             focus = "FOCUS: overall viability\n"

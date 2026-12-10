@@ -454,4 +454,4 @@ def test_challenge_drops_objection_that_restates_claim(monkeypatch: pytest.Monke
     sent = json.loads(check.calls[0].request.content)["claims"]
     assert [c["text"] for c in sent] == ["Two funded products already sell hive sensors"]
     prompt = json.loads(llm.calls[0].request.content)
-    assert "the user disputes it" in json.dumps(prompt)
+    assert "CONTRADICTS the claim" in json.dumps(prompt)
