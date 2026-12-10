@@ -20,7 +20,7 @@ github:
   per_page: 100
   max_pages_per_topic: 3
   max_issue_pages: 5
-  min_interval_s: 2.0            # search API: 30 requests/minute with a token
+  min_interval_s: 6.5            # search API: 10 requests/minute without a token (30 with GITHUB_TOKEN)
   topics:
     - saas
     - productivity

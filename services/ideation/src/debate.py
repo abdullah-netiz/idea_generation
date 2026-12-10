@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 from typing import Any, Literal
 
 from common.config import load_config
@@ -337,6 +338,27 @@ async def run_debate(
         await asyncio.gather(kb.aclose(), analyst.aclose(), critic.aclose())
 
 
+def _content_words(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9]+", text.lower()) if len(w) > 2}
+
+
+def restates_claim(objection: str, claim: str | None, *, threshold: float = 0.95) -> bool:
+    """True if an objection only echoes the challenged claim (almost all its words are the claim's).
+
+    An echo argues for the claim, not against it, so it must not lower a score. The threshold is
+    high on purpose: a real rebuttal reuses the claim's nouns too (live, "Shire already
+    integrates online ordering, inventory forecasting and staff scheduling" shares 86% of its
+    words with the claim it rebuts). Paraphrases that still agree with the claim are left to the
+    Critic, which checks each objection against its evidence.
+    """
+    if not claim:
+        return False
+    obj_words = _content_words(objection)
+    if not obj_words:
+        return True
+    return len(obj_words & _content_words(claim)) / len(obj_words) >= threshold
+
+
 async def skeptic_object_for_idea(
     *,
     run_id: str | None,
@@ -351,18 +373,30 @@ async def skeptic_object_for_idea(
     try:
         ev_xml = _format_evidence(evidence)
         sk_llm = LLMClient(agent="skeptic", run_id=run_id, tracer=tracer)
-        user_msg = (
-            f"IDEA: {idea}\n"
-            f"FOCUS CLAIM: {claim or 'overall viability'}\n"
-            f"EVIDENCE:\n{ev_xml}"
-        )
+        if claim:
+            # qwen2.5:7b, asked for objections "against the claim", argued for it (2026-12-10).
+            # Asking it to check each evidence item for a contradicting fact worked; anything it
+            # still echoes from the claim is dropped below by restates_claim.
+            focus = (
+                f'CLAIM UNDER REVIEW (the user disputes it): "{claim}"\n'
+                "Check each evidence item on its own: does it show a fact that CONTRADICTS the "
+                "claim (for example, a product that already does what the claim says nobody "
+                "does)? For every item that contradicts the claim, write one objection whose "
+                '"claim" field states that fact in your own words, as a criticism of the idea, '
+                "and cite that item's id copied exactly. Items that agree with the claim or are "
+                "unrelated produce no objection. If none contradict it, return "
+                '{"objections": []}.\n'
+            )
+        else:
+            focus = "FOCUS: overall viability\n"
+        user_msg = f"IDEA: {idea}\n{focus}EVIDENCE:\n{ev_xml}"
         sk_res = await sk_llm.complete(
             load_prompt("skeptic"),
             user_msg,
             schema=_SkepticOut,
             max_tokens=1600,
         )
-        raw_objs = sk_res.parsed.objections[:3]
+        raw_objs = [o for o in sk_res.parsed.objections if not restates_claim(o.claim, claim)][:3]
         if not raw_objs:
             return []
         check_res = await critic.post_json(

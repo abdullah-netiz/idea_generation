@@ -434,3 +434,14 @@ def test_not_ready_when_llama_is_loading(monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setenv("LLAMA_URL", "http://llama.test:8081")
     respx.get("http://llama.test:8081/health").mock(return_value=httpx.Response(503))
     assert TestClient(app).get("/ready").status_code == 503
+
+
+def test_score_cache_key_depends_on_profile() -> None:
+    from contracts import ScoreRequest
+    from src.engine import _score_cache_key
+
+    base = {"rubric_id": "feasibility@v1", "idea": "same idea", "evidence": [], "features": {}}
+    p = {"user_id": "u", "skills": ["python"], "hours_per_week": 2, "weeks_available": 10}
+    small = ScoreRequest(**base, profile=p)
+    big = ScoreRequest(**base, profile={**p, "hours_per_week": 20, "team_size": 4})
+    assert _score_cache_key(small, "local") != _score_cache_key(big, "local")

@@ -5,6 +5,9 @@ Reads a baseline evaluation JSON (containing ``items`` with ``human``, ``profile
 triples via M11 ``decide`` using 5-fold CV on objective ``accuracy - 2 * false_go_rate``,
 and writes ``eval/results/tuning_summary.json``.
 
+The fold "CV" numbers are in-sample (the thresholds are chosen on the same ideas), so the
+output also has ``nested_cv``: thresholds chosen without the held-out fold, scored on it.
+
 Usage:
     python eval/tune_verdict.py --baseline eval/results/baseline.json
 """
@@ -196,6 +199,63 @@ def grid_search_cv(
     }
 
 
+def nested_cv(
+    items: list[dict[str, Any]],
+    base_cfg: dict[str, Any],
+    *,
+    folds: int = 5,
+    seed: int = 7,
+) -> dict[str, Any]:
+    """Held-out estimate of the whole tuning procedure.
+
+    ``grid_search_cv`` picks thresholds on the same ideas it reports on, so its numbers are
+    in-sample. Here, for each outer fold, the thresholds are chosen by ``grid_search_cv`` on the
+    other folds only and the held-out fold is scored with them; the held-out predictions of all
+    folds are pooled. This is what the tuned thresholds can be expected to do on new ideas
+    (with the caveat that 40 ideas give a wide spread).
+    """
+    usable = [
+        it for it in items if it.get("scores") and it.get("profile") and it.get("error") is None
+    ]
+    rng = random.Random(seed)
+    shuffled = list(usable)
+    rng.shuffle(shuffled)
+    outer = [shuffled[i::folds] for i in range(folds)]
+    pairs: list[tuple[str, str]] = []
+    chosen: list[dict[str, float]] = []
+    for k, test in enumerate(outer):
+        if not test:
+            continue
+        train = [it for j, b in enumerate(outer) if j != k for it in b]
+        inner = grid_search_cv(train, base_cfg, folds=max(2, folds - 1))
+        th = inner["best_thresholds"]
+        chosen.append(th)
+        cfg = EngineConfig.from_dict({**copy.deepcopy(base_cfg), "thresholds": th})
+        for it in test:
+            req = VerdictRequest(
+                idea_id=it["id"],
+                version=1,
+                run_id=it["run_id"],
+                profile=it["profile"],
+                scores=it["scores"],
+                n_sources=int(it.get("n_sources", 0)),
+                n_platforms=int(it.get("n_platforms", 0)),
+            )
+            pairs.append((it["human"], decide(req, cfg).verdict))
+    mat = confusion_matrix(pairs)
+    acc = accuracy(mat) or 0.0
+    fg = false_go(pairs)
+    return {
+        "outer_folds": folds,
+        "n_held_out": len(pairs),
+        "held_out_accuracy": round(acc, 4),
+        "held_out_false_go_count": int(fg["count"]),
+        "held_out_false_go_rate": round(float(fg["rate"] or 0.0), 4),
+        "thresholds_per_fold": chosen,
+        "matrix_md": markdown_matrix(mat),
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--baseline", default=str(REPO_ROOT / "eval" / "results" / "baseline.json"))
@@ -206,6 +266,7 @@ def main() -> int:
     base_data = json.loads(Path(args.baseline).read_text(encoding="utf-8"))
     base_cfg = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
     res = grid_search_cv(base_data["items"], base_cfg)
+    res["nested_cv"] = nested_cv(base_data["items"], base_cfg)
     out_p = Path(args.out)
     out_p.parent.mkdir(parents=True, exist_ok=True)
     out_p.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
@@ -215,6 +276,11 @@ def main() -> int:
     print("Best:", res["best_thresholds"], "CV obj:", res["best_cv"]["cv_objective"])
     print("Before:", {k: res["before"][k] for k in ("accuracy", "false_go_count", "false_go_rate")})
     print("After: ", {k: res["after"][k] for k in ("accuracy", "false_go_count", "false_go_rate")})
+    nc = res["nested_cv"]
+    print(
+        "Held-out (nested CV):",
+        {k: nc[k] for k in ("held_out_accuracy", "held_out_false_go_count", "n_held_out")},
+    )
     return 0
 
 

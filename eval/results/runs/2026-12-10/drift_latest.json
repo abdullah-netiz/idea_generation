@@ -1,0 +1,267 @@
+{
+ "computed_at": "2026-12-10T07:11:35.888593+00:00",
+ "previous_computed_at": "2026-12-10T06:30:02.598399+00:00",
+ "total_cards": 13663,
+ "freshness": {
+  "share_fetched_30d": 1.0,
+  "window_days": 30
+ },
+ "niche_counts": {
+  "ai": 2613,
+  "productivity": 2233,
+  "webdev": 1877,
+  "showdev": 970,
+  "saas": 958,
+  "b2b": 927,
+  "developer-tools": 775,
+  "automation": 728,
+  "startup": 696,
+  "javascript": 657,
+  "discuss": 564,
+  "ai-agents": 529,
+  "artificial-intelligence": 459,
+  "marketing": 422,
+  "education": 415,
+  "claude-code": 402,
+  "sideprojects": 390,
+  "fintech": 388,
+  "opensource": 380,
+  "programming": 370,
+  "llm": 350,
+  "security": 309,
+  "tutorial": 299,
+  "python": 291,
+  "android": 289,
+  "beginners": 287,
+  "devops": 277,
+  "claude": 261,
+  "api": 237,
+  "cli": 236
+ },
+ "niche_coverage": {
+  "has_previous": true,
+  "per_niche": {
+   "ai": {
+    "previous": 2137,
+    "current": 2613,
+    "delta": 476,
+    "pct_change": 0.2227
+   },
+   "ai-agents": {
+    "previous": 390,
+    "current": 529,
+    "delta": 139,
+    "pct_change": 0.3564
+   },
+   "android": {
+    "previous": 205,
+    "current": 289,
+    "delta": 84,
+    "pct_change": 0.4098
+   },
+   "api": {
+    "previous": 195,
+    "current": 237,
+    "delta": 42,
+    "pct_change": 0.2154
+   },
+   "artificial-intelligence": {
+    "previous": 348,
+    "current": 459,
+    "delta": 111,
+    "pct_change": 0.319
+   },
+   "automation": {
+    "previous": 604,
+    "current": 728,
+    "delta": 124,
+    "pct_change": 0.2053
+   },
+   "b2b": {
+    "previous": 925,
+    "current": 927,
+    "delta": 2,
+    "pct_change": 0.0022
+   },
+   "beginners": {
+    "previous": 225,
+    "current": 287,
+    "delta": 62,
+    "pct_change": 0.2756
+   },
+   "claude": {
+    "previous": 183,
+    "current": 261,
+    "delta": 78,
+    "pct_change": 0.4262
+   },
+   "claude-code": {
+    "previous": 297,
+    "current": 402,
+    "delta": 105,
+    "pct_change": 0.3535
+   },
+   "cli": {
+    "previous": 0,
+    "current": 236,
+    "delta": 236,
+    "pct_change": null
+   },
+   "developer-tools": {
+    "previous": 653,
+    "current": 775,
+    "delta": 122,
+    "pct_change": 0.1868
+   },
+   "devops": {
+    "previous": 228,
+    "current": 277,
+    "delta": 49,
+    "pct_change": 0.2149
+   },
+   "discuss": {
+    "previous": 469,
+    "current": 564,
+    "delta": 95,
+    "pct_change": 0.2026
+   },
+   "education": {
+    "previous": 0,
+    "current": 415,
+    "delta": 415,
+    "pct_change": null
+   },
+   "fintech": {
+    "previous": 367,
+    "current": 388,
+    "delta": 21,
+    "pct_change": 0.0572
+   },
+   "industrials": {
+    "previous": 233,
+    "current": 0,
+    "delta": -233,
+    "pct_change": -1.0
+   },
+   "infrastructure": {
+    "previous": 193,
+    "current": 0,
+    "delta": -193,
+    "pct_change": -1.0
+   },
+   "javascript": {
+    "previous": 493,
+    "current": 657,
+    "delta": 164,
+    "pct_change": 0.3327
+   },
+   "llm": {
+    "previous": 200,
+    "current": 350,
+    "delta": 150,
+    "pct_change": 0.75
+   },
+   "marketing": {
+    "previous": 337,
+    "current": 422,
+    "delta": 85,
+    "pct_change": 0.2522
+   },
+   "opensource": {
+    "previous": 288,
+    "current": 380,
+    "delta": 92,
+    "pct_change": 0.3194
+   },
+   "productivity": {
+    "previous": 1712,
+    "current": 2233,
+    "delta": 521,
+    "pct_change": 0.3043
+   },
+   "programming": {
+    "previous": 284,
+    "current": 370,
+    "delta": 86,
+    "pct_change": 0.3028
+   },
+   "python": {
+    "previous": 223,
+    "current": 291,
+    "delta": 68,
+    "pct_change": 0.3049
+   },
+   "saas": {
+    "previous": 813,
+    "current": 958,
+    "delta": 145,
+    "pct_change": 0.1784
+   },
+   "security": {
+    "previous": 239,
+    "current": 309,
+    "delta": 70,
+    "pct_change": 0.2929
+   },
+   "showdev": {
+    "previous": 724,
+    "current": 970,
+    "delta": 246,
+    "pct_change": 0.3398
+   },
+   "sideprojects": {
+    "previous": 353,
+    "current": 390,
+    "delta": 37,
+    "pct_change": 0.1048
+   },
+   "startup": {
+    "previous": 568,
+    "current": 696,
+    "delta": 128,
+    "pct_change": 0.2254
+   },
+   "tutorial": {
+    "previous": 236,
+    "current": 299,
+    "delta": 63,
+    "pct_change": 0.2669
+   },
+   "webdev": {
+    "previous": 1427,
+    "current": 1877,
+    "delta": 450,
+    "pct_change": 0.3153
+   }
+  },
+  "new_niches": [
+   "cli",
+   "education"
+  ],
+  "lost_niches": [
+   "industrials",
+   "infrastructure"
+  ],
+  "total_previous": 15549,
+  "total_current": 19589
+ },
+ "verdict_shift": {
+  "recent_days": 7,
+  "baseline_days": 28,
+  "recent": {
+   "GO": 26,
+   "PIVOT": 74,
+   "NO-GO": 23,
+   "INSUFFICIENT_EVIDENCE": 9
+  },
+  "baseline": {
+   "GO": 0,
+   "PIVOT": 0,
+   "NO-GO": 0,
+   "INSUFFICIENT_EVIDENCE": 0
+  },
+  "psi": null,
+  "band": "insufficient_data"
+ },
+ "markdown": "# Drift report 2026-12-10T07:11:35.888593+00:00\n\n- Previous report: 2026-12-10T06:30:02.598399+00:00\n- Cards in KB: 13663\n- Freshness (share fetched in last 30 days): 1.0\n- Verdict PSI (last 7d vs previous 28d): n/a (insufficient_data)\n\n## Verdict distribution\n\n| Verdict | Baseline | Recent |\n|---|---:|---:|\n| GO | 0 | 26 |\n| PIVOT | 0 | 74 |\n| NO-GO | 0 | 23 |\n| INSUFFICIENT_EVIDENCE | 0 | 9 |\n\n## Niche coverage\n\n| Niche | Previous | Current | Delta |\n|---|---:|---:|---:|\n| ai | 2137 | 2613 | +476 |\n| ai-agents | 390 | 529 | +139 |\n| android | 205 | 289 | +84 |\n| api | 195 | 237 | +42 |\n| artificial-intelligence | 348 | 459 | +111 |\n| automation | 604 | 728 | +124 |\n| b2b | 925 | 927 | +2 |\n| beginners | 225 | 287 | +62 |\n| claude | 183 | 261 | +78 |\n| claude-code | 297 | 402 | +105 |\n| cli | 0 | 236 | +236 |\n| developer-tools | 653 | 775 | +122 |\n| devops | 228 | 277 | +49 |\n| discuss | 469 | 564 | +95 |\n| education | 0 | 415 | +415 |\n| fintech | 367 | 388 | +21 |\n| industrials | 233 | 0 | -233 |\n| infrastructure | 193 | 0 | -193 |\n| javascript | 493 | 657 | +164 |\n| llm | 200 | 350 | +150 |\n| marketing | 337 | 422 | +85 |\n| opensource | 288 | 380 | +92 |\n| productivity | 1712 | 2233 | +521 |\n| programming | 284 | 370 | +86 |\n| python | 223 | 291 | +68 |\n| saas | 813 | 958 | +145 |\n| security | 239 | 309 | +70 |\n| showdev | 724 | 970 | +246 |\n| sideprojects | 353 | 390 | +37 |\n| startup | 568 | 696 | +128 |\n| tutorial | 236 | 299 | +63 |\n| webdev | 1427 | 1877 | +450 |\n\nNew niches: cli, education\n\nLost niches: industrials, infrastructure\n"
+}

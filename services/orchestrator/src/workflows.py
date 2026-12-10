@@ -8,7 +8,7 @@ import logging
 from typing import Any
 
 from common.budget import Budget, BudgetExceeded, NeedsApproval
-from common.cache import TTL_VERDICT_S, get_json, set_json, verdict_key
+from common.cache import TTL_VERDICT_S, get_json, profile_fingerprint, set_json, verdict_key
 from common.config import load_config
 from common.http import ServiceClient
 from common.llm import LLMClient
@@ -239,6 +239,7 @@ def build_validate_machine(clients: Clients, emitter: EventEmitter, persist_fn: 
                 rubric_v,
                 engine_v,
                 weights_v,
+                profile_fingerprint(ctx.profile.model_dump(mode="json")),
             )
             cached = await get_json(clients.redis, vkey, "verdict")
             if cached is not None:
@@ -444,6 +445,7 @@ def build_validate_machine(clients: Clients, emitter: EventEmitter, persist_fn: 
                 rubric_v,
                 engine_v,
                 weights_v,
+                profile_fingerprint(ctx.profile.model_dump(mode="json")),
             )
             await set_json(clients.redis, vkey, ctx.result, TTL_VERDICT_S)
 

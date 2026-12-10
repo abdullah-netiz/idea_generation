@@ -11,6 +11,7 @@ Gemini's OpenAI-compatible endpoint, OpenRouter, ...). M5 attaches the API key.
 import asyncio
 import json
 import logging
+import os
 import re
 from dataclasses import dataclass
 from typing import Any
@@ -29,6 +30,12 @@ JSON_RETRY_MSG = (
     "Your previous reply was not valid JSON for the required schema. "
     "Reply again with a single JSON object only, no prose, no code fences."
 )
+
+
+def llm_seed() -> int | None:
+    """Sampling seed sent with every LLM request (env LLM_SEED, default 42; "" disables)."""
+    raw = os.environ.get("LLM_SEED", "42").strip()
+    return int(raw) if raw else None
 
 
 class LLMError(Exception):
@@ -151,6 +158,11 @@ class LLMClient:
                 "temperature": temperature,
                 "max_tokens": max_tokens,
             }
+            seed = llm_seed()
+            if seed is not None:
+                # with temperature 0 a fixed seed makes repeated runs comparable on
+                # providers that sample anyway (Ollama, OpenAI-compatible APIs)
+                payload["seed"] = seed
             if want_json:
                 payload["response_format"] = {"type": "json_object"}
             for tpm_attempt in range(3):

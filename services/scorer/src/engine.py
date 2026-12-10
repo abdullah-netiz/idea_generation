@@ -10,8 +10,8 @@ import os
 from typing import Any
 
 import httpx
-from common.cache import get_json, get_redis, normalise_idea, set_json
-from common.llm import JSON_RETRY_MSG, LLMClient, extract_json
+from common.cache import get_json, get_redis, normalise_idea, profile_fingerprint, set_json
+from common.llm import JSON_RETRY_MSG, LLMClient, extract_json, llm_seed
 from common.metrics import FALLBACKS
 from common.tracing import Tracer
 from contracts import DimensionScore, ScoreRequest
@@ -122,6 +122,9 @@ async def _call_llama(
         "max_tokens": 180,
         "response_format": {"type": "json_object"},
     }
+    seed = llm_seed()
+    if seed is not None:
+        payload["seed"] = seed
     timeout = float(os.environ.get("LLAMA_TIMEOUT_S", "60"))
     async with llama_semaphore():
         async with tracer.step(
@@ -206,9 +209,13 @@ def _score_cache_key(req: ScoreRequest, mode: str) -> str:
         "idea": normalise_idea(req.idea),
         "ev": sorted(e.evidence_id for e in req.evidence),
         "feats": req.features,
+        # the prompt contains the profile (skills, hours, goal), so the key must too
+        "profile": profile_fingerprint(
+            req.profile.model_dump(mode="json") if req.profile else None
+        ),
     }
     digest = hashlib.sha1(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()[:20]
-    return f"scorer:v1:{digest}"
+    return f"scorer:v2:{digest}"
 
 
 async def score_request(req: ScoreRequest, *, run_id: str | None = None) -> DimensionScore:

@@ -179,3 +179,16 @@ def test_api_scout_uses_runner(tmp_path, monkeypatch):
     r = c.post("/scout", json={"source": "hn", "query": "invoices", "limit": 5})
     assert r.status_code == 200
     assert r.json() == {"source": "hn", "fetched": 5, "written": 4, "errors": 0}
+
+
+def test_exit_code_partial_run_is_success() -> None:
+    from src.cli import exit_code
+    from src.runner import RunResult
+
+    ok = RunResult(source="hn", fetched=10, written=10)
+    partial = RunResult(source="github", fetched=935, written=935, errors=1, error="403")
+    empty_fail = RunResult(source="reddit", errors=1, error="no credentials")
+    assert exit_code([partial]) == 0
+    assert exit_code([empty_fail, ok]) == 0
+    assert exit_code([empty_fail]) == 1
+    assert exit_code([empty_fail, RunResult(source="x", errors=1)]) == 1
